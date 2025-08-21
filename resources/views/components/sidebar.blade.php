@@ -1,0 +1,57 @@
+je <!-- Sidebar -->
+<div class="sidebar position-fixed top-0 start-0 h-100 bg-white border-end" style="width: 250px; z-index: 1000;">
+    <div class="p-3">
+        <h4 class="mb-1">ERP System</h4>
+        <small class="text-muted">Admin</small>
+    </div>
+    <hr class="mx-3">
+
+    <nav class="nav flex-column">
+        <a href="{{ route('dashboard') }}" class="nav-link text-dark {{ request()->routeIs('dashboard') ? 'active bg-light border-start  custom-border-color  border-3' : '' }}">
+            <i class="bi bi-grid-3x3-gap me-2"></i> Tableau de bord
+        </a>
+        <a href="{{ route('gestion-stock') }}" class="nav-link text-dark {{ request()->routeIs('gestion-stock') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-box me-2"></i> Gestion Stock
+        </a>
+        <a href="{{ route('vent-module') }}" class="nav-link text-dark {{ request()->routeIs('vent-module') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-cart me-2"></i> Module Vente
+        </a>
+        <a href="{{ route('fournisseurs') }}" class="nav-link text-dark {{ request()->routeIs('billetterie') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-ticket-perforated me-2"></i> Fournisseurs
+        </a>
+        <a href="{{ route('achats.index') }}" class="nav-link text-dark {{ request()->routeIs('achats.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-receipt me-2"></i> Achats
+        </a>
+        <a href="#" class="nav-link text-dark {{ request()->routeIs('employes') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-people me-2"></i> Employés
+        </a>
+        <a href="#" class="nav-link text-dark {{ request()->routeIs('notes-frais') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-receipt-cutoff me-2"></i> Notes de frais
+        </a>
+        <a href="#" class="nav-link text-dark {{ request()->routeIs('gestion-produits') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-boxes me-2"></i> Gestion Produits
+        </a>
+        <a href="#" class="nav-link text-dark {{ request()->routeIs('gestion-navires') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-shop me-2"></i> Gestions des Navires
+        </a>
+        <a href="#" class="nav-link text-dark {{ request()->routeIs('parametres') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-gear me-2"></i> Paramètres
+        </a>
+        <a href="{{ route('factures.index') }}" class="nav-link text-dark {{ request()->routeIs('factures.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-file-earmark-text me-2"></i> Facturation
+        </a>
+        <a href="#" class="nav-link text-dark {{ request()->routeIs('creanciers') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-cash-coin me-2"></i> Créanciers
+        </a>
+    </nav>
+
+    <hr class="mx-3">
+
+    <!-- Déconnexion -->
+    <form method="POST" action="{{ route('logout') }}" class="px-3">
+        @csrf
+        <button type="submit" class="btn btn-link text-dark text-decoration-none w-100 text-start p-0">
+            <i class="bi bi-box-arrow-right me-2"></i> Déconnexion
+        </button>
+    </form>
+</div>

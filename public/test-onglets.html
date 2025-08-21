@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test des Onglets Bootstrap</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        .custom-tabs {
+            background: #fff;
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        
+        .custom-tabs .nav-tabs {
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .custom-tabs .nav-link {
+            border: none;
+            border-radius: 0.5rem 0.5rem 0 0;
+            color: #6c757d;
+            font-weight: 500;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s ease;
+            margin-right: 0.25rem;
+        }
+        
+        .custom-tabs .nav-link:hover {
+            color: #0d6efd;
+            background-color: #f8f9fa;
+            border-color: transparent;
+        }
+        
+        .custom-tabs .nav-link.active {
+            color: #0d6efd;
+            background-color: #fff;
+            border-bottom: 3px solid #0d6efd;
+            font-weight: 600;
+        }
+        
+        .custom-tabs .nav-link i {
+            margin-right: 0.5rem;
+        }
+        
+        .tab-content .tab-pane {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1 class="fw-bold">Test des Onglets Bootstrap</h1>
+                        <p class="text-muted">Vérification du fonctionnement des onglets</p>
+                    </div>
+                </div>
+
+                <!-- Onglets Bootstrap avec styles personnalisés -->
+                <div class="custom-tabs mb-4">
+                    <ul class="nav nav-tabs" id="achatTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="demandes-tab" data-bs-toggle="tab" data-bs-target="#demandes" type="button" role="tab" aria-controls="demandes" aria-selected="true">
+                                <i class="bi bi-file-earmark-text me-2"></i>Demandes de prix
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="facturation-tab" data-bs-toggle="tab" data-bs-target="#facturation" type="button" role="tab" aria-controls="facturation" aria-selected="false">
+                                <i class="bi bi-receipt me-2"></i>Facturation
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="fournisseurs-tab" data-bs-toggle="tab" data-bs-target="#fournisseurs" type="button" role="tab" aria-controls="fournisseurs" aria-selected="false">
+                                <i class="bi bi-people me-2"></i>Fournisseurs
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="tab-content" id="achatTabsContent">
+                    <div class="tab-pane fade show active" id="demandes" role="tabpanel" aria-labelledby="demandes-tab">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title mb-3">
+                                    <i class="bi bi-file-earmark-text text-primary me-2"></i>
+                                    Demandes de prix
+                                </h5>
+                                <p>Contenu de l'onglet demandes de prix</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="facturation" role="tabpanel" aria-labelledby="facturation-tab">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title mb-3">
+                                    <i class="bi bi-receipt text-success me-2"></i>
+                                    Facturation fournisseurs
+                                </h5>
+                                <p>Contenu de l'onglet facturation</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="fournisseurs" role="tabpanel" aria-labelledby="fournisseurs-tab">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title mb-3">
+                                    <i class="bi bi-people text-info me-2"></i>
+                                    Liste des fournisseurs
+                                </h5>
+                                <p>Contenu de l'onglet fournisseurs</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Initialisation des onglets...');
+        
+        // Vérifier si Bootstrap est disponible
+        if (typeof bootstrap === 'undefined') {
+            console.error('Bootstrap n\'est pas disponible');
+            return;
+        }
+        
+        // Initialiser les onglets Bootstrap
+        const tabElements = document.querySelectorAll('#achatTabs button[data-bs-toggle="tab"]');
+        console.log('Onglets trouvés:', tabElements.length);
+        
+        tabElements.forEach(function (triggerEl) {
+            const tab = new bootstrap.Tab(triggerEl);
+            
+            triggerEl.addEventListener('click', function (event) {
+                event.preventDefault();
+                console.log('Clic sur onglet:', this.id);
+                tab.show();
+            });
+        });
+        
+        // Ajouter des styles personnalisés pour les onglets
+        const tabs = document.querySelectorAll('#achatTabs .nav-link');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Retirer la classe active de tous les onglets
+                tabs.forEach(t => t.classList.remove('active'));
+                // Ajouter la classe active à l'onglet cliqué
+                this.classList.add('active');
+            });
+        });
+        
+        console.log('Onglets initialisés avec succès');
+    });
+    </script>
+</body>
+</html>

@@ -12,8 +12,8 @@ return new class extends Migration
             $table->id();
             $table->string('numero', 50);
             $table->string('client', 255);
-            $table->decimal('montant', 15, 2);
-            $table->string('devise', 10)->default('FCFA');
+            // $table->string('devise', 10)->default('FCFA');
+            // $table->string('adress', 255)->nullable();
             $table->string('telephone', 20)->nullable();
             $table->string('email', 255)->nullable();
             $table->date('date');

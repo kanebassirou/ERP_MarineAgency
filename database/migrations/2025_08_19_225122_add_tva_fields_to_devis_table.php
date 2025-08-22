@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('devis', function (Blueprint $table) {
             // Ajouter les nouveaux champs après le champ 'montant'
-            $table->decimal('tva_taux', 5, 2)->nullable()->after('montant');
+            $table->decimal('tva_taux', 5, 2)->nullable();
             $table->decimal('tva_montant', 10, 2)->nullable()->after('tva_taux');
             $table->decimal('montant_ttc', 10, 2)->nullable()->after('tva_montant');
 

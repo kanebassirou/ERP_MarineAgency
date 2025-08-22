@@ -12,6 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('factures', function (Blueprint $table) {
+            
             $table->id();
             $table->string('numero_facture')->unique();
             $table->foreignId('achat_id')->constrained()->onDelete('cascade');

@@ -120,9 +120,10 @@
                                                                     <i class="bi bi-eye"></i>
                                                                 </a>
                                                             @else
-                                                                <a href="{{ route('achats.creer-facture', $achat) }}" class="btn btn-sm btn-outline-success" title="Créer Facture">
+                                                                <a href="#" class="btn btn-sm btn-outline-secondary disabled" title="Créer Facture (non disponible)">
                                                                     <i class="bi bi-plus-circle"></i>
                                                                 </a>
+
                                                             @endif
                                                         @endif
                                                         <form action="{{ route('achats.destroy', $achat) }}" method="POST" class="d-inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet achat ?')">

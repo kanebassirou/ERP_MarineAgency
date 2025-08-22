@@ -4,215 +4,159 @@ namespace App\Http\Controllers;
 
 use App\Models\Achat;
 use App\Models\Fournisseur;
-use App\Models\Facture;
+use App\Models\ServiceAchat;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class AchatController extends Controller
 {
-    /**
-     * Afficher la liste des achats
-     */
     public function index()
     {
-        $achats = Achat::with('fournisseur')
-            ->orderBy('created_at', 'desc')
-            ->paginate(15);
-        
+        $achats = Achat::with(['fournisseur', 'servicesAchat'])
+                      ->latest()
+                      ->paginate(15);
+
         return view('achats.index', compact('achats'));
     }
 
-    /**
-     * Afficher le formulaire de création
-     */
+    public function module()
+    {
+        $achats = Achat::with(['fournisseur', 'servicesAchat'])
+                      ->latest()
+                      ->get();
+
+        $servicesAchat = ServiceAchat::with('fournisseur')
+                                   ->latest()
+                                   ->take(10)
+                                   ->get();
+
+        $stats = [
+            'total_achats' => $achats->count(),
+            'achats_en_attente' => $achats->where('statut', 'En attente')->count(),
+            'achats_valides' => $achats->where('statut', 'Validé')->count(),
+            'montant_total' => $achats->sum(fn($a) => $a->getMontantTotal()),
+        ];
+
+        return view('achats.module', compact('achats', 'servicesAchat', 'stats'));
+    }
+
     public function create()
     {
         $fournisseurs = Fournisseur::orderBy('nom')->get();
-        return view('achats.create', compact('fournisseurs'));
+        $servicesAchat = ServiceAchat::with('fournisseur')->orderBy('produit_service')->get();
+
+        return view('achats.create', compact('fournisseurs', 'servicesAchat'));
     }
 
-    /**
-     * Enregistrer un nouvel achat
-     */
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), Achat::rules());
+        $validatedData = $request->validate([
+            'fournisseur_id' => 'required|exists:fournisseurs,id',
+            'statut' => 'required|in:En attente,Validé,Annulé',
+            'date_validite' => 'required|date|after:today',
+            'services_achat_ids' => 'required|array|min:1',
+            'services_achat_ids.*' => 'required|exists:services_achat,id',
+        ]);
 
-        if ($validator->fails()) {
-            return redirect()->back()
-                ->withErrors($validator)
-                ->withInput();
-        }
+        // Créer l'achat (sans les colonnes qui n'existent pas)
+        $achat = Achat::create([
+            'fournisseur_id' => $validatedData['fournisseur_id'],
+            'statut' => $validatedData['statut'],
+            'date_validite' => $validatedData['date_validite'],
+        ]);
 
-        try {
-            DB::beginTransaction();
-
-            // Préparer les données pour l'insertion
-            $achatData = [
-                'numero' => 'DP' . str_pad(Achat::count() + 1, 3, '0', STR_PAD_LEFT),
-                'fournisseur_id' => $request->fournisseur_id,
-                'fournisseur' => $request->produit, // Le nom du produit va dans la colonne 'fournisseur'
-                'montant' => $request->montant,
-                'devise' => $request->devise,
-                'date' => $request->date_demande,
-                'statut' => $request->statut ?? 'En attente',
-                'description' => $request->description,
-                'telephone' => $request->telephone,
-                'email' => $request->email,
-                'quantite' => $request->quantite,
-                'prix_unitaire' => $request->prix_unitaire,
-                'tva' => $request->tva ?? 0,
-            ];
-
-            $achat = Achat::create($achatData);
+        // Attacher les services (utilise la quantité du service)
+        foreach ($request->services_achat_ids as $serviceId) {
+            $service = ServiceAchat::find($serviceId);
             
-            // Calculer les totaux si quantité et prix unitaire sont fournis
-            if ($request->quantite && $request->prix_unitaire) {
-                $achat->calculerTotaux();
-                $achat->save();
-            }
+            // Utiliser la quantité définie dans le service
+            $quantite = $service->quantite;
+            $prixUnitaire = $service->prix_unitaire;
+            
+            $totalHT = $quantite * $prixUnitaire;
+            $tva = $totalHT * ($service->tva / 100);
+            $totalTTC = $totalHT + $tva;
 
-            DB::commit();
-
-            return redirect()->route('achats.module')
-                ->with('success', 'Achat ajouté avec succès.');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return redirect()->back()
-                ->withErrors(['error' => 'Erreur lors de l\'ajout de l\'achat: ' . $e->getMessage()])
-                ->withInput();
+            $achat->servicesAchat()->attach($serviceId, [
+                'quantite' => $quantite,
+                'prix_unitaire' => $prixUnitaire,
+                'total_ht' => $totalHT,
+                'tva' => $tva,
+                'total_ttc' => $totalTTC,
+            ]);
         }
+
+        return redirect()
+            ->route('achats.module')
+            ->with('success', 'Achat créé avec succès. Numéro: ' . $achat->numero);
     }
 
-    /**
-     * Afficher un achat
-     */
     public function show(Achat $achat)
     {
-        $achat->load('fournisseur');
+        $achat->load(['fournisseur', 'servicesAchat']);
+
         return view('achats.show', compact('achat'));
     }
 
-    /**
-     * Afficher le formulaire de modification
-     */
     public function edit(Achat $achat)
     {
         $fournisseurs = Fournisseur::orderBy('nom')->get();
-        return view('achats.edit', compact('achat', 'fournisseurs'));
+        $servicesAchat = ServiceAchat::with('fournisseur')->orderBy('produit_service')->get();
+
+        return view('achats.edit', compact('achat', 'fournisseurs', 'servicesAchat'));
     }
 
-    /**
-     * Mettre à jour un achat
-     */
     public function update(Request $request, Achat $achat)
     {
-        $validator = Validator::make($request->all(), Achat::rules());
+        $validatedData = $request->validate([
+            'fournisseur_id' => 'required|exists:fournisseurs,id',
+            'statut' => 'required|in:En attente,Validé,Annulé',
+            'date_validite' => 'required|date',
+            'services_achat_ids' => 'required|array|min:1',
+            'services_achat_ids.*' => 'required|exists:services_achat,id',
+        ]);
 
-        if ($validator->fails()) {
-            return redirect()->back()
-                ->withErrors($validator)
-                ->withInput();
-        }
+        // Mettre à jour l'achat
+        $achat->update([
+            'fournisseur_id' => $validatedData['fournisseur_id'],
+            'statut' => $validatedData['statut'],
+            'date_validite' => $validatedData['date_validite'],
+        ]);
 
-        try {
-            DB::beginTransaction();
-
-            // Préparer les données pour la mise à jour
-            $achatData = [
-                'fournisseur_id' => $request->fournisseur_id,
-                'fournisseur' => $request->produit, // Le nom du produit va dans la colonne 'fournisseur'
-                'montant' => $request->montant,
-                'devise' => $request->devise,
-                'date' => $request->date_demande,
-                'statut' => $request->statut,
-                'description' => $request->description,
-                'telephone' => $request->telephone,
-                'email' => $request->email,
-                'quantite' => $request->quantite,
-                'prix_unitaire' => $request->prix_unitaire,
-                'tva' => $request->tva ?? 0,
-            ];
-
-            $achat->update($achatData);
+        // Synchroniser les services
+        $pivotData = [];
+        foreach ($request->services_achat_ids as $serviceId) {
+            $service = ServiceAchat::find($serviceId);
+            $quantite = $service->quantite;
+            $prixUnitaire = $service->prix_unitaire;
             
-            // Calculer les totaux si quantité et prix unitaire sont fournis
-            if ($request->quantite && $request->prix_unitaire) {
-                $achat->calculerTotaux();
-                $achat->save();
-            }
+            $totalHT = $quantite * $prixUnitaire;
+            $tva = $totalHT * ($service->tva / 100);
+            $totalTTC = $totalHT + $tva;
 
-            DB::commit();
-
-            return redirect()->route('achats.module')
-                ->with('success', 'Achat mis à jour avec succès.');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return redirect()->back()
-                ->withErrors(['error' => 'Erreur lors de la mise à jour de l\'achat: ' . $e->getMessage()])
-                ->withInput();
+            $pivotData[$serviceId] = [
+                'quantite' => $quantite,
+                'prix_unitaire' => $prixUnitaire,
+                'total_ht' => $totalHT,
+                'tva' => $tva,
+                'total_ttc' => $totalTTC,
+            ];
         }
+
+        $achat->servicesAchat()->sync($pivotData);
+
+        return redirect()
+            ->route('achats.module')
+            ->with('success', 'Achat mis à jour avec succès.');
     }
 
-    /**
-     * Supprimer un achat
-     */
     public function destroy(Achat $achat)
     {
-        // Vérifier s'il y a une facture liée
-        if (Facture::where('achat_id', $achat->id)->exists()) {
-            return redirect()->back()
-                ->with('error', 'Impossible de supprimer cet achat car il a une facture associée.');
-        }
-
+        $numero = $achat->numero;
         $achat->delete();
 
-        return redirect()->route('achats.module')
-            ->with('success', 'Achat supprimé avec succès.');
-    }
-
-    /**
-     * Valider un achat (changer le statut à "Validé")
-     */
-    public function valider(Achat $achat)
-    {
-        $achat->update(['statut' => 'Validé']);
-
-        return redirect()->route('achats.module')
-            ->with('success', 'Achat validé avec succès.');
-    }
-
-    /**
-     * Annuler un achat (changer le statut à "Annulé")
-     */
-    public function annuler(Achat $achat)
-    {
-        $achat->update(['statut' => 'Annulé']);
-
-        return redirect()->route('achats.module')
-            ->with('success', 'Achat annulé avec succès.');
-    }
-
-    /**
-     * Créer une facture pour un achat validé
-     */
-    public function creerFacture(Achat $achat)
-    {
-        // Vérifier que l'achat est validé
-        if ($achat->statut !== 'Validé') {
-            return redirect()->route('achats.module')
-                ->with('error', 'Seuls les achats validés peuvent avoir une facture.');
-        }
-
-        // Vérifier qu'il n'y a pas déjà une facture
-        if (Facture::where('achat_id', $achat->id)->exists()) {
-            return redirect()->route('achats.module')
-                ->with('error', 'Une facture existe déjà pour cet achat.');
-        }
-
-        return view('factures.create', compact('achat'));
+        return redirect()
+            ->route('achats.module')
+            ->with('success', 'Achat ' . $numero . ' supprimé avec succès.');
     }
 }

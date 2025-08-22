@@ -4,119 +4,93 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Carbon\Carbon;
 
 class Achat extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'numero',
         'fournisseur_id',
-        'fournisseur', // nom du produit
-        'montant',
-        'devise',
-        'date',
+        'numero',
         'statut',
-        'description',
-        'telephone',
-        'email',
-        'quantite',
-        'prix_unitaire',
-        'total_ht',
-        'tva',
-        'total_ttc'
+        'particulier_entreprise',
+        'entreprise_site_url',
+        'entreprise_reference',
+        'entreprise_numero_tva',
+        'date_validite',
     ];
 
     protected $casts = [
-        'date' => 'date',
-        'montant' => 'decimal:2',
-        'prix_unitaire' => 'decimal:2',
-        'total_ht' => 'decimal:2',
-        'tva' => 'decimal:2',
-        'total_ttc' => 'decimal:2',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
+        'date_validite' => 'date',
     ];
 
-    /**
-     * Relation avec le fournisseur
-     */
-    public function fournisseur(): BelongsTo
+    /*
+    |--------------------------------------------------------------------------
+    | Relations
+    |--------------------------------------------------------------------------
+    */
+    public function fournisseur()
     {
-        return $this->belongsTo(Fournisseur::class, 'fournisseur_id');
+        return $this->belongsTo(Fournisseur::class);
     }
 
-    /**
-     * Relation avec la facture
-     */
-    public function facture(): HasOne
+    public function servicesAchat()
     {
-        return $this->hasOne(Facture::class);
+        return $this->belongsToMany(ServiceAchat::class, 'achat_service')
+            ->withPivot('quantite', 'prix_unitaire', 'total_ht', 'tva', 'total_ttc')
+            ->withTimestamps();
     }
 
-    /**
-     * Règles de validation
-     */
-    public static function rules(): array
+    /*
+    |--------------------------------------------------------------------------
+    | Utilitaires
+    |--------------------------------------------------------------------------
+    */
+    public function generateNumero()
     {
-        return [
-            'fournisseur_id' => 'required|exists:fournisseurs,id',
-            'produit' => 'required|string|max:255', // nom du produit (sera mappé vers 'fournisseur')
-            'montant' => 'required|numeric|min:0',
-            'devise' => 'required|string|in:FCFA,EUR,USD',
-            'date_demande' => 'required|date', // sera mappé vers 'date'
-            'statut' => 'nullable|string|in:En attente,Validé,Annulé',
-            'description' => 'nullable|string',
-            'telephone' => 'nullable|string|max:20',
-            'email' => 'nullable|email',
-            'quantite' => 'nullable|integer|min:1',
-            'prix_unitaire' => 'nullable|numeric|min:0',
-            'tva' => 'nullable|numeric|min:0|max:100',
-        ];
+        $year = date('Y');
+        $month = date('m');
+        $lastAchat = static::whereYear('created_at', $year)
+                          ->whereMonth('created_at', $month)
+                          ->latest('id')
+                          ->first();
+        
+        $number = $lastAchat ? (int) substr($lastAchat->numero, -3) + 1 : 1;
+        
+        return sprintf('ACH%s%s%03d', $year, $month, $number);
     }
 
-    /**
-     * Accesseur pour le numéro de demande
-     */
-    public function getNumeroDemandeAttribute()
+    public function isExpired()
     {
-        return $this->numero;
+        return $this->date_validite && $this->date_validite < Carbon::now();
     }
 
-    /**
-     * Accesseur pour la date de demande
-     */
-    public function getDateDemandeAttribute()
+    public function canBeValidated()
     {
-        return $this->date;
+        return $this->statut === 'En attente' && !$this->isExpired();
     }
 
-    /**
-     * Accesseur pour le produit
-     */
-    public function getProduitAttribute()
+    public function canBeCanceled()
     {
-        return $this->fournisseur; // la colonne 'fournisseur' contient le nom du produit
+        return in_array($this->statut, ['En attente', 'Validé']);
     }
 
-    /**
-     * Accesseur pour le nom du produit (plus clair)
-     */
-    public function getNomProduitAttribute()
+    public function getMontantTotal()
     {
-        return $this->fournisseur; // la colonne 'fournisseur' contient le nom du produit
+        return $this->servicesAchat->sum(function ($service) {
+            return $service->pivot->total_ttc;
+        });
     }
 
-    /**
-     * Calculer les totaux
-     */
-    public function calculerTotaux()
+    protected static function boot()
     {
-        if ($this->quantite && $this->prix_unitaire) {
-            $this->total_ht = $this->quantite * $this->prix_unitaire;
-            $this->total_ttc = $this->total_ht * (1 + ($this->tva ?? 0) / 100);
-        }
+        parent::boot();
+
+        static::creating(function ($achat) {
+            if (empty($achat->numero)) {
+                $achat->numero = $achat->generateNumero();
+            }
+        });
     }
 }

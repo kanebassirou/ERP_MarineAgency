@@ -28,7 +28,7 @@
                     <a class="nav-link" data-bs-toggle="tab" href="#facturation">Facturation</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" data-bs-toggle="tab" href="#fournisseurs">Fournisseurs</a>
+                    <a class="nav-link" data-bs-toggle="tab" href="#services">Services</a>
                 </li>
             </ul>
 
@@ -45,12 +45,12 @@
                                 <table class="table table-hover">
                                     <thead class="table-light">
                                         <tr>
-                                            <th>N° Demande</th>
+                                            <th>N° Devis</th>
                                             <th>Fournisseur</th>
-                                            <th>Produit</th>
-                                            <th>Montant</th>
-                                            <th>Numero Tel</th>
+                                            <th>Produits/Services</th>
+                                            <th>Montant total</th>
                                             <th>Date</th>
+                                            <th>Numero Tel</th>
                                             <th>Contact</th>
                                             <th>Statut</th>
                                             <th>Actions</th>
@@ -68,17 +68,32 @@
                                                         @endif
                                                     </div>
                                                 </td>
-                                                <td>{{ $achat->nom_produit ?? $achat->fournisseur ?? 'N/A' }}</td>
-                                                <td><span class="badge bg-light text-dark">{{ number_format($achat->montant, 0, ',', ' ') }} {{ $achat->devise }}</span></td>
-                                                <td>{{ $achat->date_demande ? $achat->date_demande->format('d/m/Y') : ($achat->date ? date('d/m/Y', strtotime($achat->date)) : 'N/A') }}</td>
                                                 <td>
-                                                    @if($achat->telephone || $achat->email)
+                                                    @if($achat->servicesAchat->count())
+                                                        <ul class="list-unstyled mb-0">
+                                                            @foreach($achat->servicesAchat as $service)
+                                                                <li>{{ $service->produit_service }} (x{{ $service->pivot->quantite }})</li>
+                                                            @endforeach
+                                                        </ul>
+                                                    @else
+                                                        <span class="text-muted">N/A</span>
+                                                    @endif
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-light text-dark">
+                                                        {{ number_format($achat->getMontantTotal(), 0, ',', ' ') }} FCFA
+                                                    </span>
+                                                </td>
+                                                <td>{{ $achat->date_demande ? $achat->date_demande->format('d/m/Y') : ($achat->created_at ? $achat->created_at->format('d/m/Y') : 'N/A') }}</td>
+                                                <td>{{ $achat->fournisseur->telephone ?? 'N/A' }}</td>
+                                                <td>
+                                                    @if($achat->fournisseur && ($achat->fournisseur->telephone || $achat->fournisseur->email))
                                                         <div>
-                                                            @if($achat->telephone)
-                                                                <div><i class="bi bi-telephone"></i> {{ $achat->telephone }}</div>
+                                                            @if($achat->fournisseur->telephone)
+                                                                <div><i class="bi bi-telephone"></i> {{ $achat->fournisseur->telephone }}</div>
                                                             @endif
-                                                            @if($achat->email)
-                                                                <div><i class="bi bi-envelope"></i> {{ $achat->email }}</div>
+                                                            @if($achat->fournisseur->email)
+                                                                <div><i class="bi bi-envelope"></i> {{ $achat->fournisseur->email }}</div>
                                                             @endif
                                                         </div>
                                                     @else
@@ -105,9 +120,11 @@
                                                                     <i class="bi bi-eye"></i>
                                                                 </a>
                                                             @else
-                                                                <a href="{{ route('achats.creer-facture', $achat) }}" class="btn btn-sm btn-outline-success" title="Créer Facture">
-                                                                    <i class="bi bi-plus-circle"></i>
-                                                                </a>
+                                                               
+                                                                <a href="#" class="btn btn-sm btn-outline-secondary disabled" title="Créer Facture (non disponible)">
+                                                                   <i class="bi bi-plus-circle"></i>
+                                                                 </a>
+
                                                             @endif
                                                         @endif
                                                         <form action="{{ route('achats.destroy', $achat) }}" method="POST" class="d-inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet achat ?')">
@@ -122,7 +139,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="8" class="text-center text-muted py-4">
+                                                <td colspan="9" class="text-center text-muted py-4">
                                                     <i class="bi bi-inbox display-4 d-block mb-3"></i>
                                                     <p class="mb-0">Aucun achat trouvé</p>
                                                 </td>
@@ -160,7 +177,7 @@
                                             <tr>
                                                 <td><strong>{{ $facture->numero_facture }}</strong></td>
                                                 <td>{{ $facture->fournisseur->nom ?? 'N/A' }}</td>
-                                                <td>{{ $facture->achat->numero_demande ?? 'N/A' }}</td>
+                                                <td>{{ $facture->achat->numero_demande ?? $facture->achat->numero ?? 'N/A' }}</td>
                                                 <td><span class="badge bg-light text-dark">{{ number_format($facture->montant_ttc, 0, ',', ' ') }} FCFA</span></td>
                                                 <td>{{ $facture->date_facture->format('d/m/Y') }}</td>
                                                 <td>
@@ -201,40 +218,52 @@
                     </div>
                 </div>
 
-                <!-- Fournisseurs -->
-                <div class="tab-pane fade" id="fournisseurs">
+                <!-- Services -->
+                <div class="tab-pane fade" id="services">
                     <div class="card shadow-sm">
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h5>Liste des fournisseurs</h5>
+                                <h5>Liste des services/produits</h5>
+                                <a href="{{ route('services-achat.create') }}" class="btn btn-success btn-sm">
+                                    <i class="bi bi-plus-circle"></i> Nouveau Service
+                                </a>
                             </div>
                             <div class="table-responsive">
                                 <table class="table table-hover">
                                     <thead class="table-light">
                                         <tr>
-                                            <th>Nom</th>
-                                            <th>Email</th>
-                                            <th>Téléphone</th>
-                                            <th>Ville</th>
+                                            <th>Produit/Service</th>
+                                            <th>Fournisseur</th>
+                                            <th>Prix unitaire</th>
+                                            <th>Quantité</th>
+                                            <th>TVA</th>
+                                            <th>Montant total</th>
                                             <th>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @forelse($fournisseurs ?? [] as $fournisseur)
+                                        @forelse($servicesAchat ?? [] as $service)
                                             <tr>
-                                                <td><strong>{{ $fournisseur->nom }}</strong></td>
-                                                <td>{{ $fournisseur->email }}</td>
-                                                <td>{{ $fournisseur->telephone }}</td>
-                                                <td>{{ $fournisseur->ville ?? 'N/A' }}</td>
+                                                <td>
+                                                    <strong>{{ $service->produit_service }}</strong>
+                                                    @if($service->description)
+                                                        <br><small class="text-muted">{{ Str::limit($service->description, 50) }}</small>
+                                                    @endif
+                                                </td>
+                                                <td>{{ $service->fournisseur->nom ?? 'N/A' }}</td>
+                                                <td><span class="badge bg-light text-dark">{{ number_format($service->prix_unitaire, 0, ',', ' ') }} FCFA</span></td>
+                                                <td>{{ $service->quantite }}</td>
+                                                <td>{{ $service->tva }}%</td>
+                                                <td><span class="badge bg-success">{{ number_format($service->montant, 0, ',', ' ') }} FCFA</span></td>
                                                 <td>
                                                     <div class="btn-group" role="group">
-                                                        <a href="{{ route('fournisseurs.show', $fournisseur) }}" class="btn btn-sm btn-outline-primary" title="Voir">
+                                                        <a href="{{ route('services-achat.show', $service) }}" class="btn btn-sm btn-outline-primary" title="Voir">
                                                             <i class="bi bi-eye"></i>
                                                         </a>
-                                                        <a href="{{ route('fournisseurs.edit', $fournisseur) }}" class="btn btn-sm btn-outline-warning" title="Modifier">
+                                                        <a href="{{ route('services-achat.edit', $service) }}" class="btn btn-sm btn-outline-warning" title="Modifier">
                                                             <i class="bi bi-pencil"></i>
                                                         </a>
-                                                        <form action="{{ route('fournisseurs.destroy', $fournisseur) }}" method="POST" class="d-inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce fournisseur ?')">
+                                                        <form action="{{ route('services-achat.destroy', $service) }}" method="POST" class="d-inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce service ?')">
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
@@ -246,9 +275,9 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="5" class="text-center text-muted py-4">
-                                                    <i class="bi bi-people display-4 d-block mb-3"></i>
-                                                    <p class="mb-0">Aucun fournisseur trouvé</p>
+                                                <td colspan="7" class="text-center text-muted py-4">
+                                                    <i class="bi bi-box-seam display-4 d-block mb-3"></i>
+                                                    <p class="mb-0">Aucun service trouvé</p>
                                                 </td>
                                             </tr>
                                         @endforelse

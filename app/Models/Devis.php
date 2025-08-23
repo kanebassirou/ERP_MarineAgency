@@ -24,7 +24,14 @@ class Devis extends Model
         'statut',
         'description',
         'notes',
-        'facture_id' // Lien vers la facture générée
+        'facture_id', // Lien vers la facture générée
+
+     //Ajout des nouveaux champs pour la gestion des services dans le devis
+        'service_id',
+        'particulier_entreprise',
+        'entreprise_site_url',
+        'entreprise_reference',
+        'entreprise_numero_tva',
     ];
 
     protected $casts = [
@@ -35,6 +42,11 @@ class Devis extends Model
         'tva_montant' => 'decimal:2',
         'montant_ttc' => 'decimal:2',
     ];
+    
+     public function service()
+    {
+        return $this->belongsTo(Service::class);
+    }
 
     // Statuts possibles
     const STATUT_BROUILLON = 'brouillon';

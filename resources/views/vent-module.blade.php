@@ -65,6 +65,9 @@
                     <a class="nav-link active" data-bs-toggle="tab" href="#devis">Devis</a>
         </li>
         <li class="nav-item">
+          <a class="nav-link" data-bs-toggle="tab" href="#services">Services</a>
+        </li>
+        <li class="nav-item">
                     <a class="nav-link" data-bs-toggle="tab" href="#factures-pro-forma">Factures Pro Forma</a>
                 </li>
         <li class="nav-item">
@@ -151,6 +154,38 @@
                   @endforelse
                 </tbody>
               </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Services -->
+        <div class="tab-pane fade" id="services">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5>Produits & Services</h5>
+                <div>
+                  <a href="{{ route('services.index') }}" class="btn btn-outline-secondary me-2">Voir la gestion complète</a>
+                  <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#createServiceModal">+ Nouveau</button>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Produit / Service</th>
+                      <th>Prix</th>
+                      <th>TVA</th>
+                      <th>Quantité</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="servicesListBody">
+                    <!-- rempli via JS (fetch /api/services) -->
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -409,7 +444,41 @@
                                     @enderror
                                 </div>
                             </div>
-                                                 </div>
+                             </div>
+
+                <!-- SECTION: Services / Produits (sélection et ajout au devis) -->
+                <hr>
+                <h6 class="fw-bold mb-2">Services / Produits à ajouter</h6>
+                <div class="card mb-3">
+                  <div class="card-body">
+                    <div class="row g-2 align-items-end">
+                      <div class="col-md-5">
+                        <label class="form-label">Service / Produit</label>
+                        <select id="devis-service-select" class="form-select">
+                          <option value="">-- chargement... --</option>
+                        </select>
+                      </div>
+                      <div class="col-md-2">
+                        <label class="form-label">Quantité</label>
+                        <input id="devis-service-qty" type="number" class="form-control" value="1" min="1">
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label">Prix</label>
+                        <input id="devis-service-price" type="number" class="form-control" step="0.01" min="0">
+                      </div>
+                      <div class="col-md-2">
+                        <button id="devis-add-service" type="button" class="btn btn-primary w-100">Ajouter</button>
+                      </div>
+                    </div>
+
+                    <table class="table mt-3" id="devis-services-table">
+                      <thead>
+                        <tr><th>Nom</th><th>Qté</th><th>Prix</th><th></th></tr>
+                      </thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </div>
 
                         <!-- Actions -->
                         <div class="text-end">
@@ -535,6 +604,249 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 </style>
 
+
+<!-- Modal de création de service (réutilisable depuis l'onglet Services) -->
+<div class="modal fade" id="createServiceModal" tabindex="-1" aria-labelledby="createServiceModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold" id="createServiceModalLabel">
+          <i class="bi bi-plus-circle me-2"></i>Créer un nouveau service
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form action="{{ route('services.store') }}" method="POST" id="createServiceFormInline">
+          @csrf
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="produit_service_inline" class="form-label">Produit / Services *</label>
+              <input type="text" class="form-control" id="produit_service_inline" name="produit_service" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="quantite_inline" class="form-label">Quantité *</label>
+              <input type="number" class="form-control" id="quantite_inline" name="quantite" min="1" value="1" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="prix_unitaire_inline" class="form-label">Prix unitaire *</label>
+              <div class="input-group">
+                <input type="number" class="form-control" id="prix_unitaire_inline" name="prix_unitaire" min="0" step="0.01" required>
+                <span class="input-group-text">FCFA</span>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="tva_inline" class="form-label">TVA(%) *</label>
+              <select class="form-select" id="tva_inline" name="tva">
+                <option value="0">0%</option>
+                <option value="10">10%</option>
+                <option value="18">18%</option>
+              </select>
+            </div>
+            <div class="col-12 mb-3">
+              <label for="description_inline" class="form-label">Description</label>
+              <textarea class="form-control" id="description_inline" name="description" rows="3"></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" id="createServiceSubmitInline" class="btn btn-success">Créer le service</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts pour charger les services et gérer l'ajout au devis -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const serviceSelect = document.getElementById('devis-service-select');
+  const qty = document.getElementById('devis-service-qty');
+  const price = document.getElementById('devis-service-price');
+  const addBtn = document.getElementById('devis-add-service');
+  const tbody = document.querySelector('#devis-services-table tbody');
+
+  // Charger la liste via l'API
+  fetch('/api/services')
+    .then(r => r.json())
+    .then(data => {
+      serviceSelect.innerHTML = '<option value="">-- sélectionner --</option>';
+      data.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.dataset.prix = s.prix || 0;
+        opt.text = `${s.nom} (${s.type || 'service'}) — ${Number(s.prix || 0).toFixed(2)}`;
+        serviceSelect.appendChild(opt);
+      });
+    }).catch(() => {
+      serviceSelect.innerHTML = '<option value="">Erreur de chargement</option>';
+    });
+
+  // --- Remplir le tableau "Produits & Services" (onglet Services)
+  const servicesListBody = document.getElementById('servicesListBody');
+  function loadServicesTable() {
+    if (!servicesListBody) return;
+    servicesListBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Chargement...</td></tr>';
+    fetch('/api/services')
+      .then(r => r.json())
+      .then(list => {
+        if (!Array.isArray(list) || list.length === 0) {
+          servicesListBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Aucun service trouvé</td></tr>';
+          return;
+        }
+
+        servicesListBody.innerHTML = '';
+        list.forEach(s => {
+          const id = s.id;
+          const label = s.nom || s.produit_service || s.name || 'Service';
+          const prix = (s.prix !== undefined) ? Number(s.prix).toFixed(2) : (s.prix_unitaire !== undefined ? Number(s.prix_unitaire).toFixed(2) : '-');
+          const tva = (s.tva !== undefined) ? s.tva + '%' : '-';
+          const quantite = (s.quantite !== undefined) ? s.quantite : '-';
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${label}</td>
+            <td>${prix}</td>
+            <td>${tva}</td>
+            <td>${quantite}</td>
+            <td>
+              <div class="btn-group" role="group">
+                <a href="/services/${id}/edit" class="btn btn-sm btn-warning me-1" title="Modifier"><i class="bi bi-pencil"></i></a>
+                <button data-id="${id}" class="btn btn-sm btn-danger btn-delete-service" title="Supprimer"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          `;
+
+          servicesListBody.appendChild(tr);
+        });
+
+        // Attacher les handlers de suppression
+        document.querySelectorAll('.btn-delete-service').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const sid = this.dataset.id;
+            if (!confirm('Confirmer la suppression du service ?')) return;
+
+            fetch(`/services/${sid}`, {
+              method: 'DELETE',
+              headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'X-Requested-With': 'XMLHttpRequest'
+              }
+            }).then(resp => {
+              if (resp.ok) {
+                loadServicesTable();
+              } else {
+                resp.json().then(j => alert(j.message || 'Erreur lors de la suppression')).catch(() => alert('Erreur lors de la suppression'));
+              }
+            }).catch(() => alert('Erreur réseau lors de la suppression'));
+          });
+        });
+      }).catch(() => {
+        servicesListBody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Erreur de chargement</td></tr>';
+      });
+  }
+
+  // charger au démarrage
+  loadServicesTable();
+
+  addBtn.addEventListener('click', function () {
+    const option = serviceSelect.options[serviceSelect.selectedIndex];
+    if (!option || !option.value) return alert('Sélectionnez un service/produit.');
+    const id = option.value;
+    const name = option.text;
+    const q = parseFloat(qty.value) || 1;
+    const p = parseFloat(price.value) || parseFloat(option.dataset.prix) || 0;
+
+    const rowIdx = tbody.children.length;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${name}
+        <input type="hidden" name="services[${rowIdx}][service_id]" value="${id}">
+      </td>
+      <td>${q}<input type="hidden" name="services[${rowIdx}][quantite]" value="${q}"></td>
+      <td>${p}<input type="hidden" name="services[${rowIdx}][prix]" value="${p}"></td>
+      <td><button type="button" class="btn btn-sm btn-danger remove">Suppr</button></td>
+    `;
+    tbody.appendChild(tr);
+
+    tr.querySelector('.remove').addEventListener('click', function () { tr.remove(); });
+
+    // reset
+    qty.value = 1; price.value = ''; serviceSelect.selectedIndex = 0;
+  });
+
+  // Création inline d'un service: soumettre via AJAX et l'ajouter au select
+  const createBtn = document.getElementById('createServiceSubmitInline');
+  createBtn.addEventListener('click', function () {
+    const form = document.getElementById('createServiceFormInline');
+    const formData = new FormData(form);
+
+    // fallback : si quantite non fournie, forcer 1
+    if (!formData.get('quantite')) formData.set('quantite', '1');
+    // fallback prix_unitaire
+    if (!formData.get('prix_unitaire')) formData.set('prix_unitaire', '0');
+
+    fetch('{{ route('services.store') }}', {
+      method: 'POST',
+      headers: {
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+        'X-Requested-With': 'XMLHttpRequest',
+        'Accept': 'application/json'
+      },
+      body: formData
+    }).then(async (response) => {
+      const contentType = response.headers.get('content-type') || '';
+      let json = {};
+      if (contentType.includes('application/json')) json = await response.json();
+
+      if (!response.ok) {
+        // gestion des erreurs (422 validation ou autres)
+        if (response.status === 422 && json.errors) {
+          const messages = Object.values(json.errors).flat().join('\n');
+          alert('Validation: \n' + messages);
+        } else if (json && json.message) {
+          alert('Erreur: ' + json.message);
+        } else {
+          alert('Erreur serveur lors de la création du service.');
+        }
+        return;
+      }
+
+      if (json.success) {
+        // recharger la liste via l'API pour assurer le bon mapping
+        fetch('/api/services')
+          .then(r => r.json())
+          .then(data => {
+            // reconstruire le select
+            serviceSelect.innerHTML = '<option value="">-- sélectionner --</option>';
+            data.forEach(s => {
+              // essayer plusieurs clés possibles selon l'API
+              const label = s.nom || s.produit_service || s.name || 'Service';
+              const prix = s.prix || s.prix_unitaire || s.prix_unitaire || 0;
+              const opt = document.createElement('option');
+              opt.value = s.id;
+              opt.dataset.prix = prix || 0;
+              opt.text = `${label} (${s.type || 'service'}) — ${Number(prix || 0).toFixed(2)}`;
+              serviceSelect.appendChild(opt);
+            });
+            const modal = bootstrap.Modal.getInstance(document.getElementById('createServiceModal'));
+            modal.hide();
+            form.reset();
+          }).catch(() => {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('createServiceModal'));
+            modal.hide();
+            form.reset();
+          });
+      } else {
+        alert(json.message || 'Erreur lors de la création');
+      }
+    }).catch(err => {
+      console.error(err);
+      alert('Erreur lors de la création du service (réseau).');
+    });
+  });
+});
+</script>
 
 
 

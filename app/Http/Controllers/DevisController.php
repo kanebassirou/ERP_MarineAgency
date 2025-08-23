@@ -3,7 +3,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Devis;
 use App\Models\Facture;
+use App\Models\Service;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 class DevisController extends Controller
 {
@@ -24,7 +26,9 @@ class DevisController extends Controller
     // Afficher le formulaire de création
     public function create()
     {
-        return view('devis.create');
+    // Charger la liste des services pour le sélecteur
+    $services = Service::orderBy('nom')->get();
+    return view('devis.create', compact('services'));
     }
 
     // Ajouter un devis (traitement du formulaire)
@@ -38,6 +42,10 @@ class DevisController extends Controller
             'email'     => 'nullable|email|max:255',
             'date'      => 'required|date',
             'statut'    => 'nullable|string|max:50',
+            'services' => 'nullable|array',
+            'services.*.service_id' => 'required_with:services|exists:services,id',
+            'services.*.quantite' => 'required_with:services|numeric|min:1',
+            'services.*.prix' => 'nullable|numeric|min:0',
         ]);
 
         // Générer automatiquement le numéro de devis séquentiel
@@ -45,6 +53,18 @@ class DevisController extends Controller
 
         // Créer le devis
         $devis = Devis::create($validated);
+
+        // Attacher les services si fournis
+        if ($request->filled('services')) {
+            $attachData = [];
+            foreach ($request->input('services') as $s) {
+                $attachData[$s['service_id']] = [
+                    'quantite' => Arr::get($s, 'quantite', 1),
+                    'prix' => Arr::get($s, 'prix', null),
+                ];
+            }
+            $devis->services()->sync($attachData);
+        }
 
         // Créer automatiquement une facture Pro Forma pour ce devis
         try {

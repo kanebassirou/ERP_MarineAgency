@@ -66,12 +66,18 @@ class ServicesAchatController extends Controller
     /**
      * Afficher un service d'achat spécifique
      */
+    /**
+     * Afficher un service d'achat spécifique
+     */
     public function show(ServiceAchat $serviceAchat)
     {
         $serviceAchat->load('fournisseur');
-        return view('servicesAchats.show', compact('serviceAchat'));
+        
+        // Passer la variable avec le nom attendu par la vue
+        $service = $serviceAchat;
+        
+        return view('servicesAchats.show', compact('service'));
     }
-
     /**
      * Afficher le formulaire d'édition
      */

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Service extends Model
 {
@@ -36,6 +37,16 @@ class Service extends Model
      public function factures()
     {
         return $this->hasMany(Facture::class);
+    }
+
+    /**
+     * Relation many-to-many inverse vers les devis
+     */
+    public function devises(): BelongsToMany
+    {
+        return $this->belongsToMany(Devis::class, 'devis_service')
+                    ->withPivot(['quantite', 'prix'])
+                    ->withTimestamps();
     }
     /**
      * Calcule automatiquement le montant TTC

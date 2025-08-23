@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Devis extends Model
 {
@@ -42,10 +43,20 @@ class Devis extends Model
         'tva_montant' => 'decimal:2',
         'montant_ttc' => 'decimal:2',
     ];
-    
+
      public function service()
     {
         return $this->belongsTo(Service::class);
+    }
+
+    /**
+     * Relation many-to-many vers les services attachés au devis
+     */
+    public function services(): BelongsToMany
+    {
+        return $this->belongsToMany(Service::class, 'devis_service')
+                    ->withPivot(['quantite', 'prix'])
+                    ->withTimestamps();
     }
 
     // Statuts possibles

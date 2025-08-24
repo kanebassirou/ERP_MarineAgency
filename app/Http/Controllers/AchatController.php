@@ -15,8 +15,8 @@ class AchatController extends Controller
         $achats = Achat::with(['fournisseur', 'servicesAchat'])
                       ->latest()
                       ->paginate(15);
-
-        return view('achats.index', compact('achats'));
+        $services = ServiceAchat::latest()->take(10)->get();
+        return view('achats.index', compact('achats' , 'services'));
     }
 
     public function module()

@@ -25,8 +25,8 @@ class AchatController extends Controller
                       ->latest()
                       ->get();
 
-        $servicesAchat = ServiceAchat::with('fournisseur')
-                                   ->latest()
+        // CORRECTION: Suppression de la relation 'fournisseur' qui n'existe plus
+        $servicesAchat = ServiceAchat::latest()
                                    ->take(10)
                                    ->get();
 
@@ -43,7 +43,8 @@ class AchatController extends Controller
     public function create()
     {
         $fournisseurs = Fournisseur::orderBy('nom')->get();
-        $servicesAchat = ServiceAchat::with('fournisseur')->orderBy('produit_service')->get();
+        // CORRECTION: Suppression de la relation 'fournisseur' qui n'existe plus
+        $servicesAchat = ServiceAchat::orderBy('produit_service')->get();
 
         return view('achats.create', compact('fournisseurs', 'servicesAchat'));
     }
@@ -58,18 +59,17 @@ class AchatController extends Controller
             'services_achat_ids.*' => 'required|exists:services_achat,id',
         ]);
 
-        // Créer l'achat (sans les colonnes qui n'existent pas)
+        // Créer l'achat
         $achat = Achat::create([
             'fournisseur_id' => $validatedData['fournisseur_id'],
             'statut' => $validatedData['statut'],
             'date_validite' => $validatedData['date_validite'],
         ]);
 
-        // Attacher les services (utilise la quantité du service)
+        // Attacher les services
         foreach ($request->services_achat_ids as $serviceId) {
             $service = ServiceAchat::find($serviceId);
             
-            // Utiliser la quantité définie dans le service
             $quantite = $service->quantite;
             $prixUnitaire = $service->prix_unitaire;
             
@@ -101,7 +101,8 @@ class AchatController extends Controller
     public function edit(Achat $achat)
     {
         $fournisseurs = Fournisseur::orderBy('nom')->get();
-        $servicesAchat = ServiceAchat::with('fournisseur')->orderBy('produit_service')->get();
+        // CORRECTION: Suppression de la relation 'fournisseur' qui n'existe plus
+        $servicesAchat = ServiceAchat::orderBy('produit_service')->get();
 
         return view('achats.edit', compact('achat', 'fournisseurs', 'servicesAchat'));
     }

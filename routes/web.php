@@ -41,6 +41,10 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+Route::get('/employe', function () {
+    return view('employe');
+})->middleware(['auth', 'verified'])->name('employe');
+
 
 // Route de test pour l'ajout d'achat (sans authentification pour tester)
 Route::get('/test-achat', function () {
@@ -131,6 +135,9 @@ Route::middleware('auth')->group(function () {
    // Routes pour la gestion des services_achat
 Route::prefix('services-achat')->name('services-achat.')->group(function () {
     Route::get('/', [ServicesAchatController::class, 'index'])->name('index');
+    Route::get('/achats', [ServicesAchatController::class, 'achats'])->name('achats'); // Nouvelle route
+    // Route::get('/create', [ServicesAchatController::class, 'create'])->name('create');
+    // ... autres routes
     Route::get('/create', [ServicesAchatController::class, 'create'])->name('create');
     Route::post('/', [ServicesAchatController::class, 'store'])->name('store');
     Route::get('/{serviceAchat}', [ServicesAchatController::class, 'show'])->name('show');

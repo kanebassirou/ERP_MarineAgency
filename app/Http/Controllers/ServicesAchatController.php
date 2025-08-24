@@ -13,10 +13,9 @@ class ServicesAchatController extends Controller
      */
     public function index()
     {
-        $services = ServiceAchat::with('fournisseur')->paginate(15);
-        $fournisseurs = Fournisseur::all();
+        $services = ServiceAchat::paginate(15);
         
-        return view('servicesAchats.index', compact('services', 'fournisseurs'));
+        return view('servicesAchats.index', compact('services'));
     }
 
     /**
@@ -24,8 +23,7 @@ class ServicesAchatController extends Controller
      */
     public function create()
     {
-        $fournisseurs = Fournisseur::all();
-        return view('servicesAchats.create', compact('fournisseurs'));
+        return view('servicesAchats.create');
     }
 
     /**
@@ -34,7 +32,6 @@ class ServicesAchatController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'fournisseur_id' => 'required|exists:fournisseurs,id',
             'produit_service' => 'required|string|max:255',
             'quantite' => 'required|integer|min:1',
             'prix_unitaire' => 'required|numeric|min:0',
@@ -45,7 +42,6 @@ class ServicesAchatController extends Controller
 
         try {
             ServiceAchat::create([
-                'fournisseur_id' => $request->fournisseur_id,
                 'produit_service' => $request->produit_service,
                 'quantite' => $request->quantite,
                 'prix_unitaire' => $request->prix_unitaire,
@@ -71,7 +67,6 @@ class ServicesAchatController extends Controller
      */
     public function show(ServiceAchat $serviceAchat)
     {
-        $serviceAchat->load('fournisseur');
         
         // Passer la variable avec le nom attendu par la vue
         $service = $serviceAchat;
@@ -83,8 +78,7 @@ class ServicesAchatController extends Controller
      */
     public function edit(ServiceAchat $serviceAchat)
     {
-        $fournisseurs = Fournisseur::all();
-        return view('servicesAchats.edit', compact('serviceAchat', 'fournisseurs'));
+        return view('servicesAchats.edit', compact('serviceAchat'));
     }
 
     /**
@@ -93,7 +87,6 @@ class ServicesAchatController extends Controller
     public function update(Request $request, ServiceAchat $serviceAchat)
     {
         $request->validate([
-            'fournisseur_id' => 'required|exists:fournisseurs,id',
             'produit_service' => 'required|string|max:255',
             'quantite' => 'required|integer|min:1',
             'prix_unitaire' => 'required|numeric|min:0',
@@ -104,7 +97,6 @@ class ServicesAchatController extends Controller
 
         try {
             $serviceAchat->update([
-                'fournisseur_id' => $request->fournisseur_id,
                 'produit_service' => $request->produit_service,
                 'quantite' => $request->quantite,
                 'prix_unitaire' => $request->prix_unitaire,

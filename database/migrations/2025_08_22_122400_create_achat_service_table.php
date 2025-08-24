@@ -24,6 +24,8 @@ return new class extends Migration
 
         $table->foreign('achat_id')->references('id')->on('achats')->onDelete('cascade');
         $table->foreign('service_achat_id')->references('id')->on('services_achat')->onDelete('cascade');
+        
+        $table->unique(['achat_id', 'service_achat_id']);
     });
 }
 

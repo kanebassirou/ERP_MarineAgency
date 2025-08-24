@@ -95,6 +95,7 @@
                                 <div class="card">
                                     <div class="card-header">
                                         <h5 class="mb-0">Services/Produits *</h5>
+                                        <small class="text-muted">Tous les services sont maintenant disponibles pour tous les fournisseurs</small>
                                     </div>
                                     <div class="card-body">
                                         <div class="mb-3">
@@ -142,7 +143,7 @@ document.addEventListener("DOMContentLoaded", function() {
     
     let serviceIndex = 0;
     
-    // Services disponibles depuis PHP
+    // Services disponibles depuis PHP - TOUS LES SERVICES SONT MAINTENANT DISPONIBLES
     const servicesAchat = @json($servicesAchat);
     
     // Services actuellement associés à l'achat
@@ -156,13 +157,11 @@ document.addEventListener("DOMContentLoaded", function() {
     function createServiceRow(index = null, selectedServiceId = null, selectedQuantite = null) {
         if (index === null) index = serviceIndex++;
         
-        const selectedFournisseur = fournisseurSelect.value;
-        const filteredServices = servicesAchat.filter(service => 
-            !selectedFournisseur || service.fournisseur_id == selectedFournisseur
-        );
+        // MODIFICATION: Tous les services sont disponibles, plus de filtrage par fournisseur
+        const availableServices = servicesAchat;
         
-        if (filteredServices.length === 0) {
-            alert('Aucun service disponible pour ce fournisseur. Veuillez d\'abord sélectionner un fournisseur ou créer des services.');
+        if (availableServices.length === 0) {
+            alert('Aucun service disponible. Veuillez d\'abord créer des services.');
             return;
         }
         
@@ -171,7 +170,7 @@ document.addEventListener("DOMContentLoaded", function() {
         serviceRow.dataset.index = index;
         
         let servicesOptions = '<option value="">Sélectionner un service</option>';
-        filteredServices.forEach(service => {
+        availableServices.forEach(service => {
             const prixFormate = new Intl.NumberFormat('fr-FR').format(service.prix_unitaire);
             const selected = selectedServiceId && selectedServiceId == service.id ? 'selected' : '';
             servicesOptions += `<option value="${service.id}" 
@@ -250,35 +249,6 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
     
-    function filterServicesInRows() {
-        const selectedFournisseur = fournisseurSelect.value;
-        const serviceSelects = document.querySelectorAll('.service-select');
-        
-        serviceSelects.forEach(select => {
-            const options = select.querySelectorAll('option');
-            options.forEach(option => {
-                if (option.value === '') return;
-                
-                const service = servicesAchat.find(s => s.id == option.value);
-                if (service) {
-                    option.style.display = (!selectedFournisseur || service.fournisseur_id == selectedFournisseur) ? 'block' : 'none';
-                }
-            });
-            
-            // Reset selection if current selection is not valid anymore
-            if (selectedFournisseur && select.value) {
-                const currentService = servicesAchat.find(s => s.id == select.value);
-                if (currentService && currentService.fournisseur_id != selectedFournisseur) {
-                    select.value = '';
-                    const row = select.closest('.service-row');
-                    row.querySelector('.quantity-display').value = '';
-                    row.querySelector('.price-display').value = '';
-                    row.querySelector('.total-display').value = '';
-                }
-            }
-        });
-    }
-    
     function loadExistingServices() {
         currentServices.forEach((serviceData, index) => {
             createServiceRow(index, serviceData.id, serviceData.quantite);
@@ -292,16 +262,17 @@ document.addEventListener("DOMContentLoaded", function() {
     }
     
     // Event listeners
-    fournisseurSelect.addEventListener("change", function() {
-        filterServicesInRows();
-    });
-    
     addServiceBtn.addEventListener('click', function() {
         if (!fournisseurSelect.value) {
             alert('Veuillez d\'abord sélectionner un fournisseur.');
             return;
         }
         createServiceRow();
+    });
+    
+    // MODIFICATION: Plus besoin de filtrer par fournisseur
+    fournisseurSelect.addEventListener("change", function() {
+        // Plus de filtrage nécessaire, tous les services sont disponibles
     });
     
     // Charger les services existants au chargement de la page

@@ -47,7 +47,6 @@
                         <table class="table table-striped table-hover">
                             <thead class="table-dark">
                                 <tr>
-                                    <th>Fournisseur</th>
                                     <th>Produit / Service</th>
                                     <th>Quantité</th>
                                     <th>Prix unitaire</th>
@@ -60,10 +59,7 @@
                             <tbody>
                                 @forelse($services as $service)
                                     <tr>
-                                        <td>
-                                            <strong>{{ $service->fournisseur->nom ?? 'N/A' }}</strong><br>
-                                            <small class="text-muted">{{ $service->fournisseur->telephone ?? '' }}</small>
-                                        </td>
+                                        
                                         <td>
                                             <strong>{{ $service->produit_service }}</strong>
                                             @if($service->description)

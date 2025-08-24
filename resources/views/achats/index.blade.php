@@ -115,7 +115,7 @@
                                                             <i class="bi bi-pencil"></i>
                                                         </a>
                                                         @if($achat->statut === 'Validé')
-                                                            @if($achat->facture)
+                                                            @if($achat->facture ?? false)
                                                                 <a href="{{ route('factures.show', $achat->facture) }}" class="btn btn-sm btn-outline-info" title="Voir Facture">
                                                                     <i class="bi bi-eye"></i>
                                                                 </a>
@@ -123,7 +123,6 @@
                                                                 <a href="#" class="btn btn-sm btn-outline-secondary disabled" title="Créer Facture (non disponible)">
                                                                     <i class="bi bi-plus-circle"></i>
                                                                 </a>
-
                                                             @endif
                                                         @endif
                                                         <form action="{{ route('achats.destroy', $achat) }}" method="POST" class="d-inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet achat ?')">
@@ -226,13 +225,19 @@
                                 <a href="{{ route('services-achat.create') }}" class="btn btn-success btn-sm">
                                     <i class="bi bi-plus-circle"></i> Nouveau Service
                                 </a>
+                                 <a href="{{ route('services-achat.index') }}" class="btn btn-success btn-sm">
+                                    <i class="bi bi-plus-circle"></i> Liste des achats
+                                </a>
+                                
+                            </div>
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> <strong>Note :</strong> Les services ne sont plus liés à des fournisseurs spécifiques. Tous les services sont maintenant disponibles pour tous les fournisseurs.
                             </div>
                             <div class="table-responsive">
                                 <table class="table table-hover">
                                     <thead class="table-light">
                                         <tr>
                                             <th>Produit/Service</th>
-                                            <th>Fournisseur</th>
                                             <th>Prix unitaire</th>
                                             <th>Quantité</th>
                                             <th>TVA</th>
@@ -249,7 +254,6 @@
                                                         <br><small class="text-muted">{{ Str::limit($service->description, 50) }}</small>
                                                     @endif
                                                 </td>
-                                                <td>{{ $service->fournisseur->nom ?? 'N/A' }}</td>
                                                 <td><span class="badge bg-light text-dark">{{ number_format($service->prix_unitaire, 0, ',', ' ') }} FCFA</span></td>
                                                 <td>{{ $service->quantite }}</td>
                                                 <td>{{ $service->tva }}%</td>
@@ -274,7 +278,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="7" class="text-center text-muted py-4">
+                                                <td colspan="6" class="text-center text-muted py-4">
                                                     <i class="bi bi-box-seam display-4 d-block mb-3"></i>
                                                     <p class="mb-0">Aucun service trouvé</p>
                                                 </td>

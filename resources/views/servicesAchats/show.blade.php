@@ -42,7 +42,7 @@
 
             <div class="row">
                 <!-- Informations principales -->
-                <div class="col-md-8">
+                <div class="col-md-6">
                     <div class="card shadow-sm mb-4">
                         <div class="card-header bg-primary text-white">
                             <h5 class="fw-bold mb-0">
@@ -90,7 +90,13 @@
                     </div>
 
                     <!-- Calculs détaillés -->
-                    <div class="card shadow-sm">
+                    
+                </div>
+
+    
+                <div class="col-md-6">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card shadow-sm">
                         <div class="card-header bg-success text-white">
                             <h5 class="fw-bold mb-0">
                                 <i class="bi bi-calculator me-2"></i>Calculs Détaillés
@@ -133,86 +139,9 @@
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <!-- Informations du fournisseur -->
-                <div class="col-md-4">
-                    <div class="card shadow-sm mb-4">
-                        <div class="card-header bg-info text-white">
-                            <h5 class="fw-bold mb-0">
-                                <i class="bi bi-building me-2"></i>Fournisseur
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            @if($service->fournisseur)
-                                <div class="text-center mb-3">
-                                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
-                                         style="width: 60px; height: 60px;">
-                                        <i class="bi bi-building fs-3"></i>
-                                    </div>
-                                </div>
-                                
-                                <h6 class="fw-bold text-center mb-3">{{ $service->fournisseur->nom }}</h6>
-                                
-                                @if($service->fournisseur->telephone)
-                                    <div class="d-flex align-items-center mb-2">
-                                        <i class="bi bi-telephone text-primary me-2"></i>
-                                        <span>{{ $service->fournisseur->telephone }}</span>
-                                    </div>
-                                @endif
-                                
-                                @if($service->fournisseur->email)
-                                    <div class="d-flex align-items-center mb-2">
-                                        <i class="bi bi-envelope text-primary me-2"></i>
-                                        <span>{{ $service->fournisseur->email }}</span>
-                                    </div>
-                                @endif
-                                
-                                @if($service->fournisseur->adresse)
-                                    <div class="d-flex align-items-center mb-2">
-                                        <i class="bi bi-geo-alt text-primary me-2"></i>
-                                        <span>{{ $service->fournisseur->adresse }}</span>
-                                    </div>
-                                @endif
-                                
-                                <hr>
-                                <div class="text-center">
-                                    <a href="#" class="btn btn-outline-primary btn-sm">
-                                        <i class="bi bi-eye"></i> Voir le fournisseur
-                                    </a>
-                                </div>
-                            @else
-                                <div class="text-center text-muted">
-                                    <i class="bi bi-exclamation-triangle fs-1"></i>
-                                    <p>Aucun fournisseur associé</p>
-                                </div>
-                            @endif
-                        </div>
                     </div>
 
-                    <!-- Informations système -->
-                    <div class="card shadow-sm">
-                        <div class="card-header bg-secondary text-white">
-                            <h5 class="fw-bold mb-0">
-                                <i class="bi bi-clock-history me-2"></i>Informations Système
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="mb-2">
-                                <small class="text-muted">Créé le :</small><br>
-                                <strong>{{ $service->created_at ? $service->created_at->format('d/m/Y à H:i') : 'N/A' }}</strong>
-                            </div>
-                            <div class="mb-2">
-                                <small class="text-muted">Modifié le :</small><br>
-                                <strong>{{ $service->updated_at ? $service->updated_at->format('d/m/Y à H:i') : 'N/A' }}</strong>
-                            </div>
-                            @if($service->created_at != $service->updated_at)
-                                <div class="mt-2">
-                                    <span class="badge bg-warning">Modifié</span>
-                                </div>
-                            @endif
-                        </div>
-                    </div>
+                    
                 </div>
             </div>
         </div>

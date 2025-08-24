@@ -40,24 +40,9 @@
                         @csrf
                         
                         <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="fournisseur_id" class="form-label">Fournisseur *</label>
-                                <select class="form-select @error('fournisseur_id') is-invalid @enderror" 
-                                        id="fournisseur_id" name="fournisseur_id" required>
-                                    <option value="">Sélectionner un fournisseur</option>
-                                    @foreach($fournisseurs as $fournisseur)
-                                        <option value="{{ $fournisseur->id }}" 
-                                                {{ old('fournisseur_id') == $fournisseur->id ? 'selected' : '' }}>
-                                            {{ $fournisseur->nom }} - {{ $fournisseur->telephone }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('fournisseur_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
                             
-                            <div class="col-md-6 mb-3">
+                            
+                            <div class="col-md-4 mb-3">
                                 <label for="produit_service" class="form-label">Produit / Service *</label>
                                 <input type="text" class="form-control @error('produit_service') is-invalid @enderror" 
                                        id="produit_service" name="produit_service" 
@@ -67,7 +52,7 @@
                                 @enderror
                             </div>
                             
-                            <div class="col-md-6 mb-3">
+                            <div class="col-md-4 mb-3">
                                 <label for="quantite" class="form-label">Quantité *</label>
                                 <input type="number" class="form-control @error('quantite') is-invalid @enderror" 
                                        id="quantite" name="quantite" min="1" 
@@ -77,7 +62,7 @@
                                 @enderror
                             </div>
                             
-                            <div class="col-md-6 mb-3">
+                            <div class="col-md-4 mb-3">
                                 <label for="prix_unitaire" class="form-label">Prix unitaire *</label>
                                 <div class="input-group">
                                     <input type="number" class="form-control @error('prix_unitaire') is-invalid @enderror" 

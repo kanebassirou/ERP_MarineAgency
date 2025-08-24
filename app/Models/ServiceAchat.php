@@ -12,7 +12,6 @@ class ServiceAchat extends Model
     protected $table = 'services_achat';
 
     protected $fillable = [
-        'fournisseur_id',
         'produit_service',
         'quantite',
         'prix_unitaire',
@@ -30,14 +29,7 @@ class ServiceAchat extends Model
         'quantite' => 'integer',
     ];
 
-    /**
-     * Relation avec le fournisseur
-     */
-    public function fournisseur()
-    {
-        return $this->belongsTo(Fournisseur::class, 'fournisseur_id');
-    }
-
+    
     /**
      * Calculer le montant automatiquement
      */

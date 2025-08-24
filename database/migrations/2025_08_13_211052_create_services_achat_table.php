@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::create('services_achat', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('fournisseur_id');
             $table->string('produit_service');
             $table->integer('quantite');
             $table->decimal('prix_unitaire', 10, 2);
@@ -24,7 +23,6 @@ return new class extends Migration
             $table->timestamps();
 
             // Clé étrangère
-            $table->foreign('fournisseur_id')->references('id')->on('fournisseurs')->onDelete('cascade');
         });
     }
 

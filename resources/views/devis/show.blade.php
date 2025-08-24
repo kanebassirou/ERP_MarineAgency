@@ -27,6 +27,10 @@
                                 </h6>
                                 <table class="table table-borderless">
                                     <tr>
+                                        <td><strong>Type:</strong></td>
+                                        <td>{{ ucfirst($devis->particulier_entreprise ?? 'particulier') }}</td>
+                                    </tr>
+                                    <tr>
                                         <td><strong>Nom:</strong></td>
                                         <td>{{ $devis->client }}</td>
                                     </tr>
@@ -38,6 +42,20 @@
                                         <td><strong>Téléphone:</strong></td>
                                         <td>{{ $devis->telephone ?? 'Non renseigné' }}</td>
                                     </tr>
+                                    @if(isset($devis->particulier_entreprise) && $devis->particulier_entreprise === 'entreprise')
+                                        <tr>
+                                            <td><strong>Site entreprise:</strong></td>
+                                            <td>{{ $devis->entreprise_site_url ?? 'Non renseigné' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Référence entreprise:</strong></td>
+                                            <td>{{ $devis->entreprise_reference ?? 'Non renseigné' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Numéro TVA:</strong></td>
+                                            <td>{{ $devis->entreprise_numero_tva ?? 'Non renseigné' }}</td>
+                                        </tr>
+                                    @endif
                                 </table>
                             </div>
 
@@ -56,8 +74,20 @@
                                         <td>{{ date('d/m/Y', strtotime($devis->date)) }}</td>
                                     </tr>
                                     <tr>
-                                        <td><strong>Montant:</strong></td>
-                                        <td><span class="fw-bold">{{ number_format($devis->montant, 0, ',', ' ') }} {{ $devis->devise }}</span></td>
+                                        <td><strong>Montant (HT):</strong></td>
+                                        <td><span class="fw-bold">{{ number_format($devis->montant, 2, ',', ' ') }} {{ $devis->devise }}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>TVA (taux):</strong></td>
+                                        <td>{{ isset($devis->tva_taux) ? number_format($devis->tva_taux, 2) . '%' : '0%' }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Montant TVA:</strong></td>
+                                        <td>{{ isset($devis->tva_montant) ? number_format($devis->tva_montant, 2, ',', ' ') . ' ' . $devis->devise : '0 ' . $devis->devise }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Montant (TTC):</strong></td>
+                                        <td><span class="fw-bold">{{ isset($devis->montant_ttc) ? number_format($devis->montant_ttc, 2, ',', ' ') : number_format($devis->montant + ($devis->tva_montant ?? 0), 2, ',', ' ') }} {{ $devis->devise }}</span></td>
                                     </tr>
                                     <tr>
                                         <td><strong>Statut:</strong></td>
@@ -81,9 +111,64 @@
                                         <td><strong>Modifié le:</strong></td>
                                         <td>{{ $devis->updated_at->format('d/m/Y à H:i') }}</td>
                                     </tr>
+                                    @if($devis->description)
+                                        <tr>
+                                            <td><strong>Description:</strong></td>
+                                            <td>{{ $devis->description }}</td>
+                                        </tr>
+                                    @endif
+                                    @if($devis->notes)
+                                        <tr>
+                                            <td><strong>Notes:</strong></td>
+                                            <td>{{ $devis->notes }}</td>
+                                        </tr>
+                                    @endif
                                 </table>
                             </div>
                         </div>
+
+                        <!-- Services associés -->
+                        <hr>
+                        <h5>Services / Produits</h5>
+                        @if($devis->services && $devis->services->count() > 0)
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th class="text-end">Qté</th>
+                                            <th class="text-end">Prix unitaire</th>
+                                            <th class="text-end">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @php $sum = 0; @endphp
+                                        @foreach($devis->services as $s)
+                                            @php
+                                                $q = $s->pivot->quantite ?? 1;
+                                                $p = $s->pivot->prix ?? ($s->prix_unitaire ?? 0);
+                                                $line = $q * $p;
+                                                $sum += $line;
+                                            @endphp
+                                            <tr>
+                                                <td>{{ $s->produit_service ?? $s->nom ?? 'Service' }}</td>
+                                                <td class="text-end">{{ $q }}</td>
+                                                <td class="text-end">{{ number_format($p, 2, ',', ' ') }} {{ $devis->devise }}</td>
+                                                <td class="text-end">{{ number_format($line, 2, ',', ' ') }} {{ $devis->devise }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="3" class="text-end">Sous-total</th>
+                                            <th class="text-end">{{ number_format($sum, 2, ',', ' ') }} {{ $devis->devise }}</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        @else
+                            <div class="alert alert-light">Aucun service lié à ce devis.</div>
+                        @endif
 
                         <!-- Actions -->
                         <div class="text-center mt-4">

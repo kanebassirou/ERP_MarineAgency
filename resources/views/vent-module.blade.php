@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Module de Vente - MarineAgencie</title>
+    @vite(['resources/css/app.scss', 'resources/js/app.js'])
+
 
     <!-- Bootstrap CSS et JS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -128,6 +130,9 @@
      <a href="{{ route('devis.edit', $devisItem->id) }}" class="btn btn-sm btn-warning me-1" title="Modifier">
          <i class="bi bi-pencil"></i>
      </a>
+    <a href="{{ route('devis.show', $devisItem->id) }}" class="btn btn-sm btn-info me-1" title="Voir">
+        <i class="bi bi-eye"></i>
+    </a>
 
                         @if($devisItem->statut === 'Validé')
          <a href="{{ route('devis.facturer', $devisItem->id) }}" class="btn btn-sm btn-success me-1" title="Facturer">
@@ -379,22 +384,63 @@
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
-                                <div class="mb-3">
-                                    <label for="email" class="form-label">Email</label>
-                                    <input type="email" class="form-control @error('email') is-invalid @enderror"
-                                           id="email" name="email" value="{{ old('email') }}">
-                                    @error('email')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                                <div class="mb-3">
-                                    <label for="telephone" class="form-label">Téléphone</label>
-                                    <input type="tel" class="form-control @error('telephone') is-invalid @enderror"
-                                           id="telephone" name="telephone" value="{{ old('telephone') }}">
-                                    @error('telephone')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
+                <div class="mb-3">
+                  <label class="form-label">Type de client</label>
+                  <div id="partTypeRadios">
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="radio" name="particulier_entreprise" id="type_particulier" value="particulier" {{ old('particulier_entreprise', 'particulier') == 'particulier' ? 'checked' : '' }}>
+                      <label class="form-check-label" for="type_particulier">Particulier</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="radio" name="particulier_entreprise" id="type_entreprise" value="entreprise" {{ old('particulier_entreprise') == 'entreprise' ? 'checked' : '' }}>
+                      <label class="form-check-label" for="type_entreprise">Entreprise</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label for="email" class="form-label">Email</label>
+                  <input type="email" class="form-control @error('email') is-invalid @enderror"
+                       id="email" name="email" value="{{ old('email') }}">
+                  @error('email')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                  @enderror
+                </div>
+                <div class="mb-3">
+                  <label for="telephone" class="form-label">Téléphone</label>
+                  <input type="tel" class="form-control @error('telephone') is-invalid @enderror"
+                       id="telephone" name="telephone" value="{{ old('telephone') }}">
+                  @error('telephone')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                  @enderror
+                </div>
+
+                <!-- Champs entreprise (cachés sauf si type=entreprise) -->
+                <div id="entreprise-fields" style="display: none;">
+                  <div class="mb-3">
+                    <label for="entreprise_site_url" class="form-label">Site web de l'entreprise</label>
+                    <input type="url" class="form-control @error('entreprise_site_url') is-invalid @enderror"
+                         id="entreprise_site_url" name="entreprise_site_url" value="{{ old('entreprise_site_url') }}">
+                    @error('entreprise_site_url')
+                      <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                  </div>
+                  <div class="mb-3">
+                    <label for="entreprise_reference" class="form-label">Référence entreprise</label>
+                    <input type="text" class="form-control @error('entreprise_reference') is-invalid @enderror"
+                         id="entreprise_reference" name="entreprise_reference" value="{{ old('entreprise_reference') }}">
+                    @error('entreprise_reference')
+                      <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                  </div>
+                  <div class="mb-3">
+                    <label for="entreprise_numero_tva" class="form-label">Numéro TVA</label>
+                    <input type="text" class="form-control @error('entreprise_numero_tva') is-invalid @enderror"
+                         id="entreprise_numero_tva" name="entreprise_numero_tva" value="{{ old('entreprise_numero_tva') }}">
+                    @error('entreprise_numero_tva')
+                      <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                  </div>
+                </div>
                             </div>
 
                             <!-- Devis -->
@@ -416,8 +462,8 @@
                                 <div class="mb-3">
                                     <label for="montant" class="form-label">Montant *</label>
                                     <div class="input-group">
-                                        <input type="number" class="form-control @error('montant') is-invalid @enderror"
-                                               id="montant" name="montant" min="0" step="0.01" value="{{ old('montant') }}" required>
+               <input type="number" readonly class="form-control @error('montant') is-invalid @enderror"
+                 id="montant" name="montant" min="0" step="0.01" value="{{ old('montant') }}" required>
                                         <select class="form-select @error('devise') is-invalid @enderror" name="devise" style="max-width: 100px;">
                                             <option value="FCFA" {{ old('devise', 'FCFA') == 'FCFA' ? 'selected' : '' }}>FCFA</option>
                                             <option value="EUR" {{ old('devise') == 'EUR' ? 'selected' : '' }}>EUR</option>
@@ -530,7 +576,7 @@ function changerStatutRapide(factureId, nouveauStatut) {
 
 // Fonction pour confirmer la suppression d'une facture Pro Forma
 function confirmerSuppression(factureId, numeroFacture) {
-    if (confirm(`⚠️ ATTENTION ⚠️\n\nÊtes-vous sûr de vouloir supprimer définitivement la facture Pro Forma "${numeroFacture}" ?\n\nCette action est irréversible !`)) {
+    if (confirm(` ATTENTION  \n\nÊtes-vous sûr de vouloir supprimer définitivement la facture Pro Forma "${numeroFacture}" ?\n\nCette action est irréversible !`)) {
         // Créer un formulaire pour la suppression
         const form = document.createElement('form');
         form.method = 'POST';
@@ -769,11 +815,53 @@ document.addEventListener('DOMContentLoaded', function () {
     `;
     tbody.appendChild(tr);
 
-    tr.querySelector('.remove').addEventListener('click', function () { tr.remove(); });
+  tr.querySelector('.remove').addEventListener('click', function () { tr.remove(); recalcMontant(); });
 
     // reset
     qty.value = 1; price.value = ''; serviceSelect.selectedIndex = 0;
+    recalcMontant();
   });
+
+  // Basculer affichage champs entreprise selon type client
+  function toggleEntrepriseFields() {
+    const entrepriseFields = document.getElementById('entreprise-fields');
+    const typeEntreprise = document.getElementById('type_entreprise');
+    if (!entrepriseFields || !typeEntreprise) return;
+    entrepriseFields.style.display = typeEntreprise.checked ? 'block' : 'none';
+  }
+
+  document.getElementById('type_particulier')?.addEventListener('change', toggleEntrepriseFields);
+  document.getElementById('type_entreprise')?.addEventListener('change', toggleEntrepriseFields);
+  // initial
+  toggleEntrepriseFields();
+
+  // Quand on change la sélection, remplir le prix par défaut
+  serviceSelect.addEventListener('change', function () {
+    const option = this.options[this.selectedIndex];
+    if (!option || !option.value) {
+      price.value = '';
+      return;
+    }
+    price.value = option.dataset.prix || '';
+  });
+
+  // recalcul montant total depuis les lignes du tableau devis-services
+  function recalcMontant() {
+    const rows = document.querySelectorAll('#devis-services-table tbody tr');
+    let total = 0;
+    rows.forEach((r) => {
+      const qInput = r.querySelector('input[name$="[quantite]"]');
+      const pInput = r.querySelector('input[name$="[prix]"]');
+      const q = qInput ? parseFloat(qInput.value) : 0;
+      const p = pInput ? parseFloat(pInput.value) : 0;
+      if (!isNaN(q) && !isNaN(p)) total += q * p;
+    });
+    // Écrire dans le champ montant (2 décimales)
+    const montantInput = document.getElementById('montant');
+    if (montantInput) {
+      montantInput.value = total.toFixed(2);
+    }
+  }
 
   // Création inline d'un service: soumettre via AJAX et l'ajouter au select
   const createBtn = document.getElementById('createServiceSubmitInline');

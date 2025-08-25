@@ -97,13 +97,21 @@ class DevisController extends Controller
             $devis->services()->sync($attachData);
         }
 
-        // Créer automatiquement une facture Pro Forma pour ce devis
-        try {
-            $factureProForma = Facture::creerProForma($devis);
-
-            $message = "Devis ajouté avec succès. Facture Pro Forma {$factureProForma->numero_facture} créée automatiquement.";
-        } catch (\Exception $e) {
-            $message = "Devis ajouté avec succès, mais erreur lors de la création de la facture Pro Forma : " . $e->getMessage();
+        // Générer automatiquement une facture Pro Forma, sauf si le statut du devis est validé
+        if ($devis->statut === 'Validé') {
+            try {
+                $facture = Facture::creerFactureSansTVA($devis);
+                $message = "Devis validé et facture sans TVA {$facture->numero_facture} créée automatiquement.";
+            } catch (\Exception $e) {
+                $message = "Devis ajouté, mais erreur lors de la création de la facture : " . $e->getMessage();
+            }
+        } else {
+            try {
+                $factureProForma = Facture::creerProForma($devis);
+                $message = "Devis ajouté avec succès. Facture Pro Forma {$factureProForma->numero_facture} créée automatiquement.";
+            } catch (\Exception $e) {
+                $message = "Devis ajouté avec succès, mais erreur lors de la création de la facture Pro Forma : " . $e->getMessage();
+            }
         }
 
         return redirect()->route('vent-module')->with('success', $message);
@@ -166,7 +174,44 @@ class DevisController extends Controller
             $validated['email'] = $validated['email'] ?? null;
         }
 
+        $originalStatus = $devis->statut;
+
         $devis->update($validated);
+
+        // Si le statut du devis est changé à "Validé"
+        if ($validated['statut'] === 'Validé' && $originalStatus !== 'Validé') {
+            // Si une facture Pro Forma existe déjà pour ce devis, la supprimer
+            $proFormaExistante = Facture::where('devis_id', $devis->id)
+                                      ->where('type', Facture::TYPE_PRO_FORMA)
+                                      ->first();
+            if ($proFormaExistante) {
+                $proFormaExistante->delete();
+            }
+            
+            // Créer une facture sans TVA
+            try {
+                $facture = Facture::creerFactureSansTVA($devis);
+                return redirect()->route('vent-module')->with('success', "Devis mis à jour et facture sans TVA {$facture->numero_facture} créée avec succès.");
+            } catch (\Exception $e) {
+                return redirect()->route('vent-module')->with('error', "Devis mis à jour, mais erreur lors de la création de la facture : " . $e->getMessage());
+            }
+        } 
+        // Si le statut est changé à autre chose que "Validé" et qu'il n'y a pas déjà une facture Pro Forma
+        elseif ($validated['statut'] !== 'Validé' && $originalStatus !== $validated['statut']) {
+            // Vérifier si une facture Pro Forma existe déjà
+            $proFormaExistante = Facture::where('devis_id', $devis->id)
+                                      ->where('type', Facture::TYPE_PRO_FORMA)
+                                      ->first();
+            
+            if (!$proFormaExistante) {
+                try {
+                    $factureProForma = Facture::creerProForma($devis);
+                    return redirect()->route('vent-module')->with('success', "Devis mis à jour et facture Pro Forma {$factureProForma->numero_facture} créée automatiquement.");
+                } catch (\Exception $e) {
+                    return redirect()->route('vent-module')->with('error', "Devis mis à jour, mais erreur lors de la création de la facture Pro Forma : " . $e->getMessage());
+                }
+            }
+        }
 
         return redirect()->route('vent-module')->with('success', 'Devis mis à jour avec succès');
     }

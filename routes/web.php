@@ -145,6 +145,7 @@ Route::prefix('services-achat')->name('services-achat.')->group(function () {
     Route::put('/{serviceAchat}', [ServicesAchatController::class, 'update'])->name('update');
     Route::delete('/{serviceAchat}', [ServicesAchatController::class, 'destroy'])->name('destroy');
 });
+
       
     // Routes pour le module Achats
     // Route::resource('achats', AchatController::class);

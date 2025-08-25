@@ -242,7 +242,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @forelse($servicesAchat ?? [] as $service)
+                                        @forelse($services ?? [] as $service)
                                             <tr>
                                                 <td>
                                                     <strong>{{ $service->produit_service }}</strong>

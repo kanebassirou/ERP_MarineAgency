@@ -187,7 +187,7 @@ class DevisController extends Controller
             if ($proFormaExistante) {
                 $proFormaExistante->delete();
             }
-            
+
             // Créer une facture sans TVA
             try {
                 $facture = Facture::creerFactureSansTVA($devis);
@@ -195,14 +195,14 @@ class DevisController extends Controller
             } catch (\Exception $e) {
                 return redirect()->route('vent-module')->with('error', "Devis mis à jour, mais erreur lors de la création de la facture : " . $e->getMessage());
             }
-        } 
+        }
         // Si le statut est changé à autre chose que "Validé" et qu'il n'y a pas déjà une facture Pro Forma
         elseif ($validated['statut'] !== 'Validé' && $originalStatus !== $validated['statut']) {
             // Vérifier si une facture Pro Forma existe déjà
             $proFormaExistante = Facture::where('devis_id', $devis->id)
                                       ->where('type', Facture::TYPE_PRO_FORMA)
                                       ->first();
-            
+
             if (!$proFormaExistante) {
                 try {
                     $factureProForma = Facture::creerProForma($devis);
@@ -227,7 +227,7 @@ class DevisController extends Controller
     // Facturer un devis
     public function facturer($id)
     {
-        $devis = Devis::findOrFail($id);
+        $devis = Devis::with('services')->findOrFail($id);
 
         // Mettre à jour le statut du devis
         $devis->update(['statut' => 'Validé']);
@@ -239,4 +239,22 @@ class DevisController extends Controller
         // Retourner la vue de facture
         return view('devis.facture', compact('devis', 'numeroFacture', 'dateFacture'));
     }
+    
+
+    public function facturerProForma($id)
+
+{
+    $devis = Devis::with('services')->findOrFail($id);
+
+    // Mettre à jour le statut du devis
+    $devis->update(['statut' => 'Validé']);
+
+    // Créer une facture pro forma
+    $facture = Facture::creerProForma($devis);
+
+    // Retourner la vue de facture pro forma
+    return view('factures.facture-proforma', compact('devis', 'facture'));
+}
+
+
 }

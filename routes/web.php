@@ -145,6 +145,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/factures/{facture}/changer-statut', [FactureController::class, 'changerStatut'])->name('factures.changer-statut');
     Route::post('/factures/{facture}/envoyer-email', [FactureController::class, 'envoyerEmail'])->name('factures.envoyer-email');
     Route::get('/factures/type/{type}', [FactureController::class, 'parType'])->name('factures.par-type');
+    Route::get('devis/{id}/facturerProForma', [DevisController::class, 'facturerProForma'])->name('devis.facturerProForma');
 
     // Routes pour le workflow avancé de facturation
     Route::post('/factures/{facture}/enregistrer-paiement', [FactureController::class, 'enregistrerPaiement'])->name('factures.enregistrer-paiement');

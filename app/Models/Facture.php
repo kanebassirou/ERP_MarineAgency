@@ -58,15 +58,15 @@ class Facture extends Model
 
     // Statuts de facture
     const STATUT_BROUILLON = 'Brouillon';
-    const STATUT_PRETE = 'PrÃªte';
-    const STATUT_ENVOYEE = 'EnvoyÃ©e';
-    const STATUT_PAYEE = 'PayÃ©e';
-    const STATUT_PARTIELLEMENT_PAYEE = 'Partiellement payÃ©e';
+    const STATUT_PRETE = 'Prête';
+    const STATUT_ENVOYEE = 'Envoyée';
+    const STATUT_PAYEE = 'Payée';
+    const STATUT_PARTIELLEMENT_PAYEE = 'Partiellement payée';
     const STATUT_EN_RETARD = 'En retard';
-    const STATUT_ANNULEE = 'AnnulÃ©e';
+    const STATUT_ANNULEE = 'Annulée';
 
-    // Statuts spÃ©cifiques aux factures Pro Forma
-    const STATUT_PRO_FORMA_ACCEPTEE = 'AcceptÃ©e';
+    // Statuts spécifiques aux factures Pro Forma
+    const STATUT_PRO_FORMA_ACCEPTEE = 'Acceptée';
     const STATUT_PRO_FORMA_CONVERTIE = 'Convertie';
 
     // Matrice des transitions autorisÃ©es pour factures normales
@@ -154,7 +154,7 @@ class Facture extends Model
         // VÃ©rifier si la transition est autorisÃ©e
         if (!$this->transitionAutorisee($nouveauStatut)) {
             throw new \InvalidArgumentException(
-                "Transition non autorisÃ©e de '{$ancienStatut}' vers '{$nouveauStatut}'"
+                "Transition non autoris de '{$ancienStatut}' vers '{$nouveauStatut}'"
             );
         }
 
@@ -381,7 +381,6 @@ class Facture extends Model
                         $lastNumber = (int) substr($last->numero_facture, strlen($prefix));
                     }
 
-                    // IncrÃ©menter et formater
                     return $prefix . str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
                 });
 

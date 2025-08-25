@@ -297,8 +297,8 @@ public function update(Request $request, $id)
      */
     public function telecharger(Facture $facture)
     {
-        // Charger les relations nécessaires
-        $facture->load(['achat', 'fournisseur', 'devis']);
+        // Charger les relations nécessaires avec les services
+        $facture->load(['achat', 'fournisseur', 'devis.service', 'devis.services']);
 
         // Sélectionner la vue appropriée en fonction du type de facture
         $vue = match($facture->type) {

@@ -153,8 +153,17 @@ class FactureController extends Controller
      */
     public function show(Facture $facture)
     {
-        $facture->load(['achat', 'fournisseur']);
-        return view('factures.show', compact('facture'));
+        $facture->load(['achat', 'fournisseur', 'devis']);
+        
+        // Sélectionner la vue appropriée en fonction du type de facture
+        $vue = match($facture->type) {
+            'Pro Forma' => 'factures.facture-proforma',
+            'Avec TVA' => 'factures.facture-avec-tva',
+            'Sans TVA' => 'factures.facture-sans-tva',
+            default => 'factures.show',
+        };
+        
+        return view($vue, compact('facture'));
     }
 
     /**
@@ -291,9 +300,18 @@ public function update(Request $request, $id)
         // Charger les relations nécessaires
         $facture->load(['achat', 'fournisseur', 'devis']);
 
-        // Retourner la vue PDF formatée pour impression
-        return view('factures.pdf', compact('facture'));
+        // Sélectionner la vue appropriée en fonction du type de facture
+        $vue = match($facture->type) {
+            'Pro Forma' => 'factures.facture-proforma',
+            'Avec TVA' => 'factures.facture-avec-tva',
+            'Sans TVA' => 'factures.facture-sans-tva',
+            default => 'factures.pdf',
+        };
+
+        // Retourner la vue formatée pour impression
+        return view($vue, compact('facture'));
     }
+
 
     /**
      * Changer le statut d'une facture avec validation des transitions

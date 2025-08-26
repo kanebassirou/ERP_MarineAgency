@@ -58,15 +58,15 @@ class Facture extends Model
 
     // Statuts de facture
     const STATUT_BROUILLON = 'Brouillon';
-    const STATUT_PRETE = 'Prête';
-    const STATUT_ENVOYEE = 'Envoyée';
-    const STATUT_PAYEE = 'Payée';
-    const STATUT_PARTIELLEMENT_PAYEE = 'Partiellement payée';
+    const STATUT_PRETE = 'PrÃªte';
+    const STATUT_ENVOYEE = 'EnvoyÃ©e';
+    const STATUT_PAYEE = 'PayÃ©e';
+    const STATUT_PARTIELLEMENT_PAYEE = 'Partiellement payÃ©e';
     const STATUT_EN_RETARD = 'En retard';
-    const STATUT_ANNULEE = 'Annulée';
+    const STATUT_ANNULEE = 'AnnulÃ©e';
 
-    // Statuts spécifiques aux factures Pro Forma
-    const STATUT_PRO_FORMA_ACCEPTEE = 'Acceptée';
+    // Statuts spÃ©cifiques aux factures Pro Forma
+    const STATUT_PRO_FORMA_ACCEPTEE = 'AcceptÃ©e';
     const STATUT_PRO_FORMA_CONVERTIE = 'Convertie';
 
     // Matrice des transitions autorisÃ©es pour factures normales
@@ -154,7 +154,7 @@ class Facture extends Model
         // VÃ©rifier si la transition est autorisÃ©e
         if (!$this->transitionAutorisee($nouveauStatut)) {
             throw new \InvalidArgumentException(
-                "Transition non autoris de '{$ancienStatut}' vers '{$nouveauStatut}'"
+                "Transition non autorisÃ©e de '{$ancienStatut}' vers '{$nouveauStatut}'"
             );
         }
 
@@ -381,6 +381,7 @@ class Facture extends Model
                         $lastNumber = (int) substr($last->numero_facture, strlen($prefix));
                     }
 
+                    // IncrÃ©menter et formater
                     return $prefix . str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
                 });
 
@@ -448,6 +449,9 @@ class Facture extends Model
      */
     public static function creerProForma(Devis $devis)
     {
+        // Charger les services associés au devis
+        $devis->load(['service', 'services']);
+        
         $facture = new static([
             'devis_id' => $devis->id,
             'client' => $devis->client,
@@ -456,27 +460,29 @@ class Facture extends Model
             'date_echeance' => now()->addDays(15),
             'due_date' => now()->addDays(15),
             'montant_ht' => $devis->montant, // Le devis utilise 'montant' pas 'montant_ht'
-            'tva' => 0, // Pro forma sans TVA par dÃ©faut
-            'montant_ttc' => $devis->montant,
+            'tva' => 0, // Pro forma sans TVA par défaut
+            'tva_taux' => $devis->tva_taux ?? 0,
+            'tva_montant' => $devis->tva_montant ?? 0,
+            'montant_ttc' => $devis->montant_ttc ?? $devis->montant,
             'montant_paye' => 0,
-            'solde_restant' => $devis->montant,
+            'solde_restant' => $devis->montant_ttc ?? $devis->montant,
             'statut_facture' => self::STATUT_BROUILLON, // Pro Forma commence en brouillon
             'description' => $devis->description ?? "Services selon devis {$devis->numero}",
-            'notes' => "Facture Pro Forma gÃ©nÃ©rÃ©e automatiquement depuis le devis {$devis->numero}"
+            'notes' => "Facture Pro Forma générée automatiquement depuis le devis {$devis->numero}"
         ]);
 
         $facture->save();
 
-        // Enregistrer la crÃ©ation dans l'historique
+        // Enregistrer la création dans l'historique
         FactureStatusHistory::enregistrer(
             $facture,
             null,
             self::STATUT_BROUILLON,
             auth()->id(),
-            "Facture Pro Forma crÃ©Ã©e automatiquement depuis le devis {$devis->numero}"
+            "Facture Pro Forma créée automatiquement depuis le devis {$devis->numero}"
         );
 
-        // Lier le devis Ã  la facture
+        // Lier le devis à la facture
         $devis->update(['facture_id' => $facture->id]);
 
         return $facture;

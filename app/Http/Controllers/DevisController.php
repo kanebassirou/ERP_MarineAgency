@@ -239,22 +239,8 @@ class DevisController extends Controller
         // Retourner la vue de facture
         return view('devis.facture', compact('devis', 'numeroFacture', 'dateFacture'));
     }
-    
 
-    public function facturerProForma($id)
 
-{
-    $devis = Devis::with('services')->findOrFail($id);
-
-    // Mettre à jour le statut du devis
-    $devis->update(['statut' => 'Validé']);
-
-    // Créer une facture pro forma
-    $facture = Facture::creerProForma($devis);
-
-    // Retourner la vue de facture pro forma
-    return view('factures.facture-proforma', compact('devis', 'facture'));
-}
 
 
 }

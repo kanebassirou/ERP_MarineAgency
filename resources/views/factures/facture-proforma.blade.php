@@ -124,12 +124,15 @@
 </head>
 <body>
 @php
+    // Récupérer le devis associé à la facture
+    $devis = $facture->devis;
+    
     // Calculs pour multiples services
     $sousTotal = 0;
     $totalRemise = 0;
     $ligne = 1;
     $tvaPct = $facture->tva_taux ?? 0; // Utiliser le taux de TVA depuis la facture
-    if ($devis->services && $devis->services->count() > 0) {
+    if ($devis && $devis->services && $devis->services->count() > 0) {
         foreach ($devis->services as $service) {
             $qte = (int)($service->pivot->quantite ?? 1);
             $pu = (float)($service->pivot->prix ?? ($service->prix_unitaire ?? 0));
@@ -199,7 +202,9 @@
         <a href="{{ route('vent-module') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Retour aux devis</a>
         <div>
             <button onclick="window.print()" class="btn btn-primary me-2"><i class="bi bi-printer"></i> Imprimer</button>
-            <a href="{{ route('devis.edit', $devis->id) }}" class="btn btn-warning"><i class="bi bi-pencil"></i> Modifier le devis</a>
+            @if($devis)
+                <a href="{{ route('devis.edit', $devis->id) }}" class="btn btn-warning"><i class="bi bi-pencil"></i> Modifier le devis</a>
+            @endif
         </div>
     </div>
 </div>
@@ -215,7 +220,7 @@
             <div class="invoice-title-section">
                 <div style="font-size: 18px; font-weight: bold;">FACTURE PRO FORMA</div>
                 <div class="invoice-number"><strong>N° Facture</strong> : {{ $facture->numero_facture }}</div>
-                <div class="invoice-number"><strong>N° Devis</strong> : {{ $devis->numero }}</div>
+                <div class="invoice-number"><strong>N° Devis</strong> : {{ $devis->numero ?? 'N/A' }}</div>
             </div>
         </div>
         <div class="services-banner">
@@ -233,11 +238,11 @@
     <div class="row">
         <div class="col-6">
             <h6 class="fw-bold text-primary mb-3 m-4"><i class="bi bi-person me-2"></i>Informations Client</h6>
-            <p class="m-4"><strong>Type:</strong> {{ ucfirst($devis->particulier_entreprise ?? 'particulier') }}</p>
-            <p class="m-4"><strong>Nom:</strong> {{ $devis->client }}</p>
+            <p class="m-4"><strong>Type:</strong> {{ $devis ? ucfirst($devis->particulier_entreprise ?? 'particulier') : 'particulier' }}</p>
+            <p class="m-4"><strong>Nom:</strong> {{ $devis->client ?? $facture->client ?? 'Non renseigné' }}</p>
             <p class="m-4"><strong>Email:</strong> {{ $devis->email ?? 'Non renseigné' }}</p>
             <p class="m-4"><strong>Téléphone:</strong> {{ $devis->telephone ?? 'Non renseigné' }}</p>
-            @if(isset($devis->particulier_entreprise) && $devis->particulier_entreprise === 'entreprise')
+            @if($devis && isset($devis->particulier_entreprise) && $devis->particulier_entreprise === 'entreprise')
                 <p class="m-4"><strong>Site entreprise:</strong> {{ $devis->entreprise_site_url ?? 'Non renseigné' }}</p>
                 <p class="m-4"><strong>Référence entreprise:</strong> {{ $devis->entreprise_reference ?? 'Non renseigné' }}</p>
                 <p class="m-4"><strong>Numéro TVA:</strong> {{ $devis->entreprise_numero_tva ?? 'Non renseigné' }}</p>
@@ -272,7 +277,7 @@
         </div>
         <div class="order-row">
             <div class="order-cell date-cell">{{ \Carbon\Carbon::parse($facture->date_facture)->format('d/m/Y') }}</div>
-            <div class="order-cell req-cell">{{ $devis->client }}</div>
+            <div class="order-cell req-cell">{{ $devis->client ?? $facture->client ?? '-' }}</div>
             <div class="order-cell exec-cell">-</div>
             <div class="order-cell ship-cell">{{ \Carbon\Carbon::parse($facture->date_facture)->format('d/m/Y') }}</div>
             <div class="order-cell terms-cell">-</div>
@@ -292,7 +297,7 @@
             </tr>
         </thead>
         <tbody>
-            @if($devis->services && $devis->services->count() > 0)
+            @if($devis && $devis->services && $devis->services->count() > 0)
                 @foreach($devis->services as $service)
                     @php
                         $qte = (int)($service->pivot->quantite ?? 1);

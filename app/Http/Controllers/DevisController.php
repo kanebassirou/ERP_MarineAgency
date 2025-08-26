@@ -3,7 +3,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Devis;
 use App\Models\Facture;
+use App\Models\Service;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Validator;
 
 class DevisController extends Controller
 {
@@ -24,13 +27,15 @@ class DevisController extends Controller
     // Afficher le formulaire de création
     public function create()
     {
-        return view('devis.create');
+    // Charger la liste des services pour le sélecteur
+    $services = Service::orderBy('nom')->get();
+    return view('devis.create', compact('services'));
     }
 
     // Ajouter un devis (traitement du formulaire)
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $baseRules = [
             'client'    => 'required|string|max:255',
             'montant'   => 'required|numeric',
             'devise'    => 'required|string|max:10',
@@ -38,7 +43,41 @@ class DevisController extends Controller
             'email'     => 'nullable|email|max:255',
             'date'      => 'required|date',
             'statut'    => 'nullable|string|max:50',
-        ]);
+            'particulier_entreprise' => 'required|in:particulier,entreprise',
+            'entreprise_site_url' => 'nullable|url|max:255',
+            'entreprise_reference' => 'nullable|string|max:255',
+            'entreprise_numero_tva' => 'nullable|string|max:100',
+            'services' => 'nullable|array',
+            'services.*.service_id' => 'required_with:services|exists:services,id',
+            'services.*.quantite' => 'required_with:services|numeric|min:1',
+            'services.*.prix' => 'nullable|numeric|min:0',
+        ];
+
+        $validator = Validator::make($request->all(), $baseRules);
+
+        // Si client = particulier, telephone et email requis
+        $validator->sometimes(['telephone', 'email'], 'required', function ($input) {
+            return isset($input->particulier_entreprise) && $input->particulier_entreprise === 'particulier';
+        });
+
+        // Si client = entreprise, infos entreprise requises
+        $validator->sometimes(['entreprise_site_url', 'entreprise_reference', 'entreprise_numero_tva'], 'required', function ($input) {
+            return isset($input->particulier_entreprise) && $input->particulier_entreprise === 'entreprise';
+        });
+
+        $validated = $validator->validate();
+
+        // Nettoyer les champs non pertinents selon le type de client
+        if (isset($validated['particulier_entreprise']) && $validated['particulier_entreprise'] === 'particulier') {
+            // supprimer les champs entreprise
+            $validated['entreprise_site_url'] = null;
+            $validated['entreprise_reference'] = null;
+            $validated['entreprise_numero_tva'] = null;
+        } else {
+            // supprimer les champs particulier
+            $validated['telephone'] = $validated['telephone'] ?? null;
+            $validated['email'] = $validated['email'] ?? null;
+        }
 
         // Générer automatiquement le numéro de devis séquentiel
         $validated['numero'] = Devis::genererNumero();
@@ -46,13 +85,33 @@ class DevisController extends Controller
         // Créer le devis
         $devis = Devis::create($validated);
 
-        // Créer automatiquement une facture Pro Forma pour ce devis
-        try {
-            $factureProForma = Facture::creerProForma($devis);
+        // Attacher les services si fournis
+        if ($request->filled('services')) {
+            $attachData = [];
+            foreach ($request->input('services') as $s) {
+                $attachData[$s['service_id']] = [
+                    'quantite' => Arr::get($s, 'quantite', 1),
+                    'prix' => Arr::get($s, 'prix', null),
+                ];
+            }
+            $devis->services()->sync($attachData);
+        }
 
-            $message = "Devis ajouté avec succès. Facture Pro Forma {$factureProForma->numero_facture} créée automatiquement.";
-        } catch (\Exception $e) {
-            $message = "Devis ajouté avec succès, mais erreur lors de la création de la facture Pro Forma : " . $e->getMessage();
+        // Générer automatiquement une facture Pro Forma, sauf si le statut du devis est validé
+        if ($devis->statut === 'Validé') {
+            try {
+                $facture = Facture::creerFactureSansTVA($devis);
+                $message = "Devis validé et facture sans TVA {$facture->numero_facture} créée automatiquement.";
+            } catch (\Exception $e) {
+                $message = "Devis ajouté, mais erreur lors de la création de la facture : " . $e->getMessage();
+            }
+        } else {
+            try {
+                $factureProForma = Facture::creerProForma($devis);
+                $message = "Devis ajouté avec succès. Facture Pro Forma {$factureProForma->numero_facture} créée automatiquement.";
+            } catch (\Exception $e) {
+                $message = "Devis ajouté avec succès, mais erreur lors de la création de la facture Pro Forma : " . $e->getMessage();
+            }
         }
 
         return redirect()->route('vent-module')->with('success', $message);
@@ -68,8 +127,10 @@ class DevisController extends Controller
     // Afficher le formulaire d'édition
     public function edit($id)
     {
-        $devis = Devis::findOrFail($id);
-        return view('devis.edit', compact('devis'));
+    $devis = Devis::with('services')->findOrFail($id);
+    // Fournir la liste des services pour le select
+    $services = Service::orderBy('produit_service')->get();
+    return view('devis.edit', compact('devis', 'services'));
     }
 
     // Mettre à jour un devis
@@ -77,7 +138,7 @@ class DevisController extends Controller
     {
         $devis = Devis::findOrFail($id);
 
-        $validated = $request->validate([
+        $baseRules = [
             'client'    => 'required|string|max:255',
             'montant'   => 'required|numeric',
             'devise'    => 'required|string|max:10',
@@ -85,9 +146,72 @@ class DevisController extends Controller
             'email'     => 'nullable|email|max:255',
             'date'      => 'required|date',
             'statut'    => 'nullable|string|max:50',
-        ]);
+            'particulier_entreprise' => 'required|in:particulier,entreprise',
+            'entreprise_site_url' => 'nullable|url|max:255',
+            'entreprise_reference' => 'nullable|string|max:255',
+            'entreprise_numero_tva' => 'nullable|string|max:100',
+        ];
+
+        $validator = Validator::make($request->all(), $baseRules);
+
+        $validator->sometimes(['telephone', 'email'], 'required', function ($input) {
+            return isset($input->particulier_entreprise) && $input->particulier_entreprise === 'particulier';
+        });
+
+        $validator->sometimes(['entreprise_site_url', 'entreprise_reference', 'entreprise_numero_tva'], 'required', function ($input) {
+            return isset($input->particulier_entreprise) && $input->particulier_entreprise === 'entreprise';
+        });
+
+        $validated = $validator->validate();
+
+        // Nettoyer les champs non pertinents
+        if (isset($validated['particulier_entreprise']) && $validated['particulier_entreprise'] === 'particulier') {
+            $validated['entreprise_site_url'] = null;
+            $validated['entreprise_reference'] = null;
+            $validated['entreprise_numero_tva'] = null;
+        } else {
+            $validated['telephone'] = $validated['telephone'] ?? null;
+            $validated['email'] = $validated['email'] ?? null;
+        }
+
+        $originalStatus = $devis->statut;
 
         $devis->update($validated);
+
+        // Si le statut du devis est changé à "Validé"
+        if ($validated['statut'] === 'Validé' && $originalStatus !== 'Validé') {
+            // Si une facture Pro Forma existe déjà pour ce devis, la supprimer
+            $proFormaExistante = Facture::where('devis_id', $devis->id)
+                                      ->where('type', Facture::TYPE_PRO_FORMA)
+                                      ->first();
+            if ($proFormaExistante) {
+                $proFormaExistante->delete();
+            }
+
+            // Créer une facture sans TVA
+            try {
+                $facture = Facture::creerFactureSansTVA($devis);
+                return redirect()->route('vent-module')->with('success', "Devis mis à jour et facture sans TVA {$facture->numero_facture} créée avec succès.");
+            } catch (\Exception $e) {
+                return redirect()->route('vent-module')->with('error', "Devis mis à jour, mais erreur lors de la création de la facture : " . $e->getMessage());
+            }
+        }
+        // Si le statut est changé à autre chose que "Validé" et qu'il n'y a pas déjà une facture Pro Forma
+        elseif ($validated['statut'] !== 'Validé' && $originalStatus !== $validated['statut']) {
+            // Vérifier si une facture Pro Forma existe déjà
+            $proFormaExistante = Facture::where('devis_id', $devis->id)
+                                      ->where('type', Facture::TYPE_PRO_FORMA)
+                                      ->first();
+
+            if (!$proFormaExistante) {
+                try {
+                    $factureProForma = Facture::creerProForma($devis);
+                    return redirect()->route('vent-module')->with('success', "Devis mis à jour et facture Pro Forma {$factureProForma->numero_facture} créée automatiquement.");
+                } catch (\Exception $e) {
+                    return redirect()->route('vent-module')->with('error', "Devis mis à jour, mais erreur lors de la création de la facture Pro Forma : " . $e->getMessage());
+                }
+            }
+        }
 
         return redirect()->route('vent-module')->with('success', 'Devis mis à jour avec succès');
     }
@@ -103,7 +227,7 @@ class DevisController extends Controller
     // Facturer un devis
     public function facturer($id)
     {
-        $devis = Devis::findOrFail($id);
+        $devis = Devis::with('services')->findOrFail($id);
 
         // Mettre à jour le statut du devis
         $devis->update(['statut' => 'Validé']);
@@ -115,4 +239,8 @@ class DevisController extends Controller
         // Retourner la vue de facture
         return view('devis.facture', compact('devis', 'numeroFacture', 'dateFacture'));
     }
+
+
+
+
 }

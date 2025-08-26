@@ -153,8 +153,17 @@ class FactureController extends Controller
      */
     public function show(Facture $facture)
     {
-        $facture->load(['achat', 'fournisseur']);
-        return view('factures.show', compact('facture'));
+        $facture->load(['achat', 'fournisseur', 'devis']);
+        
+        // Sélectionner la vue appropriée en fonction du type de facture
+        $vue = match($facture->type) {
+            'Pro Forma' => 'factures.facture-proforma',
+            'Avec TVA' => 'factures.facture-avec-tva',
+            'Sans TVA' => 'factures.facture-sans-tva',
+            default => 'factures.show',
+        };
+        
+        return view($vue, compact('facture'));
     }
 
     /**
@@ -173,75 +182,65 @@ class FactureController extends Controller
 
     /**
      * Mettre à jour une facture
-     */
-    public function update(Request $request, Facture $facture)
-    {
-        // Seules les factures en brouillon peuvent être modifiées
-        if ($facture->statut_facture !== 'Brouillon' && $facture->statut_paiement !== 'En attente') {
-            return redirect()->back()
-                ->with('error', 'Seules les factures en brouillon peuvent être modifiées.');
-        }
+     */// Mettre à jour un devis
+public function update(Request $request, $id)
+{
+    $devis = Devis::findOrFail($id);
 
-        $request->validate([
-            'client' => 'required|string|max:255',
-            'type' => 'required|in:Pro Forma,Avec TVA,Sans TVA,Standard',
-            'date_facture' => 'required|date',
-            'date_echeance' => 'required|date|after:date_facture',
-            'montant_ht' => 'required|numeric|min:0',
-            'tva_taux' => 'nullable|numeric|min:0|max:100',
-            'description' => 'required|string',
-            'notes' => 'nullable|string'
-        ]);
+    $baseRules = [
+        'client'    => 'required|string|max:255',
+        'montant'   => 'required|numeric',
+        'devise'    => 'required|string|max:10',
+        'telephone' => 'nullable|string|max:20',
+        'email'     => 'nullable|email|max:255',
+        'date'      => 'required|date',
+        'statut'    => 'nullable|string|max:50',
+        'particulier_entreprise' => 'required|in:particulier,entreprise',
+        'entreprise_site_url' => 'nullable|url|max:255',
+        'entreprise_reference' => 'nullable|string|max:255',
+        'entreprise_numero_tva' => 'nullable|string|max:100',
+    ];
 
+    $validator = Validator::make($request->all(), $baseRules);
+
+    $validator->sometimes(['telephone', 'email'], 'required', function ($input) {
+        return isset($input->particulier_entreprise) && $input->particulier_entreprise === 'particulier';
+    });
+
+    $validator->sometimes(['entreprise_site_url', 'entreprise_reference', 'entreprise_numero_tva'], 'required', function ($input) {
+        return isset($input->particulier_entreprise) && $input->particulier_entreprise === 'entreprise';
+    });
+
+    $validated = $validator->validate();
+
+    // Nettoyer les champs non pertinents
+    if ($validated['particulier_entreprise'] === 'particulier') {
+        $validated['entreprise_site_url'] = null;
+        $validated['entreprise_reference'] = null;
+        $validated['entreprise_numero_tva'] = null;
+    } else {
+        $validated['telephone'] = $validated['telephone'] ?? null;
+        $validated['email'] = $validated['email'] ?? null;
+    }
+
+    // Vérifier si le statut est changé en "Validé"
+    $ancienStatut = $devis->statut;
+    $devis->update($validated);
+
+    if ($validated['statut'] === 'Validé' && $ancienStatut !== 'Validé') {
         try {
-            DB::beginTransaction();
-
-            // Calculer les montants
-            $montantHT = $request->montant_ht;
-            $tvaTaux = $request->tva_taux ?? 0;
-            $tvaMontant = $montantHT * ($tvaTaux / 100);
-            $montantTTC = $montantHT + $tvaMontant;
-
-            // Préparer les données de mise à jour
-            $updateData = [
-                'client' => $request->client,
-                'type' => $request->type,
-                'date_facture' => $request->date_facture,
-                'date_echeance' => $request->date_echeance,
-                'montant_ht' => $montantHT,
-                'tva' => $tvaTaux, // Champ existant
-                'montant_ttc' => $montantTTC,
-                'description' => $request->description,
-                'notes' => $request->notes,
-            ];
-
-            // Ajouter les nouveaux champs seulement s'ils existent dans la table
-            try {
-                if (Schema::hasColumn('factures', 'tva_taux')) {
-                    $updateData['tva_taux'] = $tvaTaux;
-                }
-                if (Schema::hasColumn('factures', 'tva_montant')) {
-                    $updateData['tva_montant'] = $tvaMontant;
-                }
-            } catch (\Exception $e) {
-                // Ignorer les erreurs de vérification de colonnes
-            }
-
-            // Mettre à jour la facture
-            $facture->update($updateData);
-
-            DB::commit();
-
-            return redirect()->route('factures.show', $facture)
-                ->with('success', 'Facture mise à jour avec succès.');
-
+            $facture = Facture::creerFactureSansTVA($devis);
+            return redirect()->route('vent-module')
+                ->with('success', "Devis validé et facture sans TVA {$facture->numero_facture} créée automatiquement.");
         } catch (\Exception $e) {
-            DB::rollBack();
-            return redirect()->back()
-                ->withErrors(['error' => 'Erreur lors de la mise à jour de la facture : ' . $e->getMessage()])
-                ->withInput();
+            return redirect()->route('vent-module')
+                ->with('error', "Devis mis à jour, mais erreur lors de la création de la facture : " . $e->getMessage());
         }
     }
+
+    return redirect()->route('vent-module')->with('success', 'Devis mis à jour avec succès');
+}
+
 
     /**
      * Supprimer une facture
@@ -298,12 +297,21 @@ class FactureController extends Controller
      */
     public function telecharger(Facture $facture)
     {
-        // Charger les relations nécessaires
-        $facture->load(['achat', 'fournisseur', 'devis']);
+        // Charger les relations nécessaires avec les services
+        $facture->load(['achat', 'fournisseur', 'devis.service', 'devis.services']);
 
-        // Retourner la vue PDF formatée pour impression
-        return view('factures.pdf', compact('facture'));
+        // Sélectionner la vue appropriée en fonction du type de facture
+        $vue = match($facture->type) {
+            'Pro Forma' => 'factures.facture-proforma',
+            'Avec TVA' => 'factures.facture-avec-tva',
+            'Sans TVA' => 'factures.facture-sans-tva',
+            default => 'factures.pdf',
+        };
+
+        // Retourner la vue formatée pour impression
+        return view($vue, compact('facture'));
     }
+
 
     /**
      * Changer le statut d'une facture avec validation des transitions

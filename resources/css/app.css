@@ -46,6 +46,28 @@ body {
     transition: transform 0.3s ease;
 }
 
+/* Styles pour les liens de la sidebar */
+.sidebar .nav-link {
+    padding: 0.75rem 1.25rem;
+    color: #333 !important;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+}
+
+.sidebar .nav-link:hover {
+    background-color: #f0f2f5;
+    border-left: 3px solid var(--bs-primary);
+    color: var(--bs-primary) !important;
+}
+
+.sidebar .nav-link.active {
+    background-color: #e9ecef;
+    border-left: 3px solid var(--bs-primary);
+    color: var(--bs-primary) !important;
+    font-weight: 500;
+}
+
 .sidebar::-webkit-scrollbar {
     width: 6px;
 }
@@ -152,19 +174,19 @@ body {
     .sidebar {
         transform: translateX(-100%);
     }
-    
+
     .sidebar.show {
         transform: translateX(0);
     }
-    
+
     .main-content {
         margin-left: 0;
     }
-    
+
     .header {
         left: 0;
     }
-    
+
     .content-area {
         padding: 1rem;
     }

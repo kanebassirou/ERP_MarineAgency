@@ -1,0 +1,25 @@
+﻿    public static function creerFactureSansTVA(Devis $devis)
+    {
+        $facture = new static([
+            'devis_id' => $devis->id,
+            'client' => $devis->client,
+            'type' => self::TYPE_SANS_TVA,
+            'date_facture' => now(),
+            'date_echeance' => now()->addDays(30),
+            'montant_ht' => $devis->montant,
+            'tva_taux' => 0,
+            'tva_montant' => 0,
+            'tva' => 0, // Champ requis par la base de données
+            'montant_ttc' => $devis->montant,
+            'statut_facture' => self::STATUT_BROUILLON,
+            'description' => $devis->description ?? "Services selon devis {$devis->numero}",
+            'notes' => "Facture (Sans TVA) générée automatiquement depuis le devis {$devis->numero}"
+        ]);
+
+        $facture->save();
+
+        // Mettre à jour le devis avec l'ID de la facture
+        $devis->update(['facture_id' => $facture->id]);
+
+        return $facture;
+    }

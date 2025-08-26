@@ -240,6 +240,16 @@ Route::prefix('achats')->name('achats.')->group(function() {
     ]);
     Route::patch('/bons-de-commande/{bonDeCommande}/statut', [BonDeCommandeController::class, 'updateStatut'])->name('bons-de-commande.update-statut');
 
+    // Routes pour les services (onglet "Service" dans vent-module)
+    Route::get('/services', [App\Http\Controllers\ServiceController::class, 'index'])->name('services.index');
+    Route::get('/services/create', [App\Http\Controllers\ServiceController::class, 'create'])->name('services.create');
+    Route::post('/services', [App\Http\Controllers\ServiceController::class, 'store'])->name('services.store');
+    Route::get('/services/{service}/edit', [App\Http\Controllers\ServiceController::class, 'edit'])->name('services.edit');
+    Route::put('/services/{service}', [App\Http\Controllers\ServiceController::class, 'update'])->name('services.update');
+    Route::delete('/services/{service}', [App\Http\Controllers\ServiceController::class, 'destroy'])->name('services.destroy');
+
+    // API simple pour récupérer les services (AJAX)
+    Route::get('/api/services', [App\Http\Controllers\ServiceController::class, 'apiIndex'])->name('api.services');
 });
 
 require __DIR__.'/auth.php';

@@ -81,7 +81,6 @@ Route::post('/test-achat-store', function (Illuminate\Http\Request $request) {
             'message' => 'Achat créé avec succès',
             'achat' => $achat
         ]);
-
     } catch (\Exception $e) {
         return response()->json([
             'success' => false,
@@ -132,51 +131,50 @@ Route::middleware('auth')->group(function () {
     Route::resource('fournisseurs', FournisseurController::class);
     Route::get('/fournisseurs-api', [FournisseurController::class, 'getFournisseurs'])->name('fournisseurs.api');
 
-   // Routes pour la gestion des services_achat
-Route::prefix('services-achat')->name('services-achat.')->group(function () {
-    Route::get('/', [ServicesAchatController::class, 'index'])->name('index');
-    Route::get('/achats', [ServicesAchatController::class, 'achats'])->name('achats'); // Nouvelle route
-    // Route::get('/create', [ServicesAchatController::class, 'create'])->name('create');
-    // ... autres routes
-    Route::get('/create', [ServicesAchatController::class, 'create'])->name('create');
-    Route::post('/', [ServicesAchatController::class, 'store'])->name('store');
-    Route::get('/{serviceAchat}', [ServicesAchatController::class, 'show'])->name('show');
-    Route::get('/{serviceAchat}/edit', [ServicesAchatController::class, 'edit'])->name('edit');
-    Route::put('/{serviceAchat}', [ServicesAchatController::class, 'update'])->name('update');
-    Route::delete('/{serviceAchat}', [ServicesAchatController::class, 'destroy'])->name('destroy');
-});
+    // Routes pour la gestion des services_achat
+    Route::prefix('services-achat')->name('services-achat.')->group(function () {
+        Route::get('/', [ServicesAchatController::class, 'index'])->name('index');
+        Route::get('/achats', [ServicesAchatController::class, 'achats'])->name('achats'); // Nouvelle route
+        // Route::get('/create', [ServicesAchatController::class, 'create'])->name('create');
+        // ... autres routes
+        Route::get('/create', [ServicesAchatController::class, 'create'])->name('create');
+        Route::post('/', [ServicesAchatController::class, 'store'])->name('store');
+        Route::get('/{serviceAchat}', [ServicesAchatController::class, 'show'])->name('show');
+        Route::get('/{serviceAchat}/edit', [ServicesAchatController::class, 'edit'])->name('edit');
+        Route::put('/{serviceAchat}', [ServicesAchatController::class, 'update'])->name('update');
+        Route::delete('/{serviceAchat}', [ServicesAchatController::class, 'destroy'])->name('destroy');
+    });
 
-      
+
     // Routes pour le module Achats
     // Route::resource('achats', AchatController::class);
-Route::prefix('achats')->name('achats.')->group(function() {
-    
-    // Route principale du module avec onglets
-    Route::get('/', [AchatController::class, 'module'])->name('module');
-    
-    // Routes CRUD classiques
-    Route::get('/liste', [AchatController::class, 'index'])->name('index');
-    Route::get('/create', [AchatController::class, 'create'])->name('create');
-    Route::post('/', [AchatController::class, 'store'])->name('store');
-    Route::get('/{achat}', [AchatController::class, 'show'])->name('show');
-    Route::get('/{achat}/edit', [AchatController::class, 'edit'])->name('edit');
-    Route::put('/{achat}', [AchatController::class, 'update'])->name('update');
-    Route::delete('/{achat}', [AchatController::class, 'destroy'])->name('destroy');
-    
-    // Routes d'actions spécifiques
-  Route::post('/achats/{achat}/valider', [AchatController::class, 'validerAchat'])->name('achats.valider');
+    Route::prefix('achats')->name('achats.')->group(function () {
 
-    Route::patch('/{achat}/cancel', [AchatController::class, 'cancel'])->name('cancel');
-    
-    // Route AJAX pour récupérer les services par fournisseur
-    Route::get('/ajax/services-by-fournisseur', [AchatController::class, 'getServicesByFournisseur'])
-         ->name('services-by-fournisseur');
-    
-    // Routes pour les rapports et statistiques
-    Route::get('/reports/expired', [AchatController::class, 'expired'])->name('expired');
-    Route::get('/reports/generate', [AchatController::class, 'report'])->name('report');
-    
-});
+        // Route principale du module avec onglets
+        Route::get('/', [AchatController::class, 'module'])->name('module');
+
+        // Routes CRUD classiques
+        Route::get('/liste', [AchatController::class, 'index'])->name('index');
+        Route::get('/create', [AchatController::class, 'create'])->name('create');
+        Route::post('/', [AchatController::class, 'store'])->name('store');
+        Route::get('/{achat}', [AchatController::class, 'show'])->name('show');
+        Route::get('/{achat}/edit', [AchatController::class, 'edit'])->name('edit');
+        Route::put('/{achat}', [AchatController::class, 'update'])->name('update');
+        Route::delete('/{achat}', [AchatController::class, 'destroy'])->name('destroy');
+
+        // Routes d'actions spécifiques
+        Route::post('/achats/{achat}/valider', [AchatController::class, 'validerAchat'])->name('achats.valider');
+
+        Route::patch('/{achat}/cancel', [AchatController::class, 'cancel'])->name('cancel');
+
+        // Route AJAX pour récupérer les services par fournisseur
+        Route::get('/ajax/services-by-fournisseur', [AchatController::class, 'getServicesByFournisseur'])
+            ->name('services-by-fournisseur');
+
+        // Routes pour les rapports et statistiques
+        Route::get('/reports/expired', [AchatController::class, 'expired'])->name('expired');
+        Route::get('/reports/generate', [AchatController::class, 'report'])->name('report');
+    });
     // Routes pour les factures
     Route::resource('factures', FactureController::class);
     Route::patch('/factures/{facture}/marquer-payee', [FactureController::class, 'marquerPayee'])->name('factures.marquer-payee');
@@ -252,4 +250,149 @@ Route::prefix('achats')->name('achats.')->group(function() {
     Route::get('/api/services', [App\Http\Controllers\ServiceController::class, 'apiIndex'])->name('api.services');
 });
 
-require __DIR__.'/auth.php';
+// Routes pour la gestion des navires
+Route::get('/gestion-navires', function () {
+    return view('navires.index');
+})->name('gestion-navires');
+
+// Routes pour les sous-modules des navires (placeholders pour les CRUD)
+Route::prefix('navires')->name('navires.')->group(function () {
+    // Routes pour les fiches navires avec données de démonstration
+    Route::get('/fiches', function () {
+        // Données de démonstration pour le développement
+        $navires = collect([
+            (object) [
+                'id' => 1,
+                'nom' => 'Atlantic Explorer',
+                'type' => 'Cargo',
+                'port_immatriculation' => 'Dakar',
+                'pavillon' => 'Sénégal',
+                'indicatif_appel' => 'ATL001',
+                'numero_omi' => '1234567',
+                'mmsi' => '987654321',
+                'numero_officiel' => 'SN-2025-001',
+                'loa' => '125.5',
+                'nom_capitaine' => 'Capitaine Diallo',
+                'email_capitaine' => 'diallo@atlantic.sn',
+                'telephone_capitaine' => '+221 77 123 45 67',
+                'soutes' => '450',
+                'fo' => '320',
+                'do' => '45',
+                'fw' => '85',
+                'drafts_av' => '8.2',
+                'drafts_aft' => '8.5',
+                'cargaison_totale' => '2500',
+                'cargaison_decharger' => '1800',
+            ],
+            (object) [
+                'id' => 2,
+                'nom' => 'Sahel Maritime',
+                'type' => 'Pétrolier',
+                'port_immatriculation' => 'Nouakchott',
+                'pavillon' => 'Mauritanie',
+                'indicatif_appel' => 'SAH002',
+                'numero_omi' => '2345678',
+                'mmsi' => '876543210',
+                'numero_officiel' => 'MR-2025-002',
+                'loa' => '180.3',
+                'nom_capitaine' => 'Capitaine Ould Sid',
+                'email_capitaine' => 'ouldsid@sahel.mr',
+                'telephone_capitaine' => '+222 36 789 012',
+                'soutes' => '680',
+                'fo' => '520',
+                'do' => '75',
+                'fw' => '120',
+                'drafts_av' => '12.1',
+                'drafts_aft' => '12.8',
+                'cargaison_totale' => '4200',
+                'cargaison_decharger' => '3500',
+            ]
+        ]);
+
+        return view('navires.fiches.index', compact('navires'));
+    })->name('fiches.index');
+
+    // Routes placeholder pour les autres sous-modules
+    Route::get('/fiches/create', function () {
+        return view('navires.fiches.create');
+    })->name('fiches.create');
+
+    Route::get('/fiches/{id}', function ($id) {
+        return view('navires.fiches.show', compact('id'));
+    })->name('fiches.show');
+
+    Route::get('/fiches/{id}/edit', function ($id) {
+        return view('navires.fiches.edit', compact('id'));
+    })->name('fiches.edit');
+
+    Route::get('/horaires', function () {
+        return view('navires.horaires.index');
+    })->name('horaires.index');
+
+    Route::get('/horaires/create', function () {
+        return view('navires.horaires.create');
+    })->name('horaires.create');
+
+    Route::post('/horaires', function (Illuminate\Http\Request $request) {
+        // Placeholder pour traitement des données
+        // Plus tard, ceci sera géré par un contrôleur
+        return redirect()->route('navires.horaires.index')->with('success', 'Fiche horaire créée avec succès');
+    })->name('horaires.store');
+
+    Route::get('/observations', function () {
+        return view('navires.observations.index');
+    })->name('observations.index');
+
+    Route::get('/observations/create', function () {
+        return view('navires.observations.create');
+    })->name('observations.create');
+
+    Route::post('/observations', function (Illuminate\Http\Request $request) {
+        // Placeholder pour traitement des données
+        return redirect()->route('navires.observations.index')->with('success', 'Observations/Remarques créées avec succès');
+    })->name('observations.store');
+
+    Route::get('/observations/{id}/edit', function ($id) {
+        return view('navires.observations.edit', compact('id'));
+    })->name('observations.edit');
+
+    Route::put('/observations/{id}', function (Illuminate\Http\Request $request, $id) {
+        // Placeholder pour mise à jour des données
+        return redirect()->route('navires.observations.index')->with('success', 'Observations/Remarques mises à jour avec succès');
+    })->name('observations.update');
+
+    Route::delete('/observations/{id}', function ($id) {
+        // Placeholder pour suppression des données
+        return redirect()->route('navires.observations.index')->with('success', 'Observations/Remarques supprimées avec succès');
+    })->name('observations.destroy');
+
+    // Daily Status Report routes
+    Route::get('/daily-status', function () {
+        return view('navires.daily-status.index');
+    })->name('daily-status.index');
+
+    Route::get('/daily-status/create', function () {
+        return view('navires.daily-status.create');
+    })->name('daily-status.create');
+
+    Route::post('/daily-status', function (Illuminate\Http\Request $request) {
+        // Placeholder pour traitement des données
+        return redirect()->route('navires.daily-status.index')->with('success', 'Rapport journalier créé avec succès');
+    })->name('daily-status.store');
+
+    Route::get('/daily-status/{id}/edit', function ($id) {
+        return view('navires.daily-status.edit', compact('id'));
+    })->name('daily-status.edit');
+
+    Route::put('/daily-status/{id}', function (Illuminate\Http\Request $request, $id) {
+        // Placeholder pour mise à jour des données
+        return redirect()->route('navires.daily-status.index')->with('success', 'Rapport journalier mis à jour avec succès');
+    })->name('daily-status.update');
+
+    Route::delete('/daily-status/{id}', function ($id) {
+        // Placeholder pour suppression des données
+        return redirect()->route('navires.daily-status.index')->with('success', 'Rapport journalier supprimé avec succès');
+    })->name('daily-status.destroy');
+});
+
+require __DIR__ . '/auth.php';

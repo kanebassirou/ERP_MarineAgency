@@ -276,9 +276,10 @@
             </div>
         </div>
     </div>
-    @include('rh-paie.contract-type.modals')
+    @include('rh-paie.employee.modals')
 @endsection
 
 @push('scripts')
     @include('rh-paie.contract-type.script')
+    @include('rh-paie.employee.script')
 @endpush

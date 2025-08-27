@@ -253,6 +253,6 @@ Route::prefix('achats')->name('achats.')->group(function() {
     Route::get('/api/services', [App\Http\Controllers\ServiceController::class, 'apiIndex'])->name('api.services');
 });
 
-Route::get('/contract-type', [RhPaieController::class, 'index'])->name('rh.paid.index');
+Route::get('/rh-paie', [RhPaieController::class, 'index'])->name('rh.paid.index');
 
 require __DIR__.'/auth.php';

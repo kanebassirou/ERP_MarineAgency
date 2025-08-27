@@ -11,6 +11,7 @@ use App\Http\Controllers\FactureController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\MouvementController;
 use App\Http\Controllers\BonDeCommandeController;
+use App\Http\Controllers\RhPaieController;
 
 
 /*
@@ -146,14 +147,14 @@ Route::prefix('services-achat')->name('services-achat.')->group(function () {
     Route::delete('/{serviceAchat}', [ServicesAchatController::class, 'destroy'])->name('destroy');
 });
 
-      
+
     // Routes pour le module Achats
     // Route::resource('achats', AchatController::class);
 Route::prefix('achats')->name('achats.')->group(function() {
-    
+
     // Route principale du module avec onglets
     Route::get('/', [AchatController::class, 'module'])->name('module');
-    
+
     // Routes CRUD classiques
     Route::get('/liste', [AchatController::class, 'index'])->name('index');
     Route::get('/create', [AchatController::class, 'create'])->name('create');
@@ -162,20 +163,20 @@ Route::prefix('achats')->name('achats.')->group(function() {
     Route::get('/{achat}/edit', [AchatController::class, 'edit'])->name('edit');
     Route::put('/{achat}', [AchatController::class, 'update'])->name('update');
     Route::delete('/{achat}', [AchatController::class, 'destroy'])->name('destroy');
-    
+
     // Routes d'actions spécifiques
   Route::post('/achats/{achat}/valider', [AchatController::class, 'validerAchat'])->name('achats.valider');
 
     Route::patch('/{achat}/cancel', [AchatController::class, 'cancel'])->name('cancel');
-    
+
     // Route AJAX pour récupérer les services par fournisseur
     Route::get('/ajax/services-by-fournisseur', [AchatController::class, 'getServicesByFournisseur'])
          ->name('services-by-fournisseur');
-    
+
     // Routes pour les rapports et statistiques
     Route::get('/reports/expired', [AchatController::class, 'expired'])->name('expired');
     Route::get('/reports/generate', [AchatController::class, 'report'])->name('report');
-    
+
 });
     // Routes pour les factures
     Route::resource('factures', FactureController::class);
@@ -251,5 +252,7 @@ Route::prefix('achats')->name('achats.')->group(function() {
     // API simple pour récupérer les services (AJAX)
     Route::get('/api/services', [App\Http\Controllers\ServiceController::class, 'apiIndex'])->name('api.services');
 });
+
+Route::get('/contract-type', [RhPaieController::class, 'index'])->name('rh.paid.index');
 
 require __DIR__.'/auth.php';

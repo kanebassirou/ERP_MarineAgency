@@ -20,7 +20,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::prefix('contract-type/contract-types')->group(function () {
+Route::prefix('/rh-paie/contract-types')->group(function () {
     Route::get('/', [ContractTypeController::class, 'index']);
     Route::get('/{id}', [ContractTypeController::class, 'show']);
     Route::post('/', [ContractTypeController::class, 'store']);

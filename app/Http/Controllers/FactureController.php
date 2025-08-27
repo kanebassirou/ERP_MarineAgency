@@ -172,73 +172,50 @@ class FactureController extends Controller
     public function edit(Facture $facture)
     {
         // Seules les factures en brouillon peuvent être modifiées
-        if ($facture->statut_facture !== 'Brouillon' && $facture->statut_paiement !== 'En attente') {
-            return redirect()->route('factures.show', $facture)
-                ->with('warning', 'Seules les factures en brouillon peuvent être modifiées.');
-        }
+           if ($facture->statut_facture !== 'Brouillon' && $facture->statut_paiement !== 'En attente') {
+        return back()->with('warning', 'Seules les factures en brouillon peuvent être modifiées.');
+    }
 
         return view('factures.edit', compact('facture'));
     }
 
     /**
      * Mettre à jour une facture
-     */// Mettre à jour un devis
-public function update(Request $request, $id)
+     */
+public function update(Request $request, Facture $facture)
 {
-    $devis = Devis::findOrFail($id);
-
-    $baseRules = [
-        'client'    => 'required|string|max:255',
-        'montant'   => 'required|numeric',
-        'devise'    => 'required|string|max:10',
-        'telephone' => 'nullable|string|max:20',
-        'email'     => 'nullable|email|max:255',
-        'date'      => 'required|date',
-        'statut'    => 'nullable|string|max:50',
-        'particulier_entreprise' => 'required|in:particulier,entreprise',
-        'entreprise_site_url' => 'nullable|url|max:255',
-        'entreprise_reference' => 'nullable|string|max:255',
-        'entreprise_numero_tva' => 'nullable|string|max:100',
-    ];
-
-    $validator = Validator::make($request->all(), $baseRules);
-
-    $validator->sometimes(['telephone', 'email'], 'required', function ($input) {
-        return isset($input->particulier_entreprise) && $input->particulier_entreprise === 'particulier';
-    });
-
-    $validator->sometimes(['entreprise_site_url', 'entreprise_reference', 'entreprise_numero_tva'], 'required', function ($input) {
-        return isset($input->particulier_entreprise) && $input->particulier_entreprise === 'entreprise';
-    });
-
-    $validated = $validator->validate();
-
-    // Nettoyer les champs non pertinents
-    if ($validated['particulier_entreprise'] === 'particulier') {
-        $validated['entreprise_site_url'] = null;
-        $validated['entreprise_reference'] = null;
-        $validated['entreprise_numero_tva'] = null;
-    } else {
-        $validated['telephone'] = $validated['telephone'] ?? null;
-        $validated['email'] = $validated['email'] ?? null;
+    // Vérifier si la facture est modifiable
+    if ($facture->statut_facture !== 'Brouillon' && $facture->statut_paiement !== 'En attente') {
+        return back()->with('warning', 'Seules les factures en brouillon peuvent être modifiées.');
     }
 
-    // Vérifier si le statut est changé en "Validé"
-    $ancienStatut = $devis->statut;
-    $devis->update($validated);
+    // Validation des données
+    $validator = Validator::make($request->all(), [
+        'client' => 'required|string|max:255',
+        'type' => 'required|string|in:Pro Forma,Avec TVA,Sans TVA,Standard',
+        'date_facture' => 'required|date',
+        'date_echeance' => 'required|date|after_or_equal:date_facture',
+        'montant_ht' => 'required|numeric|min:0',
+        'tva_taux' => 'required|numeric|min:0|max:100',
+        'description' => 'nullable|string',
+        'notes' => 'nullable|string',
+    ]);
 
-    if ($validated['statut'] === 'Validé' && $ancienStatut !== 'Validé') {
-        try {
-            $facture = Facture::creerFactureSansTVA($devis);
-            return redirect()->route('vent-module')
-                ->with('success', "Devis validé et facture sans TVA {$facture->numero_facture} créée automatiquement.");
-        } catch (\Exception $e) {
-            return redirect()->route('vent-module')
-                ->with('error', "Devis mis à jour, mais erreur lors de la création de la facture : " . $e->getMessage());
-        }
+    if ($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
     }
 
-    return redirect()->route('vent-module')->with('success', 'Devis mis à jour avec succès');
+    $validated = $validator->validated();
+    
+    // Calculer le montant TTC
+    $montantTTC = $validated['montant_ht'] * (1 + $validated['tva_taux'] / 100);
+    $validated['montant_ttc'] = $montantTTC;
+    
+    // Mettre à jour la facture
+    $facture->update($validated);
+    
+    return redirect()->route('factures.show', $facture)
+        ->with('success', 'Facture mise à jour avec succès');
 }
 
 

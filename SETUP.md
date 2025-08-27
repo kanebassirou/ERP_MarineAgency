@@ -58,7 +58,7 @@ npm install
 #### Étape 2 : Configuration de l'environnement
 ```bash
 # Copier le fichier d'environnement
-cp .env.example .env
+cp .env .env
 
 # Générer la clé d'application
 php artisan key:generate

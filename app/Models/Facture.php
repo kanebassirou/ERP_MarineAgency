@@ -26,14 +26,17 @@ class Facture extends Model
         'tva_taux', // Nouveau champ
         'tva_montant', // Nouveau champ
         'montant_ttc',
-        'montant_paye', // Montant dÃ©jÃ  payÃ©
-        'solde_restant', // Solde restant Ã  payer
+        'montant_paye', // Montant dÃ©jÃ  payÃ©
+        'solde_restant', // Solde restant Ã  payer
         'statut_paiement',
         'statut_facture',
         'statut_version', // Version du statut pour l'historique
         'description',
         'notes',
-        'fichier_facture'
+        'fichier_facture',
+        'facture_originale_id', // Pour les avoirs, référence à la facture d'origine
+        'motif_avoir', // Motif de l'avoir
+        'montant_avoir' // Montant de l'avoir
     ];
 
     protected $casts = [
@@ -55,6 +58,7 @@ class Facture extends Model
     const TYPE_PRO_FORMA = 'Pro Forma';
     const TYPE_AVEC_TVA = 'Avec TVA';
     const TYPE_SANS_TVA = 'Sans TVA';
+    const TYPE_AVOIR = 'Avoir';
 
     // Statuts de facture
     const STATUT_BROUILLON = 'Brouillon';
@@ -114,9 +118,25 @@ class Facture extends Model
     /**
      * Relation avec l'historique des statuts
      */
-    public function statusHistory()
+    public function factureStatusHistory()
     {
         return $this->hasMany(FactureStatusHistory::class);
+    }
+    
+    /**
+     * Relation avec la facture originale (pour les avoirs)
+     */
+    public function factureOriginale()
+    {
+        return $this->belongsTo(Facture::class, 'facture_originale_id');
+    }
+    
+    /**
+     * Relation avec les avoirs liés à cette facture
+     */
+    public function avoirs()
+    {
+        return $this->hasMany(Facture::class, 'facture_originale_id');
     }
 
     /**
@@ -258,6 +278,25 @@ class Facture extends Model
                $dateEcheance->isPast() &&
                in_array($this->statut_facture, [self::STATUT_ENVOYEE, self::STATUT_PARTIELLEMENT_PAYEE]);
     }
+    
+    /**
+     * Calculer le solde disponible après déduction des avoirs existants
+     * 
+     * @return float Le montant maximum disponible pour un nouvel avoir
+     */
+    public function calculerSoldeApresAvoirs(): float
+    {
+        // Charger les avoirs si ce n'est pas déjà fait
+        if (!$this->relationLoaded('avoirs')) {
+            $this->load('avoirs');
+        }
+        
+        // Calculer le montant total des avoirs existants
+        $montantAvoirsExistants = $this->avoirs->sum('montant_avoir') ?? 0;
+        
+        // Retourner le montant disponible pour un nouvel avoir
+        return max(0, $this->montant_ttc - $montantAvoirsExistants);
+    }
 
     /**
      * Marquer automatiquement en retard si nÃ©cessaire
@@ -310,6 +349,14 @@ class Facture extends Model
     public function isProForma(): bool
     {
         return $this->type === 'Pro Forma' || $this->type === self::TYPE_PRO_FORMA;
+    }
+    
+    /**
+     * VÃ©rifier si c'est une facture d'avoir
+     */
+    public function isAvoir(): bool
+    {
+        return $this->type === self::TYPE_AVOIR;
     }
 
     /**
@@ -451,7 +498,7 @@ class Facture extends Model
     {
         // Charger les services associés au devis
         $devis->load(['service', 'services']);
-        
+
         $facture = new static([
             'devis_id' => $devis->id,
             'client' => $devis->client,
@@ -489,7 +536,7 @@ class Facture extends Model
     }
 
     /**
-     * CrÃ©er une facture sans TVA Ã  partir d'un devis.
+     * CrÃ©er une facture sans TVA Ã  partir d'un devis.
      */
     public static function creerFactureSansTVA(Devis $devis)
     {
@@ -511,10 +558,74 @@ class Facture extends Model
 
         $facture->save();
 
-        // Mettre Ã  jour le devis avec l'ID de la facture
+        // Mettre Ã  jour le devis avec l'ID de la facture
         $devis->update(['facture_id' => $facture->id]);
 
         return $facture;
+    }
+    
+    /**
+     * CrÃ©er une facture d'avoir Ã  partir d'une facture existante
+     * 
+     * @param Facture $factureOriginale La facture originale pour laquelle on crée un avoir
+     * @param string $motif Le motif de l'avoir
+     * @param float|null $montantAvoir Le montant de l'avoir (par défaut, le montant total de la facture originale)
+     * @return Facture La nouvelle facture d'avoir créée
+     */
+    public static function creerAvoir(Facture $factureOriginale, string $motif, ?float $montantAvoir = null)
+    {
+        // Vérifier que la facture originale n'est pas déjà un avoir
+        if ($factureOriginale->isAvoir()) {
+            throw new \InvalidArgumentException('Impossible de créer un avoir à partir d\'un avoir existant');
+        }
+        
+        // Vérifier que la facture originale est dans un état permettant la création d'un avoir
+        if (!in_array($factureOriginale->statut_facture, [self::STATUT_PAYEE, self::STATUT_PARTIELLEMENT_PAYEE])) {
+            throw new \InvalidArgumentException('Impossible de créer un avoir pour une facture qui n\'est pas payée ou partiellement payée');
+        }
+        
+        // Si le montant d'avoir n'est pas spécifié, utiliser le montant total de la facture originale
+        if ($montantAvoir === null) {
+            $montantAvoir = $factureOriginale->montant_ttc;
+        }
+        
+        // Vérifier que le montant d'avoir ne dépasse pas le montant de la facture originale
+        if ($montantAvoir > $factureOriginale->montant_ttc) {
+            throw new \InvalidArgumentException('Le montant de l\'avoir ne peut pas dépasser le montant de la facture originale');
+        }
+        
+        // Créer la facture d'avoir
+        $avoir = new static([
+            'facture_originale_id' => $factureOriginale->id,
+            'client' => $factureOriginale->client,
+            'type' => self::TYPE_AVOIR,
+            'date_facture' => now(),
+            'date_echeance' => now()->addDays(30),
+            'montant_ht' => $factureOriginale->montant_ht > 0 ? -min($montantAvoir, $factureOriginale->montant_ht) : 0,
+            'tva_taux' => $factureOriginale->tva_taux,
+            'tva_montant' => $factureOriginale->tva_montant > 0 ? -min($montantAvoir - $factureOriginale->montant_ht, $factureOriginale->tva_montant) : 0,
+            'montant_ttc' => -$montantAvoir,
+            'montant_paye' => 0,
+            'solde_restant' => -$montantAvoir,
+            'statut_facture' => self::STATUT_BROUILLON,
+            'description' => "Avoir pour la facture {$factureOriginale->numero_facture}",
+            'notes' => "Avoir créé le " . now()->format('d/m/Y') . " pour la facture {$factureOriginale->numero_facture}",
+            'motif_avoir' => $motif,
+            'montant_avoir' => $montantAvoir
+        ]);
+        
+        $avoir->save();
+        
+        // Enregistrer la création dans l'historique
+        FactureStatusHistory::enregistrer(
+            $avoir,
+            null,
+            self::STATUT_BROUILLON,
+            auth()->id(),
+            "Avoir créé pour la facture {$factureOriginale->numero_facture} - Motif: {$motif}"
+        );
+        
+        return $avoir;
     }
 }
 

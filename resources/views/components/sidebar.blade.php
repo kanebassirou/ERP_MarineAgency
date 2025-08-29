@@ -40,9 +40,9 @@ je <!-- Sidebar -->
         <a href="{{ route('factures.index') }}" class="nav-link text-dark {{ request()->routeIs('factures.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-file-earmark-text me-2"></i> Facturation
         </a>
-        <a href="#" class="nav-link text-dark {{ request()->routeIs('creanciers') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
-            <i class="bi bi-cash-coin me-2"></i> Créanciers
-        </a>
+            <a href="{{ route('facture_avoirs.index') }}" class="nav-link text-dark {{ request()->routeIs('facture_avoirs.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+                <i class="bi bi-cash-coin me-2"></i> Factures Avoir
+            </a>
     </nav>
 
     <hr class="mx-3">

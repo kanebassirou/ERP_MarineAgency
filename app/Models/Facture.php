@@ -36,7 +36,7 @@ class Facture extends Model
         'fichier_facture',
         'facture_originale_id', // Pour les avoirs, référence à la facture d'origine
         'motif_avoir', // Motif de l'avoir
-        'montant_avoir' // Montant de l'avoir
+        'montant' // Montant de l'avoir
     ];
 
     protected $casts = [
@@ -122,7 +122,7 @@ class Facture extends Model
     {
         return $this->hasMany(FactureStatusHistory::class);
     }
-    
+
     /**
      * Relation avec la facture originale (pour les avoirs)
      */
@@ -130,7 +130,7 @@ class Facture extends Model
     {
         return $this->belongsTo(Facture::class, 'facture_originale_id');
     }
-    
+
     /**
      * Relation avec les avoirs liés à cette facture
      */
@@ -278,10 +278,10 @@ class Facture extends Model
                $dateEcheance->isPast() &&
                in_array($this->statut_facture, [self::STATUT_ENVOYEE, self::STATUT_PARTIELLEMENT_PAYEE]);
     }
-    
+
     /**
      * Calculer le solde disponible après déduction des avoirs existants
-     * 
+     *
      * @return float Le montant maximum disponible pour un nouvel avoir
      */
     public function calculerSoldeApresAvoirs(): float
@@ -290,10 +290,10 @@ class Facture extends Model
         if (!$this->relationLoaded('avoirs')) {
             $this->load('avoirs');
         }
-        
+
         // Calculer le montant total des avoirs existants
-        $montantAvoirsExistants = $this->avoirs->sum('montant_avoir') ?? 0;
-        
+        $montantAvoirsExistants = $this->avoirs->sum('montant') ?? 0;
+
         // Retourner le montant disponible pour un nouvel avoir
         return max(0, $this->montant_ttc - $montantAvoirsExistants);
     }
@@ -350,7 +350,7 @@ class Facture extends Model
     {
         return $this->type === 'Pro Forma' || $this->type === self::TYPE_PRO_FORMA;
     }
-    
+
     /**
      * VÃ©rifier si c'est une facture d'avoir
      */
@@ -563,10 +563,10 @@ class Facture extends Model
 
         return $facture;
     }
-    
+
     /**
      * CrÃ©er une facture d'avoir Ã  partir d'une facture existante
-     * 
+     *
      * @param Facture $factureOriginale La facture originale pour laquelle on crée un avoir
      * @param string $motif Le motif de l'avoir
      * @param float|null $montantAvoir Le montant de l'avoir (par défaut, le montant total de la facture originale)
@@ -578,22 +578,22 @@ class Facture extends Model
         if ($factureOriginale->isAvoir()) {
             throw new \InvalidArgumentException('Impossible de créer un avoir à partir d\'un avoir existant');
         }
-        
+
         // Vérifier que la facture originale est dans un état permettant la création d'un avoir
         if (!in_array($factureOriginale->statut_facture, [self::STATUT_PAYEE, self::STATUT_PARTIELLEMENT_PAYEE])) {
             throw new \InvalidArgumentException('Impossible de créer un avoir pour une facture qui n\'est pas payée ou partiellement payée');
         }
-        
+
         // Si le montant d'avoir n'est pas spécifié, utiliser le montant total de la facture originale
         if ($montantAvoir === null) {
             $montantAvoir = $factureOriginale->montant_ttc;
         }
-        
+
         // Vérifier que le montant d'avoir ne dépasse pas le montant de la facture originale
         if ($montantAvoir > $factureOriginale->montant_ttc) {
             throw new \InvalidArgumentException('Le montant de l\'avoir ne peut pas dépasser le montant de la facture originale');
         }
-        
+
         // Créer la facture d'avoir
         $avoir = new static([
             'facture_originale_id' => $factureOriginale->id,
@@ -611,11 +611,11 @@ class Facture extends Model
             'description' => "Avoir pour la facture {$factureOriginale->numero_facture}",
             'notes' => "Avoir créé le " . now()->format('d/m/Y') . " pour la facture {$factureOriginale->numero_facture}",
             'motif_avoir' => $motif,
-            'montant_avoir' => $montantAvoir
+            'montant' => $montantAvoir
         ]);
-        
+
         $avoir->save();
-        
+
         // Enregistrer la création dans l'historique
         FactureStatusHistory::enregistrer(
             $avoir,
@@ -624,7 +624,7 @@ class Facture extends Model
             auth()->id(),
             "Avoir créé pour la facture {$factureOriginale->numero_facture} - Motif: {$motif}"
         );
-        
+
         return $avoir;
     }
 }

@@ -124,10 +124,7 @@
             <h4>Client</h4>
             <p>
                 @if($avoir->facture && $avoir->facture->client)
-                <strong>{{ $avoir->facture->client->nom }}</strong><br>
-                {{ $avoir->facture->client->adresse }}<br>
-                {{ $avoir->facture->client->telephone }}<br>
-                {{ $avoir->facture->client->email }}
+                <strong>{{ $avoir->facture->client }}</strong><br>
                 @else
                 Information client non disponible
                 @endif

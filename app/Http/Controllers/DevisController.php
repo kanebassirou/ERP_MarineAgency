@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\Devis;
 use App\Models\Facture;
 use App\Models\Service;
+use App\Models\FactureAvoir;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
@@ -21,7 +22,12 @@ class DevisController extends Controller
                                   ->orderBy('created_at', 'desc')
                                   ->get();
 
-        return view('vent-module', compact('devis', 'facturesProForma'));
+        // Récupérer les factures d'avoir
+        $avoirs = FactureAvoir::with('facture', 'user')
+                             ->orderBy('created_at', 'desc')
+                             ->paginate(20);
+
+        return view('vent-module', compact('devis', 'facturesProForma', 'avoirs'));
     }
 
     // Afficher le formulaire de création

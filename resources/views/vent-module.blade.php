@@ -348,7 +348,7 @@
 
         <!-- Facture Avoir -->
         <div class="tab-pane fade" id="creanciers">
-          <div class="alert alert-info">Ici s'afficheront les Facture Avoir.</div>
+          @include('facture_avoirs._index')
         </div>
 
         <!-- Rapports -->

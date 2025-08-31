@@ -78,6 +78,7 @@
         <li class="nav-item">
           <a class="nav-link" data-bs-toggle="tab" href="#rapports">Rapports</a>
         </li>
+    <!-- Suppression du texte parasite -->
       </ul>
 
       <!-- Contenus des onglets -->

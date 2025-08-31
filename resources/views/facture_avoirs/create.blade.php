@@ -22,9 +22,7 @@
                         <div class="alert alert-success alert-dismissible fade show" role="alert">
                             <i class="fas fa-check-circle mr-2"></i>
                             {{ session('success') }}
-                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     @endif
 
@@ -32,9 +30,7 @@
                         <div class="alert alert-danger alert-dismissible fade show" role="alert">
                             <i class="fas fa-exclamation-triangle mr-2"></i>
                             {{ session('error') }}
-                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     @endif
 
@@ -174,23 +170,31 @@
 
 @section('scripts')
 <script>
-$(document).ready(function() {
-    // Validation du formulaire
-    $('form').on('submit', function(e) {
-        var montant = parseFloat($('#montant').val());
-        if (montant <= 0) {
-            e.preventDefault();
-            alert('Le montant de l\'avoir doit être supérieur à 0.');
-            return false;
-        }
-    });
+document.addEventListener('DOMContentLoaded', function() {
+    // Validation du formulaire sans jQuery
+    var form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            var montantEl = document.getElementById('montant');
+            var montant = montantEl ? parseFloat(montantEl.value) : NaN;
+            if (isNaN(montant) || montant <= 0) {
+                e.preventDefault();
+                alert("Le montant de l'avoir doit être supérieur à 0.");
+                return false;
+            }
+        });
+    }
 
     // Mise à jour automatique du motif si "autre" est sélectionné
-    $('#motif').on('change', function() {
-        if ($(this).val() === 'autre') {
-            $('#description').focus();
-        }
-    });
+    var motif = document.getElementById('motif');
+    if (motif) {
+        motif.addEventListener('change', function() {
+            if (this.value === 'autre') {
+                var desc = document.getElementById('description');
+                if (desc) desc.focus();
+            }
+        });
+    }
 });
 </script>
 @endsection

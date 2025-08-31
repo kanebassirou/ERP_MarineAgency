@@ -19,7 +19,7 @@
                 Nouveau Avoir
             </a>
             <div class="dropdown">
-                <button class="btn btn-outline-secondary btn-lg dropdown-toggle shadow-sm" type="button" data-toggle="dropdown">
+                <button class="btn btn-outline-secondary btn-lg dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown">
                     <i class="fas fa-download fa-sm text-gray-400 mr-2"></i>
                     Exporter
                 </button>
@@ -142,9 +142,7 @@
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     <i class="fas fa-check-circle mr-2"></i>
                     <strong>Succès!</strong> {{ session('success') }}
-                    <button type="button" class="close" data-dismiss="alert">
-                        <span>&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
             @endif
 
@@ -152,9 +150,7 @@
                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
                     <i class="fas fa-exclamation-triangle mr-2"></i>
                     <strong>Erreur!</strong> {{ session('error') }}
-                    <button type="button" class="close" data-dismiss="alert">
-                        <span>&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
             @endif
 
@@ -198,8 +194,9 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($avoirs as $avoir)
-                            <tr class="hover-row">
+                        @if($avoirs->count())
+                            @foreach($avoirs as $avoir)
+                                <tr class="hover-row">
                                 <td class="text-center">
                                   <span class="badge  text-dark px-3 py-2 fs-5">
 
@@ -248,98 +245,94 @@
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <i class="fas fa-comment-alt text-info mr-2"></i>
-                                        <span data-toggle="tooltip" title="{{ $avoir->motif }}">
-                                            {{ Str::limit($avoir->motif, 35) }}
+                                        <span data-bs-toggle="tooltip" title="{{ $avoir->motif }}" class="font-weight-medium">
+                                            {{ Str::limit($avoir->motif, 30) }}
                                         </span>
                                     </div>
                                 </td>
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <i class="fas fa-user text-primary mr-2"></i>
-                                        <span data-toggle="tooltip" title="Créé par {{ $avoir->user->name ?? 'N/A' }}">
+                                        <span data-bs-toggle="tooltip" title="Créé par {{ $avoir->user->name ?? 'N/A' }}" class="font-weight-medium">
                                             {{ $avoir->user->name ?? 'N/A' }}
                                         </span>
                                     </div>
                                 </td>
                                 <td class="text-center">
                                     <div class="btn-group btn-group-sm" role="group">
-                                        <a href="{{ route('facture_avoirs.show', $avoir->id) }}"
-                                           class="btn btn-outline-info btn-sm"
-                                           title="Voir les détails" data-toggle="tooltip">
+                                        <a href="{{ route('facture_avoirs.show', $avoir->id) }}" class="btn btn-outline-info btn-sm" title="Voir les détails" data-bs-toggle="tooltip">
                                             <i class="fas fa-eye"></i>
                                         </a>
-                                        <a href="{{ route('facture_avoirs.edit', $avoir->id) }}"
-                                           class="btn btn-outline-warning btn-sm"
-                                           title="Modifier" data-toggle="tooltip">
+                                        <a href="{{ route('facture_avoirs.edit', $avoir->id) }}" class="btn btn-outline-warning btn-sm" title="Modifier" data-bs-toggle="tooltip">
                                             <i class="fas fa-edit"></i>
                                         </a>
-                                        <a href="{{ route('facture_avoirs.generate-pdf', $avoir->id) }}"
-                                           class="btn btn-outline-secondary btn-sm"
-                                           title="Télécharger PDF" target="_blank" data-toggle="tooltip">
+                                        <a href="{{ route('facture_avoirs.generate-pdf', $avoir->id) }}" class="btn btn-outline-secondary btn-sm" title="Télécharger PDF" target="_blank" data-bs-toggle="tooltip">
                                             <i class="fas fa-file-pdf"></i>
                                         </a>
-                                        <button type="button" class="btn btn-outline-danger btn-sm"
-                                                title="Supprimer" data-toggle="tooltip"
-                                                data-target="#deleteModal{{ $avoir->id }}">
+                                        <button type="button" class="btn btn-outline-danger btn-sm" title="Supprimer" data-bs-toggle="modal" data-bs-target="#deleteModal{{ $avoir->id }}">
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     </div>
 
-                                    <!-- Modal de confirmation de suppression -->
-                                    <div class="modal fade" id="deleteModal{{ $avoir->id }}" tabindex="-1" role="dialog">
-                                        <div class="modal-dialog modal-dialog-centered" role="document">
-                                            <div class="modal-content border-0 shadow-lg">
-                                                <div class="modal-header bg-danger text-white">
-                                                    <h5 class="modal-title">
-                                                        <i class="fas fa-exclamation-triangle mr-2"></i>
-                                                        Confirmation de suppression
-                                                    </h5>
-                                                    <button type="button" class="close text-white" data-dismiss="modal">
-                                                        <span>&times;</span>
-                                                    </button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <div class="text-center">
-                                                        <i class="fas fa-trash-alt fa-3x text-danger mb-3"></i>
-                                                        <h6>Êtes-vous sûr de vouloir supprimer ?</h6>
-                                                        <p class="text-muted mb-2">Avoir: <strong>{{ $avoir->numero_avoir }}</strong></p>
-                                                        <p class="text-danger small">Cette action est irréversible et restaurera le solde de la facture associée.</p>
-                                                    </div>
-                                                </div>
-                                                <div class="modal-footer">
-                                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                                                                <i class="fas fa-times mr-1"></i> Annuler
-                                                            </button>
-                                                            <form action="{{ route('facture_avoirs.destroy', $avoir->id) }}" method="POST" style="display: inline;">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <button type="submit" class="btn btn-danger">
-                                                                    <i class="fas fa-trash mr-1"></i> Supprimer
-                                                                </button>
-                                                            </form>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="8" class="text-center py-5">
-                                            <div class="empty-state">
-                                                <i class="fas fa-file-invoice-dollar fa-5x text-muted mb-4"></i>
-                                                <h4 class="text-muted mb-3">Aucune facture avoir trouvée</h4>
-                                                <p class="text-muted mb-4">Vous n'avez pas encore créé de facture avoir. Commencez par créer votre premier avoir.</p>
-                                                <a href="{{ route('facture_avoirs.create') }}" class="btn btn-primary btn-lg shadow">
-                                                    <i class="fas fa-plus-circle mr-2"></i> Créer votre premier avoir
-                                                </a>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+                            @endforeach
+                        @else
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+                                    <div class="empty-state">
+                                        <i class="fas fa-file-invoice-dollar fa-5x text-muted mb-4"></i>
+                                        <h4 class="text-muted mb-3">Aucune facture avoir trouvée</h4>
+                                        <p class="text-muted mb-4">Vous n'avez pas encore créé de facture avoir. Commencez par créer votre premier avoir.</p>
+                                        <a href="{{ route('facture_avoirs.create') }}" class="btn btn-primary btn-lg shadow">
+                                            <i class="fas fa-plus-circle mr-2"></i> Créer votre premier avoir
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endif
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Push modals to a Blade stack so they're rendered at the end of <body> (avoid stacking/context issues) -->
+            @push('modals')
+                @if($avoirs->count())
+                    @foreach($avoirs as $avoir)
+                        <div class="modal fade" id="deleteModal{{ $avoir->id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered" role="document">
+                                <div class="modal-content border-0 shadow-lg">
+                                    <div class="modal-header bg-danger text-white">
+                                        <h5 class="modal-title">
+                                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                                            Confirmation de suppression
+                                        </h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="text-center">
+                                            <i class="fas fa-trash-alt fa-3x text-danger mb-3"></i>
+                                            <h6>êtes-vous sûr de vouloir supprimer ?</h6>
+                                            <p class="text-muted mb-2">Avoir: <strong>{{ $avoir->numero_avoir }}</strong></p>
+                                            <p class="text-danger small">Cette action est irréversible et restaurera le solde de la facture associée.</p>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                            <i class="fas fa-times mr-1"></i> Annuler
+                                        </button>
+                                        <form action="{{ route('facture_avoirs.destroy', $avoir->id) }}" method="POST" style="display: inline;">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger">
+                                                <i class="fas fa-trash mr-1"></i> Supprimer
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                @endif
+            @endpush
 
                     <!-- Pagination -->
                     @if($avoirs->hasPages())
@@ -535,8 +528,11 @@
 @section('scripts')
 <script>
 $(document).ready(function() {
-    // Initialize tooltips
-    $('[data-toggle="tooltip"]').tooltip();
+    // Initialize Bootstrap 5 tooltips (native)
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+        new bootstrap.Tooltip(tooltipTriggerEl)
+    })
 
     // Add smooth scrolling to pagination links
     $('.pagination a').on('click', function() {

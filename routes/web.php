@@ -11,7 +11,11 @@ use App\Http\Controllers\FactureController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\MouvementController;
 use App\Http\Controllers\BonDeCommandeController;
+
 use App\Http\Controllers\FactureAvoirController;
+
+use App\Http\Controllers\RhPaieController;
+
 
 
 /*
@@ -147,6 +151,7 @@ Route::middleware('auth')->group(function () {
     });
 
 
+
     // Routes pour le module Achats
     // Route::resource('achats', AchatController::class);
     Route::prefix('achats')->name('achats.')->group(function () {
@@ -176,6 +181,39 @@ Route::middleware('auth')->group(function () {
         Route::get('/reports/expired', [AchatController::class, 'expired'])->name('expired');
         Route::get('/reports/generate', [AchatController::class, 'report'])->name('report');
     });
+
+
+    // Routes pour le module Achats
+    // Route::resource('achats', AchatController::class);
+Route::prefix('achats')->name('achats.')->group(function() {
+
+    // Route principale du module avec onglets
+    Route::get('/', [AchatController::class, 'module'])->name('module');
+
+    // Routes CRUD classiques
+    Route::get('/liste', [AchatController::class, 'index'])->name('index');
+    Route::get('/create', [AchatController::class, 'create'])->name('create');
+    Route::post('/', [AchatController::class, 'store'])->name('store');
+    Route::get('/{achat}', [AchatController::class, 'show'])->name('show');
+    Route::get('/{achat}/edit', [AchatController::class, 'edit'])->name('edit');
+    Route::put('/{achat}', [AchatController::class, 'update'])->name('update');
+    Route::delete('/{achat}', [AchatController::class, 'destroy'])->name('destroy');
+
+    // Routes d'actions spécifiques
+  Route::post('/achats/{achat}/valider', [AchatController::class, 'validerAchat'])->name('achats.valider');
+
+    Route::patch('/{achat}/cancel', [AchatController::class, 'cancel'])->name('cancel');
+
+    // Route AJAX pour récupérer les services par fournisseur
+    Route::get('/ajax/services-by-fournisseur', [AchatController::class, 'getServicesByFournisseur'])
+         ->name('services-by-fournisseur');
+
+    // Routes pour les rapports et statistiques
+    Route::get('/reports/expired', [AchatController::class, 'expired'])->name('expired');
+    Route::get('/reports/generate', [AchatController::class, 'report'])->name('report');
+
+});
+
     // Routes pour les factures
     Route::resource('factures', FactureController::class);
     Route::patch('/factures/{facture}/marquer-payee', [FactureController::class, 'marquerPayee'])->name('factures.marquer-payee');
@@ -264,6 +302,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/facture-avoirs/{avoir}', [FactureAvoirController::class, 'destroy'])->name('facture_avoirs.destroy');
     Route::get('/facture-avoirs/{avoir}/pdf', [FactureAvoirController::class, 'generatePdf'])->name('facture_avoirs.generate-pdf');
 });
+
 
 
 // Routes pour la gestion des navires
@@ -415,4 +454,9 @@ require __DIR__ . '/auth.php';
 
 
 
+
+
+Route::get('/rh-paie', [RhPaieController::class, 'index'])->name('rh.paid.index');
+
+require __DIR__.'/auth.php';
 

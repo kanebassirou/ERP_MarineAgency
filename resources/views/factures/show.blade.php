@@ -42,6 +42,13 @@
                                     <i class="bi bi-download"></i> Télécharger PDF
                                 </a>
                             </li>
+                            @if(!$facture->isAvoir() && in_array($facture->statut_facture, ['Payee', 'Partiellement Payee']))
+                            <li>
+                                <a href="{{ route('factures.creer-avoir', $facture) }}" class="dropdown-item">
+                                    <i class="bi bi-cash-coin"></i> Créer un avoir
+                                </a>
+                            </li>
+                            @endif
                         </ul>
                     </div>
                 </div>
@@ -77,7 +84,7 @@
                                 <tr>
                                     <td><strong>Statut:</strong></td>
                                     <td>
-                                        <span class="badge bg-{{ $facture->statut_facture === 'Payée' ? 'success' : ($facture->statut_facture === 'Envoyée' ? 'info' : 'warning') }}">
+                                        <span class="badge bg-{{ $facture->statut_facture === 'Payee' ? 'success' : ($facture->statut_facture === 'Envoyee' ? 'info' : 'warning') }}">
                                             {{ $facture->statut_facture ?? $facture->statut_paiement ?? 'Non défini' }}
                                         </span>
                                     </td>
@@ -162,7 +169,7 @@
                                     <div class="card">
                                         <div class="card-body text-center">
                                             <h6 class="card-title">Actions</h6>
-                                            @if(($facture->solde_restant ?? $facture->montant_ttc) > 0 && !in_array($facture->statut_facture, ['Payée', 'Annulée']))
+                                            @if(($facture->solde_restant ?? $facture->montant_ttc) > 0 && !in_array($facture->statut_facture, ['Payee', 'Annulee']))
                                                 <button type="button" class="btn btn-sm btn-success mb-1" data-bs-toggle="modal" data-bs-target="#paiementModal">
                                                     <i class="bi bi-cash"></i> Paiement
                                                 </button>
@@ -193,10 +200,10 @@
                                     <div class="d-flex align-items-center justify-content-between">
                                         <div>
                                             <span class="fw-bold">Statut actuel :</span>
-                                            <span class="badge bg-{{ $facture->statut_facture == 'Payée' ? 'success' : ($facture->statut_facture == 'En retard' ? 'danger' : ($facture->statut_facture == 'Partiellement payée' ? 'warning' : 'info')) }} fs-6">
+                                            <span class="badge bg-{{ $facture->statut_facture == 'Payee' ? 'success' : ($facture->statut_facture == 'En retard' ? 'danger' : ($facture->statut_facture == 'Partiellement Payee' ? 'warning' : 'info')) }} fs-6">
                                                 {{ $facture->statut_facture ?? 'Brouillon' }}
                                             </span>
-                                            @if($facture->due_date && $facture->due_date->isPast() && !in_array($facture->statut_facture, ['Payée', 'Annulée']))
+                                            @if($facture->due_date && $facture->due_date->isPast() && !in_array($facture->statut_facture, ['Payee', 'Annulee']))
                                                 <small class="text-danger ms-2">
                                                     <i class="bi bi-exclamation-triangle"></i> Échéance dépassée ({{ $facture->due_date->format('d/m/Y') }})
                                                 </small>
@@ -217,7 +224,7 @@
                                                         @foreach($statutsPossibles as $statut)
                                                             <li>
                                                                 <button type="button" class="dropdown-item" onclick="changerStatutRapide('{{ $statut }}')">
-                                                                    <i class="bi bi-circle-fill text-{{ $statut == 'Payée' ? 'success' : ($statut == 'En retard' ? 'danger' : 'info') }}"></i>
+                                                                    <i class="bi bi-circle-fill text-{{ $statut == 'Payee' ? 'success' : ($statut == 'En retard' ? 'danger' : 'info') }}"></i>
                                                                     Marquer comme {{ $statut }}
                                                                 </button>
                                                             </li>
@@ -227,16 +234,16 @@
                                             @else
                                                 <!-- Boutons de fallback si aucune transition détectée -->
                                                 <div class="btn-group">
-                                                    <button type="button" class="btn btn-outline-success btn-sm" onclick="changerStatutRapide('Envoyée')">
+                                                    <button type="button" class="btn btn-outline-success btn-sm" onclick="changerStatutRapide('Envoyee')">
                                                         <i class="bi bi-send"></i> Envoyer
                                                     </button>
-                                                    <button type="button" class="btn btn-outline-success btn-sm" onclick="changerStatutRapide('Payée')">
-                                                        <i class="bi bi-check-circle"></i> Marquer payée
+                                                    <button type="button" class="btn btn-outline-success btn-sm" onclick="changerStatutRapide('Payee')">
+                                                        <i class="bi bi-check-circle"></i> Marquer Payee
                                                     </button>
                                                     <button type="button" class="btn btn-outline-warning btn-sm" onclick="changerStatutRapide('En retard')">
                                                         <i class="bi bi-clock"></i> En retard
                                                     </button>
-                                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="changerStatutRapide('Annulée')">
+                                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="changerStatutRapide('Annulee')">
                                                         <i class="bi bi-x-circle"></i> Annuler
                                                     </button>
                                                 </div>
@@ -356,7 +363,7 @@
                         <select name="statut" id="statut" class="form-select" required>
                             @php
                                 $statutsPossibles = $facture->getStatutsPossibles();
-                                $tousLesStatuts = ['Brouillon', 'Envoyée', 'Payée', 'Partiellement payée', 'En retard', 'Annulée'];
+                                $tousLesStatuts = ['Brouillon', 'Envoyee', 'Payee', 'Partiellement Payee', 'En retard', 'Annulee'];
                                 $statutActuel = $facture->statut_facture ?? 'Brouillon';
                             @endphp
 

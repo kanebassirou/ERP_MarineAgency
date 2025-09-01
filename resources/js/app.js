@@ -8,10 +8,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const sidebar = document.querySelector('.sidebar');
         const mainContent = document.querySelector('.main-content');
         const header = document.querySelector('.header');
-        
+
         if (sidebar) {
             sidebar.classList.toggle('show');
-            
+
             // Add overlay for mobile
             if (sidebar.classList.contains('show')) {
                 addOverlay();
@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     };
-    
+
     // Add overlay function
     function addOverlay() {
         if (!document.querySelector('.sidebar-overlay')) {
@@ -33,7 +33,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 width: 100%;
                 height: 100%;
                 background: rgba(0, 0, 0, 0.5);
-                z-index: 999;
+                /* Ensure overlay sits below Bootstrap modal backdrop (1040) to avoid blocking modal clicks */
+                z-index: 1035;
                 cursor: pointer;
             `;
             overlay.addEventListener('click', function() {
@@ -42,7 +43,7 @@ document.addEventListener('DOMContentLoaded', function() {
             document.body.appendChild(overlay);
         }
     }
-    
+
     // Remove overlay function
     function removeOverlay() {
         const overlay = document.querySelector('.sidebar-overlay');
@@ -50,21 +51,21 @@ document.addEventListener('DOMContentLoaded', function() {
             overlay.remove();
         }
     }
-    
+
     // Close sidebar when clicking outside on mobile
     document.addEventListener('click', function(event) {
         const sidebar = document.querySelector('.sidebar');
         const toggleBtn = document.querySelector('.btn[onclick="toggleSidebar()"]');
-        
-        if (window.innerWidth <= 768 && 
-            sidebar && 
-            !sidebar.contains(event.target) && 
+
+        if (window.innerWidth <= 768 &&
+            sidebar &&
+            !sidebar.contains(event.target) &&
             !toggleBtn.contains(event.target)) {
             sidebar.classList.remove('show');
             removeOverlay();
         }
     });
-    
+
     // Handle window resize
     window.addEventListener('resize', function() {
         const sidebar = document.querySelector('.sidebar');
@@ -73,17 +74,17 @@ document.addEventListener('DOMContentLoaded', function() {
             removeOverlay();
         }
     });
-    
+
     // Add active class to current navigation item
     const currentPath = window.location.pathname;
     const navLinks = document.querySelectorAll('.sidebar .nav-link');
-    
+
     navLinks.forEach(link => {
         if (link.getAttribute('href') === currentPath) {
             link.classList.add('active');
         }
     });
-    
+
     // Smooth scrolling for anchor links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
@@ -97,7 +98,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
-    
+
     // Add loading states to forms
     document.querySelectorAll('form').forEach(form => {
         form.addEventListener('submit', function() {
@@ -108,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
-    
+
     // Initialize tooltips
     if (typeof bootstrap !== 'undefined') {
         const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
@@ -116,20 +117,21 @@ document.addEventListener('DOMContentLoaded', function() {
             return new bootstrap.Tooltip(tooltipTriggerEl);
         });
     }
-    
-    // Add fade-in animation to content
-    const contentElements = document.querySelectorAll('.card, .table, .alert');
+
+    // Add fade-in animation to content (exclude .table to avoid adding transforms to containers
+    // that may contain modals — transforms + overflow can clip fixed-position modals)
+    const contentElements = document.querySelectorAll('.card, .alert');
     contentElements.forEach((element, index) => {
         element.style.opacity = '0';
         element.style.transform = 'translateY(20px)';
-        
+
         setTimeout(() => {
             element.style.transition = 'all 0.5s ease';
             element.style.opacity = '1';
             element.style.transform = 'translateY(0)';
         }, index * 100);
     });
-    
+
     // Enhanced table interactions
     const tables = document.querySelectorAll('.table');
     tables.forEach(table => {
@@ -139,25 +141,43 @@ document.addEventListener('DOMContentLoaded', function() {
                 this.style.transform = 'scale(1.01)';
                 this.style.transition = 'transform 0.2s ease';
             });
-            
+
             row.addEventListener('mouseleave', function() {
                 this.style.transform = 'scale(1)';
             });
         });
     });
-    
+
     // Modal enhancements
-    const modals = document.querySelectorAll('.modal');
+    // Move modal elements to document.body to avoid being clipped by parent containers
+    // (parents with overflow:hidden or transforms cause fixed elements to be constrained).
+    const modals = Array.from(document.querySelectorAll('.modal'));
+    modals.forEach(modal => {
+        // appendChild will move the node in the DOM if it's already present elsewhere
+        document.body.appendChild(modal);
+    });
+
+    // If any Bootstrap modal opens, remove the sidebar overlay to avoid it blocking modal interactions
+    document.addEventListener('show.bs.modal', function () {
+        removeOverlay();
+    });
+
     modals.forEach(modal => {
         modal.addEventListener('show.bs.modal', function() {
-            this.querySelector('.modal-content').style.transform = 'scale(0.8)';
-            this.querySelector('.modal-content').style.opacity = '0';
+            const content = this.querySelector('.modal-content');
+            if (content) {
+                content.style.transform = 'scale(0.8)';
+                content.style.opacity = '0';
+            }
         });
-        
+
         modal.addEventListener('shown.bs.modal', function() {
-            this.querySelector('.modal-content').style.transition = 'all 0.3s ease';
-            this.querySelector('.modal-content').style.transform = 'scale(1)';
-            this.querySelector('.modal-content').style.opacity = '1';
+            const content = this.querySelector('.modal-content');
+            if (content) {
+                content.style.transition = 'all 0.3s ease';
+                content.style.transform = 'scale(1)';
+                content.style.opacity = '1';
+            }
         });
     });
 });
@@ -178,9 +198,9 @@ window.utils = {
             ${message}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         `;
-        
+
         document.body.appendChild(notification);
-        
+
         // Auto remove after 5 seconds
         setTimeout(() => {
             if (notification.parentNode) {
@@ -188,7 +208,7 @@ window.utils = {
             }
         }, 5000);
     },
-    
+
     // Format currency
     formatCurrency: function(amount, currency = 'FCFA') {
         return new Intl.NumberFormat('fr-FR', {
@@ -196,7 +216,7 @@ window.utils = {
             currency: currency
         }).format(amount);
     },
-    
+
     // Format date
     formatDate: function(date) {
         return new Intl.DateTimeFormat('fr-FR', {

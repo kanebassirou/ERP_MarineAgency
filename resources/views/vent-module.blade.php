@@ -73,11 +73,12 @@
                     <a class="nav-link" data-bs-toggle="tab" href="#factures-pro-forma">Factures Pro Forma</a>
                 </li>
         <li class="nav-item">
-                    <a class="nav-link" data-bs-toggle="tab" href="#creanciers">Créanciers</a>
+                    <a class="nav-link" data-bs-toggle="tab" href="#creanciers">Facture Avoir</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" data-bs-toggle="tab" href="#rapports">Rapports</a>
         </li>
+    <!-- Suppression du texte parasite -->
       </ul>
 
       <!-- Contenus des onglets -->
@@ -346,9 +347,9 @@
           </div>
         </div>
 
-        <!-- Créanciers -->
+        <!-- Facture Avoir -->
         <div class="tab-pane fade" id="creanciers">
-          <div class="alert alert-info">Ici s'afficheront les créanciers.</div>
+          @include('facture_avoirs._index')
         </div>
 
         <!-- Rapports -->

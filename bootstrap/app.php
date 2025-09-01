@@ -2,6 +2,25 @@
 
 /*
 |--------------------------------------------------------------------------
+| Configuration UTF-8
+|--------------------------------------------------------------------------
+|
+| Configuration globale de l'encodage UTF-8 pour l'application
+|
+*/
+
+// Forcer l'encodage UTF-8 pour PHP
+ini_set('default_charset', 'UTF-8');
+mb_internal_encoding('UTF-8');
+mb_http_output('UTF-8');
+
+// Headers HTTP pour UTF-8
+if (!headers_sent()) {
+    header('Content-Type: text/html; charset=UTF-8');
+}
+
+/*
+|--------------------------------------------------------------------------
 | Create The Application
 |--------------------------------------------------------------------------
 |

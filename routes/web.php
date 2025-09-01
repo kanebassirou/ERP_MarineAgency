@@ -11,6 +11,7 @@ use App\Http\Controllers\FactureController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\MouvementController;
 use App\Http\Controllers\BonDeCommandeController;
+use App\Http\Controllers\FactureAvoirController;
 
 
 /*
@@ -192,7 +193,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/factures/{facture}/enregistrer-paiement', [FactureController::class, 'enregistrerPaiement'])->name('factures.enregistrer-paiement');
     Route::get('/factures/{facture}/historique', [FactureController::class, 'historique'])->name('factures.historique');
     Route::get('/factures/{facture}/statuts-possibles', [FactureController::class, 'getStatutsPossibles'])->name('factures.statuts-possibles');
-    Route::post('/factures/marquer-retard-auto', [FactureController::class, 'marquerFacturesEnRetard'])->name('factures.marquer-retard-auto');    // Autres routes
+    Route::post('/factures/marquer-retard-auto', [FactureController::class, 'marquerFacturesEnRetard'])->name('factures.marquer-retard-auto');
+
+    // Routes pour les avoirs
+    Route::get('/factures/{facture}/creer-avoir', [FactureController::class, 'creerAvoir'])->name('factures.creer-avoir');
+    Route::post('/factures/{facture}/store-avoir', [FactureController::class, 'storeAvoir'])->name('factures.store-avoir');    // Autres routes
     Route::get('/gestion-stock', function () {
         return view('gestion-stock');
     })->name('gestion-stock');
@@ -248,7 +253,18 @@ Route::middleware('auth')->group(function () {
 
     // API simple pour récupérer les services (AJAX)
     Route::get('/api/services', [App\Http\Controllers\ServiceController::class, 'apiIndex'])->name('api.services');
+
+    // Routes pour les factures et avoirs
+    Route::get('/facture-avoirs', [FactureAvoirController::class, 'index'])->name('facture_avoirs.index');
+    Route::get('/facture-avoirs/create', [FactureAvoirController::class, 'create'])->name('facture_avoirs.create');
+    Route::post('/facture-avoirs', [FactureAvoirController::class, 'store'])->name('facture_avoirs.store');
+    Route::get('/facture-avoirs/{avoir}', [FactureAvoirController::class, 'show'])->name('facture_avoirs.show');
+    Route::get('/facture-avoirs/{avoir}/edit', [FactureAvoirController::class, 'edit'])->name('facture_avoirs.edit');
+    Route::put('/facture-avoirs/{avoir}', [FactureAvoirController::class, 'update'])->name('facture_avoirs.update');
+    Route::delete('/facture-avoirs/{avoir}', [FactureAvoirController::class, 'destroy'])->name('facture_avoirs.destroy');
+    Route::get('/facture-avoirs/{avoir}/pdf', [FactureAvoirController::class, 'generatePdf'])->name('facture_avoirs.generate-pdf');
 });
+
 
 // Routes pour la gestion des navires
 Route::get('/gestion-navires', function () {
@@ -396,3 +412,7 @@ Route::prefix('navires')->name('navires.')->group(function () {
 });
 
 require __DIR__ . '/auth.php';
+
+
+
+

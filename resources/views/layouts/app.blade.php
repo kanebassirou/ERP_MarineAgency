@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
@@ -42,6 +43,19 @@
             }
         });
     </script>
+
+    <!-- Initialisation globale des tooltips Bootstrap 5 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+                new bootstrap.Tooltip(tooltipTriggerEl)
+            })
+        });
+    </script>
+
+    {{-- Modals pushed by views will be rendered here to avoid z-index / clipping issues --}}
+    @stack('modals')
 
     @stack('scripts')
 </body>

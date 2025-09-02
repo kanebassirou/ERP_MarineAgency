@@ -1,7 +1,7 @@
 je <!-- Sidebar -->
 <div class="sidebar position-fixed top-0 start-0 h-100 bg-white border-end" style="width: 250px; z-index: 1000;">
     <div class="p-3">
-        <h4 class="mb-1">ERP System</h4>
+        <h4 class="mb-1">Marine Agency</h4>
         <small class="text-muted">Admin</small>
     </div>
     <hr class="mx-3">

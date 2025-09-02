@@ -172,16 +172,16 @@
                 <h5>Produits & Services</h5>
                 <div>
                   <a href="{{ route('services.index') }}" class="btn btn-outline-secondary me-2">Voir la gestion complète</a>
-                  <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#createServiceModal">+ Nouveau</button>
+                  {{-- <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#createServiceModal">+ Nouveau</button> --}}
                 </div>
               </div>
 
               <div class="table-responsive">
-                <table class="table">
+                {{-- <table class="table">
                   <thead>
                     <tr>
                       <th>Produit / Service</th>
-                      <th>Prix</th>
+                      <th>Prix</th> 
                       <th>TVA</th>
                       <th>Quantité</th>
                       <th>Actions</th>
@@ -190,7 +190,7 @@
                   <tbody id="servicesListBody">
                     <!-- rempli via JS (fetch /api/services) -->
                   </tbody>
-                </table>
+                </table> --}}
               </div>
             </div>
           </div>
@@ -239,7 +239,7 @@
                         @endif
                       </td>
                       <td>{{ $facture->client }}</td>
-                      <td>{{ number_format($facture->montant_ttc, 2, ',', ' ') }} €</td>
+                      <td>{{ number_format($facture->montant_ttc, 2, ',', ' ') }} FCFA</td>
                       <td>{{ $facture->date_facture ? \Carbon\Carbon::parse($facture->date_facture)->format('d/m/Y') : '-' }}</td>
                       <td>{{ $facture->date_echeance ? \Carbon\Carbon::parse($facture->date_echeance)->format('d/m/Y') : '-' }}</td>
                       <td>
@@ -354,7 +354,245 @@
 
         <!-- Rapports -->
         <div class="tab-pane fade" id="rapports">
-                    <div class="alert alert-info">Ici s'afficheront les rapports de vente.</div>
+            <div class="row mb-4">
+                <!-- Filtres de période -->
+                <div class="col-md-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="bi bi-graph-up me-2"></i>Rapports de Vente
+                            </h5>
+                            <div class="row mb-3">
+                                <div class="col-md-3">
+                                    <label for="periodeSelect" class="form-label">Période</label>
+                                    <select id="periodeSelect" class="form-select">
+                                        <option value="mois" {{ (request('periode', 'mois') == 'mois') ? 'selected' : '' }}>Ce mois</option>
+                                        <option value="trimestre" {{ (request('periode') == 'trimestre') ? 'selected' : '' }}>Ce trimestre</option>
+                                        <option value="annee" {{ (request('periode') == 'annee') ? 'selected' : '' }}>Cette année</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="anneeSelect" class="form-label">Année</label>
+                                    <select id="anneeSelect" class="form-select">
+                                        @for($i = 2020; $i <= date('Y') + 1; $i++)
+                                            <option value="{{ $i }}" {{ (request('annee', date('Y')) == $i) ? 'selected' : '' }}>{{ $i }}</option>
+                                        @endfor
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="moisSelect" class="form-label">Mois</label>
+                                    <select id="moisSelect" class="form-select">
+                                        @foreach(['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'] as $index => $mois)
+                                            <option value="{{ $index + 1 }}" {{ (request('mois', date('n')) == $index + 1) ? 'selected' : '' }}>{{ $mois }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3 d-flex align-items-end">
+                                    <button id="filtrerRapports" class="btn btn-primary">
+                                        <i class="bi bi-funnel me-1"></i>Filtrer
+                                    </button>
+                                    <button id="exporterRapports" class="btn btn-success ms-2">
+                                        <i class="bi bi-file-excel me-1"></i>Exporter
+                                    </button>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistiques générales -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6>Devis Créés</h6>
+                                    <h3 id="totalDevis">{{ $rapportData['stats']['totalDevis'] ?? 0 }}</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-file-earmark-text" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6>Devis Validés</h6>
+                                    <h3 id="devisValides">{{ $rapportData['stats']['devisValides'] ?? 0 }}</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-secondary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6>Montant total des Devis</h6>
+                                    <h3 id="devisMontantTotal">{{ isset($rapportData['stats']['devisMontantTotal']) ? number_format($rapportData['stats']['devisMontantTotal'], 0, ',', ' ') : 0 }} FCFA</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-file-text" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+      <!-- KPI supplémentaires -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-danger text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6>Avoirs (Nombre / Montant)</h6>
+                                    <h3>
+                                        <span id="totalAvoirs">{{ $rapportData['stats']['totalAvoirs'] ?? 0 }}</span>
+                                        <small class="ms-2" id="totalAvoirsMontant">{{ isset($rapportData['stats']['totalAvoirsMontant']) ? number_format($rapportData['stats']['totalAvoirsMontant'], 0, ',', ' ') : 0 }} FCFA</small>
+                                    </h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-receipt-cutoff" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6>Total Factures</h6>
+                                    <h3 id="totalFactures">{{ $rapportData['stats']['totalFactures'] ?? 0 }}</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-receipt" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-dark text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6>Services ou Produits</h6>
+                                    <h3>
+                                        <span id="servicesCatalogue">{{ $rapportData['stats']['servicesCatalogue'] ?? 0 }}</span>
+                                        {{-- <small class="ms-2" id="servicesVendus">{{ $rapportData['stats']['servicesVendus'] ?? 0 }}</small> --}}
+                                    </h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-grid" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>      <!-- Graphiques -->
+            <div class="row mb-4">
+                <!-- Évolution des ventes -->
+                <div class="col-md-8">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+              <h5 class="card-title" id="evolutionTitle">Évolution des Ventes {{ $rapportData['annee'] ?? date('Y') }}</h5>
+              <div style="height:300px">
+                <canvas id="evolutionVentesChart"></canvas>
+              </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Répartition par statut -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+              <h5 class="card-title">Performance Devis</h5>
+              <div style="height:300px">
+                <canvas id="performanceDevisChart"></canvas>
+              </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tableaux détaillés -->
+            <div class="row">
+                <!-- Top clients -->
+                <div class="col-md-6">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">Top 10 Clients</h5>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Client</th>
+                                            <th>Nb Devis</th>
+                                            <th>Montant Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="topClientsTable">
+                                        @if(isset($rapportData['topClients']))
+                                            @foreach($rapportData['topClients'] as $client)
+                                                <tr>
+                                                    <td>{{ $client->client }}</td>
+                                                    <td>{{ $client->nombre_devis }}</td>
+                                                    <td>{{ number_format($client->total, 0, ',', ' ') }} FCFA</td>
+                                                </tr>
+                                            @endforeach
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Répartition par service -->
+                <div class="col-md-6">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">Répartition par Service</h5>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>Nb Ventes</th>
+                                            <th>Montant</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="repartitionServicesTable">
+                                        @if(isset($rapportData['repartitionServices']))
+                                            @foreach($rapportData['repartitionServices'] as $service)
+                                                <tr>
+                                                    <td>{{ $service->nom }}</td>
+                                                    <td>{{ $service->nombre }}</td>
+                                                    <td>{{ number_format($service->total, 0, ',', ' ') }} FCFA</td>
+                                                </tr>
+                                            @endforeach
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
       </div>
         </div>
@@ -937,8 +1175,282 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+<!-- Script pour Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+<!-- Scripts pour les rapports -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Données des rapports depuis le serveur
+    let rapportData = @json($rapportData ?? []);
+  // Références des graphiques pour éviter les duplications
+  const charts = { evolution: null, performance: null };
 
+    // Initialiser les graphiques
+    initCharts();
+
+    // Event listeners pour les filtres
+    document.getElementById('filtrerRapports').addEventListener('click', function() {
+        const periode = document.getElementById('periodeSelect').value;
+        const annee = document.getElementById('anneeSelect').value;
+        const mois = document.getElementById('moisSelect').value;
+
+        // Afficher un indicateur de chargement
+        document.getElementById('filtrerRapports').disabled = true;
+        document.getElementById('filtrerRapports').innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Chargement...';
+
+        // Recharger les données avec les nouveaux filtres
+        fetch(`/rapports-vente/json?periode=${periode}&annee=${annee}&mois=${mois}`)
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(errorData => {
+                        throw new Error(errorData.message || 'Erreur lors du chargement des rapports');
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                rapportData = data;
+                updateRapports();
+                document.getElementById('filtrerRapports').disabled = false;
+                document.getElementById('filtrerRapports').innerHTML = '<i class="bi bi-funnel me-1"></i>Filtrer';
+            })
+            .catch(error => {
+                console.error('Erreur lors du chargement des rapports:', error);
+                alert('Erreur lors du chargement des rapports: ' + error.message);
+                document.getElementById('filtrerRapports').disabled = false;
+                document.getElementById('filtrerRapports').innerHTML = '<i class="bi bi-funnel me-1"></i>Filtrer';
+            });
+    });
+
+    // Event listener pour l'export direct en Excel
+    document.getElementById('exporterRapports').addEventListener('click', function() {
+        const periode = document.getElementById('periodeSelect').value;
+        const annee = document.getElementById('anneeSelect').value;
+        const mois = document.getElementById('moisSelect').value;
+
+        // Désactiver le bouton pendant l'export
+        document.getElementById('exporterRapports').disabled = true;
+        document.getElementById('exporterRapports').innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Export...';
+
+        // Préparer l'URL d'export
+        const exportUrl = `/rapports-vente/json?periode=${periode}&annee=${annee}&mois=${mois}&export=1&format=excel`;
+
+        // Créer un élément temporaire pour le téléchargement
+        const link = document.createElement('a');
+        link.href = exportUrl;
+        link.target = '_blank';
+        document.body.appendChild(link);
+
+        // Déclencher le téléchargement
+        link.click();
+
+        // Nettoyer
+        document.body.removeChild(link);
+
+        // Réactiver le bouton après un court délai
+        setTimeout(function() {
+            document.getElementById('exporterRapports').disabled = false;
+            document.getElementById('exporterRapports').innerHTML = '<i class="bi bi-file-excel me-1"></i>Exporter Excel';
+        }, 3000);
+    });
+
+  // Fonction pour initialiser/rafraîchir les graphiques
+    function initCharts() {
+        if (!rapportData || !rapportData.evolutionVentes) return;
+
+        // Graphique d'évolution des ventes
+        const ctxEvolution = document.getElementById('evolutionVentesChart');
+        if (ctxEvolution) {
+      // Détruire l'ancien graphique si existant
+      if (charts.evolution) {
+        try { charts.evolution.destroy(); } catch (e) { /* ignore */ }
+      }
+      charts.evolution = new Chart(ctxEvolution, {
+                type: 'line',
+                data: {
+                    labels: rapportData.evolutionVentes.map(item => item.nom_mois),
+                    datasets: [{
+                        label: 'Chiffre d\'affaires (FCFA)',
+                        data: rapportData.evolutionVentes.map(item => item.montant),
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return new Intl.NumberFormat('fr-FR').format(value) + ' FCFA';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'CA: ' + new Intl.NumberFormat('fr-FR').format(context.parsed.y) + ' FCFA';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+      // Mettre à jour le titre dynamique
+      const titleEl = document.getElementById('evolutionTitle');
+      if (titleEl) {
+        const periode = (document.getElementById('periodeSelect')?.value) || rapportData.periode || 'annee';
+        const annee = (document.getElementById('anneeSelect')?.value) || rapportData.annee || new Date().getFullYear();
+        const mois = (document.getElementById('moisSelect')?.value) || rapportData.mois || '';
+        const moisNoms = { '1':'Janvier','2':'Février','3':'Mars','4':'Avril','5':'Mai','6':'Juin','7':'Juillet','8':'Août','9':'Septembre','10':'Octobre','11':'Novembre','12':'Décembre','01':'Janvier','02':'Février','03':'Mars','04':'Avril','05':'Mai','06':'Juin','07':'Juillet','08':'Août','09':'Septembre' };
+        const libelle = periode === 'mois' && mois ? `${moisNoms[mois] ?? mois} ${annee}` : `${annee}`;
+        titleEl.textContent = `Évolution des Ventes ${libelle}`;
+      }
+        }
+
+        // Graphique de performance des devis
+        const ctxPerformance = document.getElementById('performanceDevisChart');
+        if (ctxPerformance && rapportData.performanceDevis) {
+      // Détruire l'ancien graphique si existant
+      if (charts.performance) {
+        try { charts.performance.destroy(); } catch (e) { /* ignore */ }
+      }
+      charts.performance = new Chart(ctxPerformance, {
+                type: 'doughnut',
+                data: {
+                    labels: rapportData.performanceDevis.map(item => item.statut),
+                    datasets: [{
+                        data: rapportData.performanceDevis.map(item => item.nombre),
+                        backgroundColor: [
+                            '#28a745', // Validé - vert
+                            '#ffc107', // En attente - jaune
+                            '#dc3545', // Refusé - rouge
+                            '#6c757d'  // Autres - gris
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const item = rapportData.performanceDevis[context.dataIndex];
+                                    return item.statut + ': ' + item.nombre + ' (' + item.pourcentage + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // Fonction pour mettre à jour les rapports
+    function updateRapports() {
+    // Mettre à jour les statistiques (vérifier l'existence des éléments DOM)
+    if (rapportData.stats) {
+      const totalDevisEl = document.getElementById('totalDevis');
+      if (totalDevisEl) totalDevisEl.textContent = rapportData.stats.totalDevis || 0;
+
+      const devisValidesEl = document.getElementById('devisValides');
+      if (devisValidesEl) devisValidesEl.textContent = rapportData.stats.devisValides || 0;
+
+      const chiffreAffairesEl = document.getElementById('chiffreAffaires');
+      if (chiffreAffairesEl) {
+        chiffreAffairesEl.textContent = new Intl.NumberFormat('fr-FR').format(rapportData.stats.chiffreAffaires || 0) + ' FCFA';
+      }
+
+      const tauxConversionEl = document.getElementById('tauxConversion');
+      if (tauxConversionEl) {
+        tauxConversionEl.textContent = (rapportData.stats.tauxConversion || 0) + '%';
+      }
+
+      // Nouveaux KPI
+      const devisMontantTotalEl = document.getElementById('devisMontantTotal');
+      if (devisMontantTotalEl && typeof rapportData.stats.devisMontantTotal !== 'undefined') {
+        devisMontantTotalEl.textContent = new Intl.NumberFormat('fr-FR').format(rapportData.stats.devisMontantTotal) + ' FCFA';
+      }
+      const totalAvoirsEl = document.getElementById('totalAvoirs');
+      if (totalAvoirsEl && typeof rapportData.stats.totalAvoirs !== 'undefined') {
+        totalAvoirsEl.textContent = rapportData.stats.totalAvoirs;
+      }
+      const totalAvoirsMontantEl = document.getElementById('totalAvoirsMontant');
+      if (totalAvoirsMontantEl && typeof rapportData.stats.totalAvoirsMontant !== 'undefined') {
+        totalAvoirsMontantEl.textContent = new Intl.NumberFormat('fr-FR').format(rapportData.stats.totalAvoirsMontant) + ' FCFA';
+      }
+      const servicesCatalogueEl = document.getElementById('servicesCatalogue');
+      if (servicesCatalogueEl && typeof rapportData.stats.servicesCatalogue !== 'undefined') {
+        servicesCatalogueEl.textContent = rapportData.stats.servicesCatalogue;
+      }
+      const servicesVendusEl = document.getElementById('servicesVendus');
+      if (servicesVendusEl && typeof rapportData.stats.servicesVendus !== 'undefined') {
+        servicesVendusEl.textContent = rapportData.stats.servicesVendus;
+      }
+    }
+
+        // Mettre à jour le tableau des top clients
+        const topClientsTable = document.getElementById('topClientsTable');
+        if (topClientsTable && rapportData.topClients) {
+            topClientsTable.innerHTML = '';
+            rapportData.topClients.forEach(client => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${client.client}</td>
+                    <td>${client.nombre_devis}</td>
+                    <td>${new Intl.NumberFormat('fr-FR').format(client.total)} FCFA</td>
+                `;
+                topClientsTable.appendChild(row);
+            });
+        }
+
+        // Mettre à jour le tableau de répartition par service
+        const repartitionTable = document.getElementById('repartitionServicesTable');
+        if (repartitionTable && rapportData.repartitionServices) {
+            repartitionTable.innerHTML = '';
+            rapportData.repartitionServices.forEach(service => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${service.nom}</td>
+                    <td>${service.nombre}</td>
+                    <td>${new Intl.NumberFormat('fr-FR').format(service.total)} FCFA</td>
+                `;
+                repartitionTable.appendChild(row);
+            });
+        }
+
+  // Réinitialiser les graphiques
+        initCharts();
+    }
+
+    // Gestion de l'affichage/masquage du filtre mois selon la période
+    document.getElementById('periodeSelect').addEventListener('change', function() {
+        const moisSelect = document.getElementById('moisSelect').parentElement;
+        if (this.value === 'mois') {
+            moisSelect.style.display = 'block';
+        } else {
+            moisSelect.style.display = 'none';
+        }
+    });
+
+    // Initialisation de l'affichage du filtre mois
+    const periodeInitiale = document.getElementById('periodeSelect').value;
+    const moisSelectDiv = document.getElementById('moisSelect').parentElement;
+    if (periodeInitiale !== 'mois') {
+        moisSelectDiv.style.display = 'none';
+    }
+});
+</script>
 
 </body>
 </html>

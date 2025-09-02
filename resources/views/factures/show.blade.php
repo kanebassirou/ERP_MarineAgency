@@ -127,7 +127,7 @@
                                     <div class="card bg-light">
                                         <div class="card-body text-center">
                                             <h6 class="card-title">Montant HT</h6>
-                                            <h4 class="text-primary">{{ number_format($facture->montant_ht, 2, ',', ' ') }} €</h4>
+                                            <h4 class="text-primary">{{ number_format($facture->montant_ht, 2, ',', ' ') }} FCFA</h4>
                                         </div>
                                     </div>
                                 </div>
@@ -135,7 +135,7 @@
                                     <div class="card bg-light">
                                         <div class="card-body text-center">
                                             <h6 class="card-title">TVA ({{ $facture->tva_taux ?? $facture->tva ?? 0 }}%)</h6>
-                                            <h4 class="text-warning">{{ number_format($facture->tva_montant ?? ($facture->montant_ht * ($facture->tva ?? 0) / 100), 2, ',', ' ') }} €</h4>
+                                            <h4 class="text-warning">{{ number_format($facture->tva_montant ?? ($facture->montant_ht * ($facture->tva ?? 0) / 100), 2, ',', ' ') }} FCFA</h4>
                                         </div>
                                     </div>
                                 </div>
@@ -143,7 +143,7 @@
                                     <div class="card bg-light">
                                         <div class="card-body text-center">
                                             <h6 class="card-title">Montant TTC</h6>
-                                            <h4 class="text-success">{{ number_format($facture->montant_ttc, 2, ',', ' ') }} €</h4>
+                                            <h4 class="text-success">{{ number_format($facture->montant_ttc, 2, ',', ' ') }} FCFA</h4>
                                         </div>
                                     </div>
                                 </div>
@@ -151,7 +151,7 @@
                                     <div class="card bg-light">
                                         <div class="card-body text-center">
                                             <h6 class="card-title">Montant Payé</h6>
-                                            <h4 class="text-info">{{ number_format($facture->montant_paye ?? 0, 2, ',', ' ') }} €</h4>
+                                            <h4 class="text-info">{{ number_format($facture->montant_paye ?? 0, 2, ',', ' ') }} FCFA</h4>
                                         </div>
                                     </div>
                                 </div>
@@ -160,7 +160,7 @@
                                         <div class="card-body text-center">
                                             <h6 class="card-title">Solde Restant</h6>
                                             <h4 class="text-{{ ($facture->solde_restant ?? $facture->montant_ttc) > 0 ? 'danger' : 'success' }}">
-                                                {{ number_format($facture->solde_restant ?? $facture->montant_ttc, 2, ',', ' ') }} €
+                                                {{ number_format($facture->solde_restant ?? $facture->montant_ttc, 2, ',', ' ') }} FCFA
                                             </h4>
                                         </div>
                                     </div>
@@ -314,10 +314,10 @@
                             <input type="number" name="montant" id="montant" class="form-control"
                                    min="0.01" step="0.01" max="{{ $facture->solde_restant ?? $facture->montant_ttc }}"
                                    value="{{ $facture->solde_restant ?? $facture->montant_ttc }}" required>
-                            <span class="input-group-text">€</span>
+                            <span class="input-group-text">FCFA</span>
                         </div>
                         <small class="form-text text-muted">
-                            Solde restant : {{ number_format($facture->solde_restant ?? $facture->montant_ttc, 2, ',', ' ') }} €
+                            Solde restant : {{ number_format($facture->solde_restant ?? $facture->montant_ttc, 2, ',', ' ') }} FCFA
                         </small>
                     </div>
                     <div class="mb-3">

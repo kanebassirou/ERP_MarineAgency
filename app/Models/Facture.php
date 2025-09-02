@@ -144,10 +144,10 @@ class Facture extends Model
      */
     public function getHistoriqueStatuts()
     {
-        return $this->statusHistory()
-                    ->with('user')
-                    ->orderBy('created_at', 'desc')
-                    ->get();
+    return $this->factureStatusHistory()
+            ->with('user')
+            ->orderBy('created_at', 'desc')
+            ->get();
     }
 
     /**

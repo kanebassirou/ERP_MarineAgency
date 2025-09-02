@@ -25,9 +25,31 @@ je <!-- Sidebar -->
         <a href="{{ route('employe') }}" class="nav-link text-dark {{ request()->routeIs('employes') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-people me-2"></i> Employés
         </a>
-        <a href="#" class="nav-link text-dark {{ request()->routeIs('notes-frais') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
-            <i class="bi bi-receipt-cutoff me-2"></i> Notes de frais
+       
+        <!-- Employés avec badge -->
+        <a href="{{ route('employes.index') }}" class="nav-link text-dark {{ request()->routeIs('employes.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}">
+            <div class="d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="bi bi-people me-2"></i> Employés
+                </span>
+                @if(isset($employesInactifs) && $employesInactifs > 0)
+                    <span class="badge bg-warning">{{ $employesInactifs }}</span>
+                @endif
+            </div>
         </a>
+        
+        <!-- Notes de frais avec badge notifications -->
+        <a href="{{ route('notes-frais.index') }}" class="nav-link text-dark {{ request()->routeIs('notes-frais.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}">
+            <div class="d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="bi bi-receipt-cutoff me-2"></i> Notes de frais
+                </span>
+                @if(isset($notificationsNonLues) && $notificationsNonLues > 0)
+                    <span class="badge bg-danger">{{ $notificationsNonLues }}</span>
+                @endif
+            </div>
+        </a>
+      
         <a href="#" class="nav-link text-dark {{ request()->routeIs('gestion-produits') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-boxes me-2"></i> Gestion Produits
         </a>

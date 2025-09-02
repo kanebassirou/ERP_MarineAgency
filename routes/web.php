@@ -6,6 +6,10 @@ use App\Http\Controllers\DevisController;
 use App\Http\Controllers\FournisseurController;
 use App\Http\Controllers\AchatController;
 use App\Http\Controllers\ServicesAchatController;
+use App\Http\Controllers\NoteFraisController;
+use App\Http\Controllers\EmployeController;
+use App\Http\Controllers\TypeDepenseController;
+use App\Http\Controllers\NotificationController;
 
 use App\Http\Controllers\FactureController;
 use App\Http\Controllers\StockController;
@@ -109,6 +113,74 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+// Routes pour les employés
+Route::middleware(['auth'])->group(function () {
+    Route::resource('employes', EmployeController::class);
+    Route::patch('/employes/{employe}/toggle-status', [EmployeController::class, 'toggleStatus'])->name('employes.toggle-status');
+});
+
+// Routes pour les types de dépenses
+Route::middleware(['auth'])->group(function () {
+    Route::resource('types-depenses', TypeDepenseController::class);
+    Route::patch('/types-depenses/{typeDepense}/toggle-status', [TypeDepenseController::class, 'toggleStatus'])->name('types-depenses.toggle-status');
+    Route::get('types-depenses/{id}', [TypeDepenseController::class, 'show']);
+Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
+});
+
+// Routes pour les notes de frais
+    // Routes CRUD de base
+    // Route::resource('notes-frais', NoteFraisController::class);
+    
+   // Routes pour les notes de frais
+    Route::prefix('notes-frais')->name('notes-frais.')->group(function () {
+        Route::get('/', [NoteFraisController::class, 'index'])->name('index');
+        Route::get('/create', [NoteFraisController::class, 'create'])->name('create');
+        Route::post('/', [NoteFraisController::class, 'store'])->name('store');
+        Route::get('/{noteFrai}', [NoteFraisController::class, 'show'])->name('show');
+        Route::get('/{noteFrai}/edit', [NoteFraisController::class, 'edit'])->name('edit');
+        Route::put('/{noteFrai}', [NoteFraisController::class, 'update'])->name('update');
+        Route::delete('/{noteFrai}', [NoteFraisController::class, 'destroy'])->name('destroy');
+         Route::get('depenses/{depense}/justificatif/voir', [NoteFraisController::class, 'voirJustificatif'])
+        ->name('depenses.voir-justificatif');
+    
+        // Actions spéciales
+        Route::post('/{noteFrais}/soumettre', [NoteFraisController::class, 'soumettre'])->name('soumettre');
+        Route::post('/{noteFrais}/valider', [NoteFraisController::class, 'valider'])->name('valider');
+        Route::post('/{noteFrais}/refuser', [NoteFraisController::class, 'refuser'])->name('refuser');
+        Route::post('/{noteFrais}/rembourser', [NoteFraisController::class, 'rembourser'])->name('rembourser');
+        
+    });
+
+    Route::prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::get('/count', [NotificationController::class, 'countNonLues'])->name('count');
+    Route::get('/{notification}/marquer-lue', [NotificationController::class, 'marquerLue'])->name('marquer-lue');
+    Route::patch('/toutes-lues', [NotificationController::class, 'toutesLues'])->name('toutes-lues');
+    Route::delete('/{notification}', [NotificationController::class, 'supprimer'])->name('supprimer');
+    Route::delete('/lues/supprimer', [NotificationController::class, 'supprimerToutesLues'])->name('supprimer-lues');
+});
+    // Routes AJAX pour les formulaires dynamiques
+    Route::get('/api/employes/search', function(Request $request) {
+        $employes = \App\Models\Employe::where('actif', true)
+            ->where(function($query) use ($request) {
+                $query->where('nom', 'like', '%' . $request->q . '%')
+                      ->orWhere('prenom', 'like', '%' . $request->q . '%')
+                      ->orWhere('numero_employe', 'like', '%' . $request->q . '%');
+            })
+            ->limit(10)
+            ->get()
+            ->map(function($employe) {
+                return [
+                    'id' => $employe->id,
+                    'text' => $employe->nom_complet . ' (' . $employe->numero_employe . ')',
+                    'email' => $employe->email,
+                    'poste' => $employe->poste
+                ];
+            });
+        
+        return response()->json($employes);
+    })->name('api.employes.search');
 
 
     // Routes pour les devis
@@ -242,4 +314,14 @@ Route::prefix('achats')->name('achats.')->group(function() {
 
 });
 
+
+Route::get('/note-frais', function () {
+    return view('note-frais');
+})->middleware(['auth', 'verified'])->name('note-frais');
+
+
+
+
 require __DIR__.'/auth.php';
+
+

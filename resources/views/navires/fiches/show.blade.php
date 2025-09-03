@@ -16,7 +16,7 @@
                     <p class="text-muted mb-0">Consultation des informations détaillées du navire</p>
                 </div>
                 <div class="d-flex gap-2">
-                    <a href="{{ route('navires.fiches.edit', $id ?? 1) }}" class="btn btn-outline-primary">
+                    <a href="{{ route('navires.fiches.edit', $navire) }}" class="btn btn-outline-primary">
                         <i class="bi bi-pencil me-2"></i>Modifier
                     </a>
                     <a href="{{ route('navires.fiches.index') }}" class="btn btn-outline-secondary">
@@ -38,13 +38,13 @@
                             <i class="bi bi-ship display-6 text-primary"></i>
                         </div>
                         <div class="flex-grow-1">
-                            <h3 class="fw-bold text-dark mb-1" id="shipName">Atlantic Explorer</h3>
+                            <h3 class="fw-bold text-dark mb-1" id="shipName">{{ $navire->nom }}</h3>
                             <div class="d-flex flex-wrap gap-3">
                                 <span class="badge bg-secondary bg-opacity-10 text-dark px-3 py-2 rounded-pill" id="shipType">
-                                    <i class="bi bi-tag me-1"></i>Cargo
+                                    <i class="bi bi-tag me-1"></i>{{ $navire->type }}
                                 </span>
                                 <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 rounded-pill" id="shipFlag">
-                                    <i class="bi bi-flag me-1"></i>Sénégal
+                                    <i class="bi bi-flag me-1"></i>{{ $navire->pavillon ?: 'N/A' }}
                                 </span>
                                 <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill" id="shipStatus">
                                     <i class="bi bi-check-circle me-1"></i>Actif
@@ -65,25 +65,25 @@
                     <div class="col-md-6">
                         <div class="info-item">
                             <label class="form-label fw-medium text-muted">Nom du Navire</label>
-                            <div class="info-value fw-semibold" id="displayNom">Atlantic Explorer</div>
+                            <div class="info-value fw-semibold" id="displayNom">{{ $navire->nom }}</div>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="info-item">
                             <label class="form-label fw-medium text-muted">Type</label>
-                            <div class="info-value fw-semibold" id="displayType">Cargo</div>
+                            <div class="info-value fw-semibold" id="displayType">{{ $navire->type }}</div>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="info-item">
                             <label class="form-label fw-medium text-muted">Port d'Immatriculation</label>
-                            <div class="info-value fw-semibold" id="displayPortImmatriculation">Dakar</div>
+                            <div class="info-value fw-semibold" id="displayPortImmatriculation">{{ $navire->port_immatriculation ?: 'N/A' }}</div>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="info-item">
                             <label class="form-label fw-medium text-muted">Pavillon</label>
-                            <div class="info-value fw-semibold" id="displayPavillon">Sénégal</div>
+                            <div class="info-value fw-semibold" id="displayPavillon">{{ $navire->pavillon ?: 'N/A' }}</div>
                         </div>
                     </div>
                 </div>
@@ -99,14 +99,14 @@
                     <div class="col-md-6">
                         <div class="info-item">
                             <label class="form-label fw-medium text-muted">Indicatif d'Appel</label>
-                            <div class="info-value fw-semibold" id="displayIndicatifAppel">ATL001</div>
+                            <div class="info-value fw-semibold" id="displayIndicatifAppel">{{ $navire->indicatif_appel ?: 'N/A' }}</div>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="info-item">
                             <label class="form-label fw-medium text-muted">Numéro OMI</label>
                             <div class="info-value">
-                                <code class="bg-light px-2 py-1 rounded" id="displayNumeroOmi">1234567</code>
+                                <code class="bg-light px-2 py-1 rounded" id="displayNumeroOmi">{{ $navire->numero_omi ?: 'N/A' }}</code>
                             </div>
                         </div>
                     </div>
@@ -114,20 +114,20 @@
                         <div class="info-item">
                             <label class="form-label fw-medium text-muted">MMSI</label>
                             <div class="info-value">
-                                <code class="bg-light px-2 py-1 rounded" id="displayMmsi">987654321</code>
+                                <code class="bg-light px-2 py-1 rounded" id="displayMmsi">{{ $navire->mmsi ?: 'N/A' }}</code>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="info-item">
                             <label class="form-label fw-medium text-muted">Numéro Officiel</label>
-                            <div class="info-value fw-semibold" id="displayNumeroOfficiel">SN-2025-001</div>
+                            <div class="info-value fw-semibold" id="displayNumeroOfficiel">{{ $navire->numero_officiel ?: 'N/A' }}</div>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="info-item">
                             <label class="form-label fw-medium text-muted">L.O.A</label>
-                            <div class="info-value fw-semibold" id="displayLoa">125.5 <small class="text-muted">mètres</small></div>
+                            <div class="info-value fw-semibold" id="displayLoa">{{ $navire->loa ? number_format($navire->loa, 1) . ' mètres' : 'N/A' }}</div>
                         </div>
                     </div>
                 </div>
@@ -143,14 +143,18 @@
                     <div class="col-md-6">
                         <div class="info-item">
                             <label class="form-label fw-medium text-muted">Nom du Capitaine</label>
-                            <div class="info-value fw-semibold" id="displayNomCapitaine">Capitaine Diallo</div>
+                            <div class="info-value fw-semibold" id="displayNomCapitaine">{{ $navire->nom_capitaine ?: 'N/A' }}</div>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="info-item">
                             <label class="form-label fw-medium text-muted">Email</label>
                             <div class="info-value">
-                                <a href="mailto:diallo@atlantic.sn" class="text-decoration-none" id="displayEmailCapitaine">diallo@atlantic.sn</a>
+                                @if($navire->email_capitaine)
+                                    <a href="mailto:{{ $navire->email_capitaine }}" class="text-decoration-none" id="displayEmailCapitaine">{{ $navire->email_capitaine }}</a>
+                                @else
+                                    <span class="text-muted">N/A</span>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -158,7 +162,11 @@
                         <div class="info-item">
                             <label class="form-label fw-medium text-muted">Téléphone</label>
                             <div class="info-value">
-                                <a href="tel:+221771234567" class="text-decoration-none" id="displayTelephoneCapitaine">+221 77 123 45 67</a>
+                                @if($navire->telephone_capitaine)
+                                    <a href="tel:{{ str_replace(' ', '', $navire->telephone_capitaine) }}" class="text-decoration-none" id="displayTelephoneCapitaine">{{ $navire->telephone_capitaine }}</a>
+                                @else
+                                    <span class="text-muted">N/A</span>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -176,7 +184,7 @@
                         <div class="info-item text-center">
                             <label class="form-label fw-medium text-muted">Soutes</label>
                             <div class="info-value">
-                                <span class="fw-bold fs-4 text-warning" id="displaySoutes">450</span>
+                                <span class="fw-bold fs-4 text-warning" id="displaySoutes">{{ $navire->soutes ? number_format($navire->soutes, 1) : 'N/A' }}</span>
                                 <small class="text-muted d-block">tonnes</small>
                             </div>
                         </div>
@@ -185,7 +193,7 @@
                         <div class="info-item text-center">
                             <label class="form-label fw-medium text-muted">FO (Fuel Oil)</label>
                             <div class="info-value">
-                                <span class="fw-bold fs-4 text-success" id="displayFo">320</span>
+                                <span class="fw-bold fs-4 text-success" id="displayFo">{{ $navire->fo ? number_format($navire->fo, 1) : 'N/A' }}</span>
                                 <small class="text-muted d-block">tonnes</small>
                             </div>
                         </div>
@@ -194,7 +202,7 @@
                         <div class="info-item text-center">
                             <label class="form-label fw-medium text-muted">DO (Diesel Oil)</label>
                             <div class="info-value">
-                                <span class="fw-bold fs-4 text-info" id="displayDo">45</span>
+                                <span class="fw-bold fs-4 text-info" id="displayDo">{{ $navire->do ? number_format($navire->do, 1) : 'N/A' }}</span>
                                 <small class="text-muted d-block">tonnes</small>
                             </div>
                         </div>
@@ -203,7 +211,7 @@
                         <div class="info-item text-center">
                             <label class="form-label fw-medium text-muted">FW (Fresh Water)</label>
                             <div class="info-value">
-                                <span class="fw-bold fs-4 text-primary" id="displayFw">85</span>
+                                <span class="fw-bold fs-4 text-primary" id="displayFw">{{ $navire->fw ? number_format($navire->fw, 1) : 'N/A' }}</span>
                                 <small class="text-muted d-block">tonnes</small>
                             </div>
                         </div>
@@ -222,7 +230,7 @@
                         <div class="info-item text-center">
                             <label class="form-label fw-medium text-muted">Drafts AV (Avant)</label>
                             <div class="info-value">
-                                <span class="fw-bold fs-4" id="displayDraftsAv">8.2</span>
+                                <span class="fw-bold fs-4" id="displayDraftsAv">{{ $navire->drafts_av ? number_format($navire->drafts_av, 1) : 'N/A' }}</span>
                                 <small class="text-muted d-block">mètres</small>
                             </div>
                         </div>
@@ -231,7 +239,7 @@
                         <div class="info-item text-center">
                             <label class="form-label fw-medium text-muted">Drafts AFT (Arrière)</label>
                             <div class="info-value">
-                                <span class="fw-bold fs-4" id="displayDraftsAft">8.5</span>
+                                <span class="fw-bold fs-4" id="displayDraftsAft">{{ $navire->drafts_aft ? number_format($navire->drafts_aft, 1) : 'N/A' }}</span>
                                 <small class="text-muted d-block">mètres</small>
                             </div>
                         </div>
@@ -240,7 +248,7 @@
                         <div class="info-item text-center">
                             <label class="form-label fw-medium text-muted">Cargaison Totale à Bord</label>
                             <div class="info-value">
-                                <span class="fw-bold fs-4 text-warning" id="displayCargaisonTotale">2500</span>
+                                <span class="fw-bold fs-4 text-warning" id="displayCargaisonTotale">{{ $navire->cargaison_totale ? number_format($navire->cargaison_totale, 1) : 'N/A' }}</span>
                                 <small class="text-muted d-block">tonnes</small>
                             </div>
                         </div>
@@ -249,7 +257,7 @@
                         <div class="info-item text-center">
                             <label class="form-label fw-medium text-muted">Cargaison à Décharger</label>
                             <div class="info-value">
-                                <span class="fw-bold fs-4 text-danger" id="displayCargaisonDecharger">1800</span>
+                                <span class="fw-bold fs-4 text-danger" id="displayCargaisonDecharger">{{ $navire->cargaison_decharger ? number_format($navire->cargaison_decharger, 1) : 'N/A' }}</span>
                                 <small class="text-muted d-block">tonnes (selon BL)</small>
                             </div>
                         </div>
@@ -263,7 +271,7 @@
                     <button type="button" class="btn btn-outline-danger" onclick="confirmDelete()">
                         <i class="bi bi-trash me-2"></i>Supprimer
                     </button>
-                    <a href="{{ route('navires.fiches.edit', $id ?? 1) }}" class="btn btn-primary">
+                    <a href="{{ route('navires.fiches.edit', $navire) }}" class="btn btn-primary">
                         <i class="bi bi-pencil me-2"></i>Modifier ce navire
                     </a>
                 </div>
@@ -281,12 +289,12 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <p>Êtes-vous sûr de vouloir supprimer le navire <strong id="shipNameModal">Atlantic Explorer</strong> ?</p>
+                <p>Êtes-vous sûr de vouloir supprimer le navire <strong id="shipNameModal">{{ $navire->nom }}</strong> ?</p>
                 <p class="text-danger mb-0"><small>Cette action est irréversible et supprimera toutes les données associées.</small></p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                <form id="deleteForm" method="POST" style="display: inline;">
+                <form id="deleteForm" action="{{ route('navires.fiches.destroy', $navire) }}" method="POST" style="display: inline;">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-danger">Supprimer définitivement</button>
@@ -297,67 +305,7 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Placeholder data - will be replaced with real data from controller
-    loadShipData();
-});
-
-function loadShipData() {
-    // Simulated ship data - this will be replaced with real data from the controller
-    const shipData = {
-        nom: 'Atlantic Explorer',
-        type: 'Cargo',
-        port_immatriculation: 'Dakar',
-        pavillon: 'Sénégal',
-        indicatif_appel: 'ATL001',
-        numero_omi: '1234567',
-        mmsi: '987654321',
-        numero_officiel: 'SN-2025-001',
-        loa: '125.5',
-        nom_capitaine: 'Capitaine Diallo',
-        email_capitaine: 'diallo@atlantic.sn',
-        telephone_capitaine: '+221 77 123 45 67',
-        soutes: '450',
-        fo: '320',
-        do: '45',
-        fw: '85',
-        drafts_av: '8.2',
-        drafts_aft: '8.5',
-        cargaison_totale: '2500',
-        cargaison_decharger: '1800'
-    };
-
-    // Populate the display fields
-    document.getElementById('shipName').textContent = shipData.nom;
-    document.getElementById('shipType').innerHTML = `<i class="bi bi-tag me-1"></i>${shipData.type}`;
-    document.getElementById('shipFlag').innerHTML = `<i class="bi bi-flag me-1"></i>${shipData.pavillon}`;
-    document.getElementById('displayNom').textContent = shipData.nom;
-    document.getElementById('displayType').textContent = shipData.type;
-    document.getElementById('displayPortImmatriculation').textContent = shipData.port_immatriculation;
-    document.getElementById('displayPavillon').textContent = shipData.pavillon;
-    document.getElementById('displayIndicatifAppel').textContent = shipData.indicatif_appel;
-    document.getElementById('displayNumeroOmi').textContent = shipData.numero_omi;
-    document.getElementById('displayMmsi').textContent = shipData.mmsi;
-    document.getElementById('displayNumeroOfficiel').textContent = shipData.numero_officiel;
-    document.getElementById('displayLoa').innerHTML = `${shipData.loa} <small class="text-muted">mètres</small>`;
-    document.getElementById('displayNomCapitaine').textContent = shipData.nom_capitaine;
-    document.getElementById('displayEmailCapitaine').textContent = shipData.email_capitaine;
-    document.getElementById('displayEmailCapitaine').href = `mailto:${shipData.email_capitaine}`;
-    document.getElementById('displayTelephoneCapitaine').textContent = shipData.telephone_capitaine;
-    document.getElementById('displayTelephoneCapitaine').href = `tel:${shipData.telephone_capitaine.replace(/\s/g, '')}`;
-    document.getElementById('displaySoutes').textContent = shipData.soutes;
-    document.getElementById('displayFo').textContent = shipData.fo;
-    document.getElementById('displayDo').textContent = shipData.do;
-    document.getElementById('displayFw').textContent = shipData.fw;
-    document.getElementById('displayDraftsAv').textContent = shipData.drafts_av;
-    document.getElementById('displayDraftsAft').textContent = shipData.drafts_aft;
-    document.getElementById('displayCargaisonTotale').textContent = shipData.cargaison_totale;
-    document.getElementById('displayCargaisonDecharger').textContent = shipData.cargaison_decharger;
-    document.getElementById('shipNameModal').textContent = shipData.nom;
-}
-
 function confirmDelete() {
-    document.getElementById('deleteForm').action = `/navires/fiches/{{ $id ?? 1 }}`;
     new bootstrap.Modal(document.getElementById('deleteModal')).show();
 }
 </script>

@@ -16,10 +16,10 @@
                     <p class="text-muted mb-0">Modifier les informations du navire</p>
                 </div>
                 <div class="d-flex gap-2">
-                    <a href="" class="btn btn-outline-info">
+                    <a href="{{ route('navires.fiches.show', $navire) }}" class="btn btn-outline-info">
                         <i class="bi bi-eye me-2"></i>Voir détails
                     </a>
-                    <a href="" class="btn btn-outline-secondary">
+                    <a href="{{ route('navires.fiches.index') }}" class="btn btn-outline-secondary">
                         <i class="bi bi-arrow-left me-2"></i>Retour à la liste
                     </a>
                 </div>
@@ -30,7 +30,7 @@
     <!-- Form Card -->
     <div class="card border-0 shadow-sm">
         <div class="card-body p-4">
-            <form action="" method="POST" id="navireForm">
+            <form action="{{ route('navires.fiches.update', $navire) }}" method="POST" id="navireForm">
                 @csrf
                 @method('PUT')
 
@@ -47,7 +47,7 @@
                                    class="form-control @error('nom') is-invalid @enderror" 
                                    id="nom" 
                                    name="nom" 
-                                   value="{{ old('nom') }}" 
+                                   value="{{ old('nom', $navire->nom) }}" 
                                    required>
                             @error('nom')
                                 <div class="invalid-feedback">{{ $message }}</div>

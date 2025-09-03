@@ -27,7 +27,7 @@
     <!-- Form Card -->
     <div class="card border-0 shadow-sm">
         <div class="card-body p-4">
-            <form action="" method="POST" id="navireForm">
+            <form action="{{ route('navires.fiches.store') }}" method="POST" id="navireForm">
                 @csrf
 
                 <!-- Section 1: Informations Générales -->

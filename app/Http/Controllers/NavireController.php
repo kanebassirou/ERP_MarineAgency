@@ -28,29 +28,65 @@ class NavireController extends Controller
     {
         $query = Navire::query();
 
-        // Apply filters if provided
-        if ($request->filled('type')) {
-            $query->where('type', $request->type);
-        }
-
-        if ($request->filled('pavillon')) {
-            $query->where('pavillon', $request->pavillon);
-        }
-
+        // Apply search filter
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('nom', 'like', "%{$search}%")
                   ->orWhere('nom_capitaine', 'like', "%{$search}%")
                   ->orWhere('numero_omi', 'like', "%{$search}%")
-                  ->orWhere('mmsi', 'like', "%{$search}%");
+                  ->orWhere('mmsi', 'like', "%{$search}%")
+                  ->orWhere('indicatif_appel', 'like', "%{$search}%")
+                  ->orWhere('numero_officiel', 'like', "%{$search}%");
             });
         }
 
-        // For now, get all ships - pagination will be implemented later
-        $navires = $query->orderBy('nom')->get();
+        // Apply type filter
+        if ($request->filled('type')) {
+            $query->where('type', $request->type);
+        }
 
-        return view('navires.fiches.index', compact('navires'));
+        // Apply pavillon filter
+        if ($request->filled('pavillon')) {
+            $query->where('pavillon', $request->pavillon);
+        }
+
+        // Apply sorting
+        $sortBy = $request->get('sort_by', 'nom');
+        $sortOrder = $request->get('sort_order', 'asc');
+        
+        // Validate sort parameters
+        $allowedSortFields = ['nom', 'type', 'pavillon', 'created_at', 'loa', 'nom_capitaine'];
+        $allowedSortOrders = ['asc', 'desc'];
+        
+        if (!in_array($sortBy, $allowedSortFields)) {
+            $sortBy = 'nom';
+        }
+        
+        if (!in_array($sortOrder, $allowedSortOrders)) {
+            $sortOrder = 'asc';
+        }
+
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Apply pagination
+        $perPage = $request->get('per_page', 15);
+        $allowedPerPage = [5, 10, 15, 25, 50];
+        
+        if (!in_array($perPage, $allowedPerPage)) {
+            $perPage = 15;
+        }
+
+        $navires = $query->paginate($perPage);
+        
+        // Preserve query parameters in pagination links
+        $navires->appends($request->query());
+
+        // Get filter options for the view
+        $shipTypes = Navire::getShipTypes();
+        $flags = Navire::getFlags();
+
+        return view('navires.fiches.index', compact('navires', 'shipTypes', 'flags'));
     }
 
     /**

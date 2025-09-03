@@ -27,42 +27,109 @@
     <!-- Filters Section -->
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <div class="input-group">
-                        <span class="input-group-text bg-light border-end-0">
-                            <i class="bi bi-search text-muted"></i>
-                        </span>
-                        <input type="text" 
-                               class="form-control border-start-0" 
-                               id="searchInput"
-                               placeholder="Rechercher un navire..."
-                               style="box-shadow: none;">
+            <form method="GET" action="{{ route('navires.fiches.index') }}" id="filterForm">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-search text-muted"></i>
+                            </span>
+                            <input type="text" 
+                                   class="form-control border-start-0" 
+                                   id="searchInput"
+                                   name="search"
+                                   value="{{ request('search') }}"
+                                   placeholder="Rechercher un navire..."
+                                   style="box-shadow: none;">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" id="pavillonFilter" name="pavillon">
+                            <option value="">Tous les pavillons</option>
+                            @foreach($flags as $flag)
+                                <option value="{{ $flag }}" {{ request('pavillon') == $flag ? 'selected' : '' }}>
+                                    {{ $flag }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" id="typeFilter" name="type">
+                            <option value="">Tous les types</option>
+                            @foreach($shipTypes as $type)
+                                <option value="{{ $type }}" {{ request('type') == $type ? 'selected' : '' }}>
+                                    {{ $type }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" name="sort_by" id="sortBy">
+                            <option value="nom" {{ request('sort_by') == 'nom' ? 'selected' : '' }}>Nom</option>
+                            <option value="type" {{ request('sort_by') == 'type' ? 'selected' : '' }}>Type</option>
+                            <option value="pavillon" {{ request('sort_by') == 'pavillon' ? 'selected' : '' }}>Pavillon</option>
+                            <option value="nom_capitaine" {{ request('sort_by') == 'nom_capitaine' ? 'selected' : '' }}>Capitaine</option>
+                            <option value="created_at" {{ request('sort_by') == 'created_at' ? 'selected' : '' }}>Date création</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1">
+                        <select class="form-select" name="sort_order" id="sortOrder">
+                            <option value="asc" {{ request('sort_order') == 'asc' ? 'selected' : '' }}>↑</option>
+                            <option value="desc" {{ request('sort_order') == 'desc' ? 'selected' : '' }}>↓</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-funnel"></i>
+                        </button>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <select class="form-select" id="pavillonFilter">
-                        <option value="">Tous les pavillons</option>
-                        <option value="Sénégal">Sénégal</option>
-                        <option value="Mauritanie">Mauritanie</option>
-                        <option value="Mali">Mali</option>
-                        <option value="Guinée">Guinée</option>
-                        <option value="Côte d'Ivoire">Côte d'Ivoire</option>
-                        <option value="Ghana">Ghana</option>
-                    </select>
+                
+                <!-- Results info and per page selector -->
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            Affichage de {{ $navires->firstItem() ?? 0 }} à {{ $navires->lastItem() ?? 0 }} 
+                            sur {{ $navires->total() }} navires
+                        </small>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <div class="d-flex align-items-center justify-content-end gap-2">
+                            <small class="text-muted">Afficher:</small>
+                            <select class="form-select form-select-sm" name="per_page" id="perPage" style="width: auto;" onchange="this.form.submit()">
+                                <option value="5" {{ request('per_page') == 5 ? 'selected' : '' }}>5</option>
+                                <option value="10" {{ request('per_page') == 10 ? 'selected' : '' }}>10</option>
+                                <option value="15" {{ request('per_page', 15) == 15 ? 'selected' : '' }}>15</option>
+                                <option value="25" {{ request('per_page') == 25 ? 'selected' : '' }}>25</option>
+                                <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50</option>
+                            </select>
+                            <small class="text-muted">par page</small>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-md-3">
-                    <select class="form-select" id="typeFilter">
-                        <option value="">Tous les types</option>
-                        <option value="Cargo">Cargo</option>
-                        <option value="Pétrolier">Pétrolier</option>
-                        <option value="Porte-conteneurs">Porte-conteneurs</option>
-                        <option value="Vraquier">Vraquier</option>
-                        <option value="Passagers">Passagers</option>
-                        <option value="Pêche">Pêche</option>
-                    </select>
-                </div>
-            </div>
+
+                @if(request('search') || request('pavillon') || request('type'))
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="d-flex align-items-center gap-2">
+                                <small class="text-muted">Filtres actifs:</small>
+                                @if(request('search'))
+                                    <span class="badge bg-primary">Recherche: {{ request('search') }}</span>
+                                @endif
+                                @if(request('pavillon'))
+                                    <span class="badge bg-info">Pavillon: {{ request('pavillon') }}</span>
+                                @endif
+                                @if(request('type'))
+                                    <span class="badge bg-success">Type: {{ request('type') }}</span>
+                                @endif
+                                <a href="{{ route('navires.fiches.index') }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-x-circle"></i> Effacer
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+            </form>
         </div>
     </div>
 
@@ -104,7 +171,7 @@
                             <tr class="border-bottom">
                                 <td class="ps-4 align-middle text-center">
                                     <span class="badge bg-light text-dark fw-bold px-2 py-1 rounded-circle" style="min-width: 32px;">
-                                        {{ $loop->iteration }}
+                                        {{ ($navires->currentPage() - 1) * $navires->perPage() + $loop->iteration }}
                                     </span>
                                 </td>
                                 <td class="align-middle">
@@ -231,10 +298,10 @@
                     </table>
                 </div>
 
-                <!-- Pagination if needed -->
+                <!-- Custom Pagination -->
                 @if(method_exists($navires, 'links'))
-                    <div class="d-flex justify-content-center pt-3 pb-2">
-                        {{ $navires->links() }}
+                    <div class="pt-3 pb-2">
+                        {{ $navires->appends(request()->query())->links('custom.pagination') }}
                     </div>
                 @endif
 
@@ -280,120 +347,48 @@
 </div>
 
 <script>
+document.addEventListener('DOMContentLoaded', function() {
     // Initialize tooltips
-    document.addEventListener('DOMContentLoaded', function() {
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl);
-        });
-
-        // Initialize search and filter functionality
-        initializeFilters();
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
     });
 
-    // Delete confirmation function
-    function confirmDelete(navireId, navireNom) {
-        document.getElementById('navireNom').textContent = navireNom;
-        document.getElementById('deleteForm').action = `/navires/fiches/${navireId}`;
-        new bootstrap.Modal(document.getElementById('deleteModal')).show();
-    }
+    const form = document.getElementById('filterForm');
+    const searchInput = document.getElementById('searchInput');
+    const pavillonFilter = document.getElementById('pavillonFilter');
+    const typeFilter = document.getElementById('typeFilter');
+    const sortBy = document.getElementById('sortBy');
+    const sortOrder = document.getElementById('sortOrder');
 
-    // Search and filter functionality
-    function initializeFilters() {
-        const searchInput = document.getElementById('searchInput');
-        const pavillonFilter = document.getElementById('pavillonFilter');
-        const typeFilter = document.getElementById('typeFilter');
-        const tableRows = document.querySelectorAll('tbody tr');
+    // Auto-submit form when filters change (with debounce for search)
+    let searchTimeout;
+    
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            form.submit();
+        }, 500); // Wait 500ms after user stops typing
+    });
 
-        function filterTable() {
-            const searchTerm = searchInput.value.toLowerCase();
-            const selectedPavillon = pavillonFilter.value;
-            const selectedType = typeFilter.value;
+    pavillonFilter.addEventListener('change', () => form.submit());
+    typeFilter.addEventListener('change', () => form.submit());
+    sortBy.addEventListener('change', () => form.submit());
+    sortOrder.addEventListener('change', () => form.submit());
+});
 
-            let visibleRowCount = 0;
+// Delete confirmation function
+function confirmDelete(navireId, navireName) {
+    document.getElementById('navireNom').textContent = navireName;
+    document.getElementById('deleteForm').action = `/navires/fiches/${navireId}`;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
 
-            tableRows.forEach(function(row) {
-                const navireNom = row.querySelector('h6').textContent.toLowerCase();
-                const pavillonBadge = row.querySelector('td:nth-child(5) .badge');
-                const typeBadge = row.querySelector('td:nth-child(3) .badge');
-                
-                const pavillon = pavillonBadge ? pavillonBadge.textContent : '';
-                const type = typeBadge ? typeBadge.textContent : '';
-
-                const matchesSearch = navireNom.includes(searchTerm);
-                const matchesPavillon = !selectedPavillon || pavillon === selectedPavillon;
-                const matchesType = !selectedType || type === selectedType;
-
-                if (matchesSearch && matchesPavillon && matchesType) {
-                    row.style.display = '';
-                    visibleRowCount++;
-                    // Update row number
-                    const numberBadge = row.querySelector('.badge');
-                    if (numberBadge) {
-                        numberBadge.textContent = visibleRowCount;
-                    }
-                } else {
-                    row.style.display = 'none';
-                }
-            });
-
-            // Show/hide empty state
-            const tableContainer = document.querySelector('.table-responsive');
-            const emptyState = document.querySelector('.text-center.py-5');
-            
-            if (visibleRowCount === 0 && (searchTerm || selectedPavillon || selectedType)) {
-                if (tableContainer) tableContainer.style.display = 'none';
-                showNoResultsMessage();
-            } else {
-                if (tableContainer) tableContainer.style.display = 'block';
-                hideNoResultsMessage();
-            }
-        }
-
-        function showNoResultsMessage() {
-            let noResultsDiv = document.getElementById('noResults');
-            if (!noResultsDiv) {
-                noResultsDiv = document.createElement('div');
-                noResultsDiv.id = 'noResults';
-                noResultsDiv.className = 'text-center py-5';
-                noResultsDiv.innerHTML = `
-                    <div class="mb-4">
-                        <i class="bi bi-search display-1 text-muted opacity-50"></i>
-                    </div>
-                    <h4 class="text-muted mb-3">Aucun résultat trouvé</h4>
-                    <p class="text-muted mb-4">Aucun navire ne correspond à vos critères de recherche.</p>
-                    <button class="btn btn-outline-secondary" onclick="clearFilters()">
-                        <i class="bi bi-arrow-clockwise me-2"></i>Réinitialiser les filtres
-                    </button>
-                `;
-                document.querySelector('.card-body').appendChild(noResultsDiv);
-            }
-            noResultsDiv.style.display = 'block';
-        }
-
-        function hideNoResultsMessage() {
-            const noResultsDiv = document.getElementById('noResults');
-            if (noResultsDiv) {
-                noResultsDiv.style.display = 'none';
-            }
-        }
-
-        // Event listeners
-        searchInput.addEventListener('input', filterTable);
-        pavillonFilter.addEventListener('change', filterTable);
-        typeFilter.addEventListener('change', filterTable);
-    }
-
-    // Clear all filters
-    function clearFilters() {
-        document.getElementById('searchInput').value = '';
-        document.getElementById('pavillonFilter').value = '';
-        document.getElementById('typeFilter').value = '';
-        
-        // Trigger filter to reset the table
-        const event = new Event('input');
-        document.getElementById('searchInput').dispatchEvent(event);
-    }
+// Clear filters function
+function clearFilters() {
+    window.location.href = '{{ route("navires.fiches.index") }}';
+}
+</script>
 </script>
 
 <style>

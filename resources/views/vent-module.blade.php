@@ -181,7 +181,7 @@
                   <thead>
                     <tr>
                       <th>Produit / Service</th>
-                      <th>Prix</th> 
+                      <th>Prix</th>
                       <th>TVA</th>
                       <th>Quantité</th>
                       <th>Actions</th>

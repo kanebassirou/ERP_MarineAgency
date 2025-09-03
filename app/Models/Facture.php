@@ -140,6 +140,14 @@ class Facture extends Model
     }
 
     /**
+     * Pourboires liés à cette facture
+     */
+    public function pourboires()
+    {
+        return $this->hasMany(Pourboire::class);
+    }
+
+    /**
      * Obtenir l'historique des statuts ordonnÃ© par date
      */
     public function getHistoriqueStatuts()

@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const moisFilter = document.getElementById('moisFilter');
     const dateDebutFilter = document.getElementById('dateDebutFilter');
     const dateFinFilter = document.getElementById('dateFinFilter');
-    
+
     periodeSelect.addEventListener('change', function() {
         if (this.value === 'mois') {
             moisFilter.style.display = 'block';
@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function() {
             dateFinFilter.style.display = 'none';
         }
     });
-    
+
     // Initialiser l'affichage
     periodeSelect.dispatchEvent(new Event('change'));
 });

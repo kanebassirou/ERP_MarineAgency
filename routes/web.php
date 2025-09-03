@@ -11,6 +11,7 @@ use App\Http\Controllers\StockController;
 use App\Http\Controllers\MouvementController;
 use App\Http\Controllers\BonDeCommandeController;
 use App\Http\Controllers\FactureAvoirController;
+use App\Http\Controllers\PourboireController;
 
 
 /*
@@ -226,6 +227,9 @@ Route::middleware('auth')->group(function () {
 
     // Routes pour les rapports de vente
     Route::get('/rapports-vente/json', [App\Http\Controllers\RapportVenteController::class, 'exportJson'])->name('rapports.vente.json');
+
+    // Routes pour les pourboires (entité indépendante liée aux factures)
+    Route::resource('pourboires', PourboireController::class)->only(['index','create','store','show','destroy']);
 
 
 

@@ -12,7 +12,7 @@ class ContractTypeController extends Controller
     // Liste
     public function index()
     {
-        $contractTypes = ContractType::orderBy('created_at', 'desc')->get();
+        $contractTypes = ContractType::all();
         return response()->json($contractTypes);
     }
 

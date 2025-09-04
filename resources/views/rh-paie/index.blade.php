@@ -278,9 +278,11 @@
     </div>
     @include('rh-paie.employee.modals')
     @include('rh-paie.contract-type.modals')
+    @include('rh-paie.contract.modals')
 @endsection
 
 @push('scripts')
     @include('rh-paie.contract-type.script')
+    @include('rh-paie.contract.script')
     @include('rh-paie.employee.script')
 @endpush

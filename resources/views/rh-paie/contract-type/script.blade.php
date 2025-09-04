@@ -35,10 +35,10 @@
                         <td>${new Date(item.created_at).toLocaleDateString()}</td>
                         <td class="text-end">
                             <button class="btn btn-sm btn-outline-primary" onclick="contractTypeAdmin.edit(${item.id})">
-                                <i class="fa-duotone fa-edit"></i>
+                                <i class="fas fa-edit"></i>
                             </button>
                             <button class="btn btn-sm btn-outline-danger" onclick="contractTypeAdmin.delete(${item.id}, '${item.nom}')">
-                                <i class="fa-duotone fa-trash"></i>
+                                <i class="fas fa-trash"></i>
                             </button>
                         </td>
                     </tr>

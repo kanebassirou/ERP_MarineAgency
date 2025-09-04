@@ -37,7 +37,7 @@
                             <button class="btn btn-sm btn-outline-primary" onclick="contractTypeAdmin.edit(${item.id})">
                                 <i class="fa-duotone fa-edit"></i>
                             </button>
-                            <button class="btn btn-sm btn-outline-danger" onclick="contractTypeAdmin.delete(${item.id}, '${item.name}')">
+                            <button class="btn btn-sm btn-outline-danger" onclick="contractTypeAdmin.delete(${item.id}, '${item.nom}')">
                                 <i class="fa-duotone fa-trash"></i>
                             </button>
                         </td>
@@ -46,7 +46,7 @@
                 });
 
             } catch (error) {
-                console.error(error);
+                console.error("Erreur lors du chargement des types de contrat:", error);
                 toastr.error("Erreur lors du chargement des types de contrat");
             }
         }
@@ -58,20 +58,19 @@
         async handleSubmit(e) {
             e.preventDefault();
 
-            // Récupérer les données du formulaire
             const formData = {
-                nom: $('input[name="nom"]').val(),
+                nom: $('input[id="contract-type"]').val(),
                 jours_conges_annuels: $('input[name="jours_conges_annuels"]').val(),
                 description: $('textarea[name="description"]').val()
             };
 
-            // Déterminer l'URL et la méthode
-            let url = "/api/contract-type/contract-types";
-            let method = "POST"; // création par défaut
+            console.log(formData);
+            let url = "/api/rh-paie/contract-types";
+            let method = "POST";
 
             if (this.currentEditId) {
                 url += `/${this.currentEditId}`;
-                method = "PUT"; // update
+                method = "PUT";
             }
 
             try {
@@ -85,23 +84,32 @@
                     credentials: 'same-origin'
                 });
 
-                const result = await response.json();
+                const text = await response.text();
 
-                if(result.success) {
+                let result;
+                try {
+                    result = JSON.parse(text);
+                } catch (jsonError) {
+                    console.error("Réponse non JSON reçue:", text);
+                    toastr.error("Erreur serveur: voir console pour détails");
+                    return;
+                }
+
+                if (result.success) {
                     toastr.success(result.message);
                     this.modal.modal("hide");
                     this.refreshTable();
                     this.currentEditId = null;
                 } else {
+                    console.error("Erreur lors de l'enregistrement:", result.message || "Erreur inconnue");
                     toastr.error(result.message || "Erreur inconnue");
                 }
 
             } catch (error) {
-                console.error(error);
-                toastr.error("Erreur lors de l'enregistrement");
+                console.error("Erreur JS lors de la requête:", error);
+                toastr.error("Erreur lors de l'enregistrement: voir console pour détails");
             }
         }
-
 
 
         edit(id) {
@@ -116,7 +124,7 @@
                     this.modal.modal("show");
                 })
                 .catch(err => {
-                    console.log(err);
+                    console.error("Erreur lors du chargement du type de contrat:", err);
                     toastr.error("Impossible de charger le type de contrat");
                 });
         }
@@ -142,11 +150,12 @@
                     $("#deleteModal").modal("hide");
                     this.refreshTable();
                 } else {
+                    console.error("Erreur lors de la suppression:", result.message);
                     toastr.error(result.message);
                 }
 
             } catch (error) {
-                console.error(error);
+                console.error("Erreur JS lors de la suppression:", error);
                 toastr.error("Erreur lors de la suppression");
             }
 

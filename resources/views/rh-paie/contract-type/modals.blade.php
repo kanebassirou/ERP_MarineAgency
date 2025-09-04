@@ -13,7 +13,7 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label">{{ __('Nom') }} <span class="text-danger">*</span></label>
-                        <input type="text" name="nom" class="form-control" required>
+                        <input type="text" id="contract-type" name="nom" class="form-control" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">{{ __('Jours de congé annuel') }} <span class="text-danger">*</span></label>

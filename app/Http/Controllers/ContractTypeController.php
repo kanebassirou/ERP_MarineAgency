@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\ContractType;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class ContractTypeController extends Controller
 {
@@ -24,25 +26,33 @@ class ContractTypeController extends Controller
     // Création
     public function store(Request $request)
     {
-        $request->validate([
-            'nom' => 'required|string|max:255',
-            'jours_conges_annuels' => 'numeric',
-            'description' => 'nullable|string',
-        ]);
+        try {
+            Log::info('Entez dans la fonction store');
 
-        $contractType = ContractType::create([
-            'nom' => $request->nom,
-            'description' => $request->description,
-            'jours_conges_annuels' => $request->jours_conges_annuels,
-        ]);
+            $validated = $request->validate([
+                'nom' => 'required|string|max:255',
+                'jours_conges_annuels' => 'required|numeric',
+                'description' => 'nullable|string',
+            ]);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Type de contrat créé avec succès',
-            'data' => $contractType
-        ]);
+            Log::info('Recuperation des informations');
+
+            $contractType = ContractType::create($validated);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Type de contrat créé avec succès',
+                'data' => $contractType
+            ]);
+
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur de validation',
+                'errors' => $e->errors()
+            ], 422);
+        }
     }
-
     // Edition
     public function update(Request $request, $id)
     {

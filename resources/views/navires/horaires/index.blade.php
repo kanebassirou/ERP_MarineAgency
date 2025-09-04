@@ -95,7 +95,7 @@
                 <!-- Day: {{ $formattedDate }} -->
                 <div class="accordion-item border-0 shadow-sm mb-2" data-date="{{ $date }}">
                     <h2 class="accordion-header">
-                        <button class="accordion-button collapsed py-2 px-3" type="button" data-bs-toggle="collapse" data-bs-target="#{{ $dayId }}" aria-expanded="false">
+                        <button class="accordion-button collapsed py-2 px-3" type="button" onclick="toggleAccordion('{{ $dayId }}')">
                             <div class="d-flex justify-content-between w-100 me-3">
                                 <div class="d-flex align-items-center">
                                     <i class="bi bi-calendar-date me-2 text-primary"></i>
@@ -108,7 +108,7 @@
                             </div>
                         </button>
                     </h2>
-                    <div id="{{ $dayId }}" class="accordion-collapse collapse">
+                    <div id="{{ $dayId }}" class="accordion-collapse collapse" style="display: none;">
                         <div class="accordion-body p-2">
                             <div class="table-responsive">
                                 <table class="table table-sm table-hover mb-0">
@@ -340,6 +340,23 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeFilters();
     initializeTooltips();
 });
+
+function toggleAccordion(dayId) {
+    const content = document.getElementById(dayId);
+    const button = document.querySelector(`[onclick="toggleAccordion('${dayId}')"]`);
+    
+    if (content.style.display === 'none' || content.style.display === '') {
+        // Open the accordion
+        content.style.display = 'block';
+        button.classList.remove('collapsed');
+        button.setAttribute('aria-expanded', 'true');
+    } else {
+        // Close the accordion
+        content.style.display = 'none';
+        button.classList.add('collapsed');
+        button.setAttribute('aria-expanded', 'false');
+    }
+}
 
 function initializeFilters() {
     const dateFilter = document.getElementById('dateRange');

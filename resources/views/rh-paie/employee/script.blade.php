@@ -33,7 +33,10 @@
                         <td>${emp.prenom}</td>
                         <td>${emp.email || ''}</td>
                         <td>${emp.telephone || ''}</td>
-                        <td>${emp.statut ? 'Actif' : 'Inactif'}</td>
+                        <td>${
+                            emp.statut
+                                ? '<span class="badge bg-success">Actif</span>'
+                                : '<span class="badge bg-danger">Inactif</span>'}</td>
                         <td class="text-end">
                             <button class="btn btn-sm btn-outline-primary" onclick="employeeAdmin.edit(${emp.id})">
                                 <i class="fas fa-edit"></i>

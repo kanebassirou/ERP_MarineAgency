@@ -12,6 +12,7 @@ use App\Http\Controllers\StockController;
 use App\Http\Controllers\MouvementController;
 use App\Http\Controllers\BonDeCommandeController;
 use App\Http\Controllers\NavireController;
+use App\Http\Controllers\HoraireController;
 
 
 /*
@@ -261,20 +262,13 @@ Route::prefix('navires')->name('navires.')->group(function () {
     // Routes pour les fiches navires (CRUD complet)
     Route::resource('fiches', NavireController::class)->parameters(['fiches' => 'navire']);
 
-    // Routes placeholder pour les autres sous-modules
-    Route::get('/horaires', function () {
-        return view('navires.horaires.index');
-    })->name('horaires.index');
-
-    Route::get('/horaires/create', function () {
-        return view('navires.horaires.create');
-    })->name('horaires.create');
-
-    Route::post('/horaires', function (Illuminate\Http\Request $request) {
-        // Placeholder pour traitement des données
-        // Plus tard, ceci sera géré par un contrôleur
-        return redirect()->route('navires.horaires.index')->with('success', 'Fiche horaire créée avec succès');
-    })->name('horaires.store');
+    // Routes pour les horaires (CRUD complet)
+    Route::resource('horaires', HoraireController::class);
+    
+    // Additional AJAX routes for horaires
+    Route::get('/horaires/navire/{navire}', [HoraireController::class, 'getByNavire'])->name('horaires.by_navire');
+    Route::patch('/horaires/{horaire}/status', [HoraireController::class, 'updateStatus'])->name('horaires.update_status');
+    Route::delete('/horaires/bulk', [HoraireController::class, 'bulkDelete'])->name('horaires.bulk_delete');
 
     Route::get('/observations', function () {
         return view('navires.observations.index');

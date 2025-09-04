@@ -47,7 +47,8 @@ return new class extends Migration
             $table->timestamps();
             
             // Indexes
-            $table->index(['nom', 'type']);
+            $table->index('nom');
+            $table->index('type');
             $table->index('numero_omi');
             $table->index('mmsi');
             $table->index('pavillon');

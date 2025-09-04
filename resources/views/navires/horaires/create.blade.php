@@ -40,12 +40,21 @@
                                     name="navire_id" 
                                     required>
                                 <option value="">-- Choisir un navire --</option>
-                                <option value="1" {{ old('navire_id') == '1' ? 'selected' : '' }}>Atlantic Explorer</option>
-                                <option value="2" {{ old('navire_id') == '2' ? 'selected' : '' }}>Sahel Maritime</option>
-                                <option value="3" {{ old('navire_id') == '3' ? 'selected' : '' }}>Ocean Spirit</option>
-                                <option value="4" {{ old('navire_id') == '4' ? 'selected' : '' }}>West Africa Cargo</option>
-                                <option value="5" {{ old('navire_id') == '5' ? 'selected' : '' }}>Dakar Express</option>
-                                <option value="6" {{ old('navire_id') == '6' ? 'selected' : '' }}>Mauritania Star</option>
+                                @if(isset($navires))
+                                    @foreach($navires as $navire)
+                                        <option value="{{ $navire->id }}" {{ old('navire_id', $selectedNavireId) == $navire->id ? 'selected' : '' }}>
+                                            {{ $navire->nom }} ({{ $navire->type }})
+                                        </option>
+                                    @endforeach
+                                @else
+                                    <!-- Fallback static options for when controller is not used -->
+                                    <option value="1" {{ old('navire_id') == '1' ? 'selected' : '' }}>Atlantic Explorer</option>
+                                    <option value="2" {{ old('navire_id') == '2' ? 'selected' : '' }}>Sahel Maritime</option>
+                                    <option value="3" {{ old('navire_id') == '3' ? 'selected' : '' }}>Ocean Spirit</option>
+                                    <option value="4" {{ old('navire_id') == '4' ? 'selected' : '' }}>West Africa Cargo</option>
+                                    <option value="5" {{ old('navire_id') == '5' ? 'selected' : '' }}>Dakar Express</option>
+                                    <option value="6" {{ old('navire_id') == '6' ? 'selected' : '' }}>Mauritania Star</option>
+                                @endif
                             </select>
                             @error('navire_id')
                                 <div class="invalid-feedback">{{ $message }}</div>

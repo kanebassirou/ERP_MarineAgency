@@ -39,33 +39,36 @@
                     <label for="vesselFilter" class="form-label small fw-medium mb-1">Navire</label>
                     <select class="form-select form-select-sm" id="vesselFilter">
                         <option value="">Tous les navires</option>
-                        <option value="atlantic-explorer">Atlantic Explorer</option>
-                        <option value="sahel-maritime">Sahel Maritime</option>
-                        <option value="ocean-spirit">Ocean Spirit</option>
-                        <option value="west-africa-cargo">West Africa Cargo</option>
+                        @foreach($navires as $navire)
+                            <option value="{{ $navire->id }}" 
+                                    {{ request('navire_id') == $navire->id ? 'selected' : '' }}>
+                                {{ $navire->nom }}
+                            </option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="col-md-3">
                     <label for="operationFilter" class="form-label small fw-medium mb-1">Type d'opération</label>
                     <select class="form-select form-select-sm" id="operationFilter">
                         <option value="">Toutes les opérations</option>
-                        <option value="arrivee">Arrivée</option>
-                        <option value="depart">Départ</option>
-                        <option value="chargement">Chargement</option>
-                        <option value="dechargement">Déchargement</option>
-                        <option value="maintenance">Maintenance</option>
-                        <option value="douane">Formalités douanières</option>
-                        <option value="pilotage">Pilotage</option>
+                        @foreach($operationTypes as $key => $type)
+                            <option value="{{ $key }}" 
+                                    {{ request('type') == $key ? 'selected' : '' }}>
+                                {{ $type }}
+                            </option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label small fw-medium mb-1">Statut</label>
                     <select class="form-select form-select-sm" id="statusFilter">
                         <option value="">Tous les statuts</option>
-                        <option value="planifie">Planifié</option>
-                        <option value="en-cours">En cours</option>
-                        <option value="termine">Terminé</option>
-                        <option value="retard">En retard</option>
+                        @foreach($statuses as $key => $status)
+                            <option value="{{ $key }}" 
+                                    {{ request('status') == $key ? 'selected' : '' }}>
+                                {{ $status }}
+                            </option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="col-md-2 d-flex align-items-end">
@@ -81,512 +84,140 @@
     <div id="timelineContent">
         <div class="accordion" id="timelineAccordion">
             
-            <!-- Day 1: Mardi 10 juin 2025 -->
-            <div class="accordion-item border-0 shadow-sm mb-2" data-date="2025-06-10">
-                <h2 class="accordion-header">
-                    <button class="accordion-button collapsed py-2 px-3" type="button" data-bs-toggle="collapse" data-bs-target="#day1" aria-expanded="false">
-                        <div class="d-flex justify-content-between w-100 me-3">
-                            <div class="d-flex align-items-center">
-                                <i class="bi bi-calendar-date me-2 text-primary"></i>
-                                <span class="fw-semibold">Mardi 10 juin 2025</span>
+            @forelse($groupedHoraires as $date => $dayHoraires)
+                @php
+                    $formattedDate = \Carbon\Carbon::parse($date)->locale('fr')->isoFormat('dddd D MMMM Y');
+                    $dayId = 'day_' . \Carbon\Carbon::parse($date)->format('Ymd');
+                    $eventCount = $dayHoraires->count();
+                    $uniqueNavires = $dayHoraires->pluck('navire.nom')->unique()->count();
+                @endphp
+                
+                <!-- Day: {{ $formattedDate }} -->
+                <div class="accordion-item border-0 shadow-sm mb-2" data-date="{{ $date }}">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed py-2 px-3" type="button" data-bs-toggle="collapse" data-bs-target="#{{ $dayId }}" aria-expanded="false">
+                            <div class="d-flex justify-content-between w-100 me-3">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-calendar-date me-2 text-primary"></i>
+                                    <span class="fw-semibold">{{ ucfirst($formattedDate) }}</span>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <span class="badge bg-primary px-2 py-1 rounded-pill small">{{ $eventCount }} événement{{ $eventCount > 1 ? 's' : '' }}</span>
+                                    <span class="badge bg-success px-2 py-1 rounded-pill small">{{ $uniqueNavires }} navire{{ $uniqueNavires > 1 ? 's' : '' }}</span>
+                                </div>
                             </div>
-                            <div class="d-flex gap-2">
-                                <span class="badge bg-primary px-2 py-1 rounded-pill small">5 événements</span>
-                                <span class="badge bg-success px-2 py-1 rounded-pill small">3 navires</span>
+                        </button>
+                    </h2>
+                    <div id="{{ $dayId }}" class="accordion-collapse collapse" data-bs-parent="#timelineAccordion">
+                        <div class="accordion-body p-2">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr class="small">
+                                            <th style="width: 80px;">Heure</th>
+                                            <th style="width: 120px;">Navire</th>
+                                            <th style="width: 100px;">Opération</th>
+                                            <th>Description</th>
+                                            <th style="width: 80px;">Statut</th>
+                                            <th style="width: 60px;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="small">
+                                        @foreach($dayHoraires as $horaire)
+                                            @php
+                                                $statusBadgeClass = match($horaire->status) {
+                                                    'planned' => 'bg-warning',
+                                                    'in_progress' => 'bg-primary',
+                                                    'completed' => 'bg-success',
+                                                    'cancelled' => 'bg-danger',
+                                                    default => 'bg-secondary'
+                                                };
+                                                
+                                                $operationBadgeClass = match($horaire->type) {
+                                                    'arrivee' => 'bg-success bg-opacity-10 text-success',
+                                                    'depart' => 'bg-danger bg-opacity-10 text-danger',
+                                                    'chargement' => 'bg-primary bg-opacity-10 text-primary',
+                                                    'dechargement' => 'bg-info bg-opacity-10 text-info',
+                                                    'maintenance' => 'bg-secondary bg-opacity-10 text-secondary',
+                                                    'douane' => 'bg-warning bg-opacity-10 text-warning',
+                                                    'pilotage' => 'bg-dark bg-opacity-10 text-dark',
+                                                    default => 'bg-light text-dark'
+                                                };
+                                                
+                                                $operationIcon = match($horaire->type) {
+                                                    'arrivee' => 'bi-arrow-down-circle',
+                                                    'depart' => 'bi-arrow-up-circle',
+                                                    'chargement' => 'bi-box-arrow-up',
+                                                    'dechargement' => 'bi-box-arrow-down',
+                                                    'maintenance' => 'bi-tools',
+                                                    'douane' => 'bi-clipboard-check',
+                                                    'pilotage' => 'bi-compass',
+                                                    default => 'bi-circle'
+                                                };
+                                            @endphp
+                                            <tr data-vessel="{{ strtolower(str_replace(' ', '-', $horaire->navire->nom)) }}" data-operation="{{ $horaire->type }}">
+                                                <td>
+                                                    <span class="badge bg-success text-white px-2 py-1">{{ \Carbon\Carbon::parse($horaire->time)->format('H:i') }}</span>
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="bi bi-ship me-1 text-primary"></i>
+                                                        <span class="fw-medium">{{ $horaire->navire->nom }}</span>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <span class="badge {{ $operationBadgeClass }} px-2 py-1 rounded-pill">
+                                                        <i class="bi {{ $operationIcon }} me-1"></i>{{ $horaire->formatted_type }}
+                                                    </span>
+                                                </td>
+                                                <td class="text-muted">
+                                                    {{ $horaire->description }}
+                                                    @if($horaire->location)
+                                                        <br><small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ $horaire->location }}</small>
+                                                    @endif
+                                                </td>
+                                                <td>
+                                                    <span class="badge {{ $statusBadgeClass }} px-2 py-1 rounded-pill">{{ $horaire->formatted_status }}</span>
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group" role="group">
+                                                        <a href="{{ route('navires.horaires.edit', $horaire) }}" class="btn btn-outline-secondary btn-sm" title="Modifier">
+                                                            <i class="bi bi-pencil"></i>
+                                                        </a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
                             </div>
-                        </div>
-                    </button>
-                </h2>
-                <div id="day1" class="accordion-collapse collapse" data-bs-parent="#timelineAccordion">
-                    <div class="accordion-body p-2">
-                        <div class="table-responsive">
-                            <table class="table table-sm table-hover mb-0">
-                                <thead class="table-light">
-                                    <tr class="small">
-                                        <th style="width: 80px;">Heure</th>
-                                        <th style="width: 120px;">Navire</th>
-                                        <th style="width: 100px;">Opération</th>
-                                        <th>Description</th>
-                                        <th style="width: 80px;">Statut</th>
-                                        <th style="width: 60px;">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="small">
-                                    <tr data-vessel="atlantic-explorer" data-operation="arrivee">
-                                        <td>
-                                            <span class="badge bg-success text-white px-2 py-1">06:00</span>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bi bi-ship me-1 text-primary"></i>
-                                                <span class="fw-medium">Atlantic Explorer</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-success bg-opacity-10 text-success px-2 py-1 rounded-pill">
-                                                <i class="bi bi-arrow-down-circle me-1"></i>Arrivée
-                                            </span>
-                                        </td>
-                                        <td class="text-muted">
-                                            Arrivée du navire en provenance de Casablanca. Pilote embarqué à 05:45. Conditions météo: mer calme.
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-success px-2 py-1 rounded-pill">Terminé</span>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                <button class="btn btn-outline-secondary btn-sm" title="Modifier">
-                                                    <i class="bi bi-pencil"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-vessel="atlantic-explorer" data-operation="douane">
-                                        <td>
-                                            <span class="badge bg-warning text-white px-2 py-1">08:30</span>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bi bi-ship me-1 text-primary"></i>
-                                                <span class="fw-medium">Atlantic Explorer</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-warning bg-opacity-10 text-warning px-2 py-1 rounded-pill">
-                                                <i class="bi bi-clipboard-check me-1"></i>Douane
-                                            </span>
-                                        </td>
-                                        <td class="text-muted">
-                                            Formalités douanières et contrôle sanitaire. Manifeste cargo vérifié - 2500T marchandises.
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-success px-2 py-1 rounded-pill">Terminé</span>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                
-                                                <button class="btn btn-outline-secondary btn-sm" title="Modifier">
-                                                    <i class="bi bi-pencil"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-vessel="atlantic-explorer" data-operation="dechargement">
-                                        <td>
-                                            <span class="badge bg-info text-white px-2 py-1">10:00</span>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bi bi-ship me-1 text-primary"></i>
-                                                <span class="fw-medium">Atlantic Explorer</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-info bg-opacity-10 text-info px-2 py-1 rounded-pill">
-                                                <i class="bi bi-box-arrow-down me-1"></i>Déchargement
-                                            </span>
-                                        </td>
-                                        <td class="text-muted">
-                                            Début déchargement avec grues 1 & 2. Équipe de 12 dockers. Objectif: 300T avant 18h00.
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-primary px-2 py-1 rounded-pill">En cours</span>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                
-                                                <button class="btn btn-outline-secondary btn-sm" title="Modifier">
-                                                    <i class="bi bi-pencil"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-vessel="atlantic-explorer" data-operation="maintenance">
-                                        <td>
-                                            <span class="badge bg-secondary text-white px-2 py-1">14:30</span>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bi bi-ship me-1 text-primary"></i>
-                                                <span class="fw-medium">Atlantic Explorer</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-secondary bg-opacity-10 text-secondary px-2 py-1 rounded-pill">
-                                                <i class="bi bi-tools me-1"></i>Maintenance
-                                            </span>
-                                        </td>
-                                        <td class="text-muted">
-                                            Intervention technique sur grue 2. Temps d'arrêt estimé: 45 minutes.
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-warning px-2 py-1 rounded-pill">Planifié</span>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                             
-                                                
-                                                <button class="btn btn-outline-secondary btn-sm" title="Modifier">
-                                                    <i class="bi bi-pencil"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-vessel="atlantic-explorer" data-operation="depart">
-                                        <td>
-                                            <span class="badge bg-danger text-white px-2 py-1">19:30</span>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bi bi-ship me-1 text-primary"></i>
-                                                <span class="fw-medium">Atlantic Explorer</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-danger bg-opacity-10 text-danger px-2 py-1 rounded-pill">
-                                                <i class="bi bi-arrow-up-circle me-1"></i>Départ
-                                            </span>
-                                        </td>
-                                        <td class="text-muted">
-                                            Départ prévu après déchargement complet. Destination: Abidjan. Pilote embarqué à 19:15.
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-warning px-2 py-1 rounded-pill">Planifié</span>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                
-                                                <button class="btn btn-outline-secondary btn-sm" title="Modifier">
-                                                    <i class="bi bi-pencil"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Day 2: Mercredi 11 juin 2025 -->
-            <div class="accordion-item border-0 shadow-sm mb-2" data-date="2025-06-11">
-                <h2 class="accordion-header">
-                    <button class="accordion-button collapsed py-2 px-3" type="button" data-bs-toggle="collapse" data-bs-target="#day2" aria-expanded="false">
-                        <div class="d-flex justify-content-between w-100 me-3">
-                            <div class="d-flex align-items-center">
-                                <i class="bi bi-calendar-date me-2 text-primary"></i>
-                                <span class="fw-semibold">Mercredi 11 juin 2025</span>
-                            </div>
-                            <div class="d-flex gap-2">
-                                <span class="badge bg-primary px-2 py-1 rounded-pill small">4 événements</span>
-                                <span class="badge bg-success px-2 py-1 rounded-pill small">2 navires</span>
-                            </div>
-                        </div>
-                    </button>
-                </h2>
-                <div id="day2" class="accordion-collapse collapse" data-bs-parent="#timelineAccordion">
-                    <div class="accordion-body p-2">
-                        <div class="table-responsive">
-                            <table class="table table-sm table-hover mb-0">
-                                <thead class="table-light">
-                                    <tr class="small">
-                                        <th style="width: 80px;">Heure</th>
-                                        <th style="width: 120px;">Navire</th>
-                                        <th style="width: 100px;">Opération</th>
-                                        <th>Description</th>
-                                        <th style="width: 80px;">Statut</th>
-                                        <th style="width: 60px;">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="small">
-                                    <tr data-vessel="sahel-maritime" data-operation="arrivee">
-                                        <td>
-                                            <span class="badge bg-success text-white px-2 py-1">07:15</span>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bi bi-ship me-1 text-primary"></i>
-                                                <span class="fw-medium">Sahel Maritime</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-success bg-opacity-10 text-success px-2 py-1 rounded-pill">
-                                                <i class="bi bi-arrow-down-circle me-1"></i>Arrivée
-                                            </span>
-                                        </td>
-                                        <td class="text-muted">
-                                            Arrivée pétrolier Sahel Maritime. Cargaison: 4200T fuel oil. Mouillage terminal pétrolier.
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-success px-2 py-1 rounded-pill">Terminé</span>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                
-                                                <button class="btn btn-outline-secondary btn-sm" title="Modifier">
-                                                    <i class="bi bi-pencil"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-vessel="atlantic-explorer" data-operation="dechargement">
-                                        <td>
-                                            <span class="badge bg-info text-white px-2 py-1">08:00</span>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bi bi-ship me-1 text-primary"></i>
-                                                <span class="fw-medium">Atlantic Explorer</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-info bg-opacity-10 text-info px-2 py-1 rounded-pill">
-                                                <i class="bi bi-box-arrow-down me-1"></i>Déchargement
-                                            </span>
-                                        </td>
-                                        <td class="text-muted">
-                                            Reprise des opérations après maintenance. Grues 1, 2 et 3 opérationnelles. Objectif: 500T.
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-primary px-2 py-1 rounded-pill">En cours</span>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                               
-                                                <button class="btn btn-outline-secondary btn-sm" title="Modifier">
-                                                    <i class="bi bi-pencil"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-vessel="sahel-maritime" data-operation="dechargement">
-                                        <td>
-                                            <span class="badge bg-warning text-white px-2 py-1">12:30</span>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bi bi-ship me-1 text-primary"></i>
-                                                <span class="fw-medium">Sahel Maritime</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-warning bg-opacity-10 text-warning px-2 py-1 rounded-pill">
-                                                <i class="bi bi-fuel-pump me-1"></i>Pompage
-                                            </span>
-                                        </td>
-                                        <td class="text-muted">
-                                            Début des opérations de pompage du fuel oil. Débit: 200T/h. Durée estimée: 21 heures.
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-primary px-2 py-1 rounded-pill">En cours</span>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                
-                                                <button class="btn btn-outline-secondary btn-sm" title="Modifier">
-                                                    <i class="bi bi-pencil"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-vessel="sahel-maritime" data-operation="depart">
-                                        <td>
-                                            <span class="badge bg-danger text-white px-2 py-1">15:00</span>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bi bi-ship me-1 text-primary"></i>
-                                                <span class="fw-medium">Sahel Maritime</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-danger bg-opacity-10 text-danger px-2 py-1 rounded-pill">
-                                                <i class="bi bi-arrow-up-circle me-1"></i>Départ
-                                            </span>
-                                        </td>
-                                        <td class="text-muted">
-                                            Appareillage vers Lomé après déchargement complet. Prochaine escale prévue dans 18h.
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-warning px-2 py-1 rounded-pill">Planifié</span>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                              
-                                                <button class="btn btn-outline-secondary btn-sm" title="Modifier">
-                                                    <i class="bi bi-pencil"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+            @empty
+                <div class="text-center py-5">
+                    <i class="bi bi-calendar-x display-1 text-muted"></i>
+                    <h4 class="text-muted mt-3">Aucun horaire trouvé</h4>
+                    <p class="text-muted">Il n'y a pas d'horaires pour les critères sélectionnés.</p>
+                    <a href="{{ route('navires.horaires.create') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2"></i>Créer le premier horaire
+                    </a>
                 </div>
-            </div>
-
-            <!-- Day 3: Jeudi 12 juin 2025 -->
-            <div class="accordion-item border-0 shadow-sm mb-2" data-date="2025-06-12">
-                <h2 class="accordion-header">
-                    <button class="accordion-button collapsed py-2 px-3" type="button" data-bs-toggle="collapse" data-bs-target="#day3" aria-expanded="false">
-                        <div class="d-flex justify-content-between w-100 me-3">
-                            <div class="d-flex align-items-center">
-                                <i class="bi bi-calendar-date me-2 text-primary"></i>
-                                <span class="fw-semibold">Jeudi 12 juin 2025</span>
-                            </div>
-                            <div class="d-flex gap-2">
-                                <span class="badge bg-primary px-2 py-1 rounded-pill small">6 événements</span>
-                                <span class="badge bg-success px-2 py-1 rounded-pill small">3 navires</span>
-                            </div>
-                        </div>
-                    </button>
-                </h2>
-                <div id="day3" class="accordion-collapse collapse" data-bs-parent="#timelineAccordion">
-                    <div class="accordion-body p-2">
-                        <div class="table-responsive">
-                            <table class="table table-sm table-hover mb-0">
-                                <thead class="table-light">
-                                    <tr class="small">
-                                        <th style="width: 80px;">Heure</th>
-                                        <th style="width: 120px;">Navire</th>
-                                        <th style="width: 100px;">Opération</th>
-                                        <th>Description</th>
-                                        <th style="width: 80px;">Statut</th>
-                                        <th style="width: 60px;">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="small">
-                                    <tr data-vessel="ocean-spirit" data-operation="arrivee">
-                                        <td>
-                                            <span class="badge bg-success text-white px-2 py-1">06:45</span>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bi bi-ship me-1 text-primary"></i>
-                                                <span class="fw-medium">Ocean Spirit</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-success bg-opacity-10 text-success px-2 py-1 rounded-pill">
-                                                <i class="bi bi-arrow-down-circle me-1"></i>Arrivée
-                                            </span>
-                                        </td>
-                                        <td class="text-muted">
-                                            Arrivée porte-conteneurs Ocean Spirit. 120 EVP à décharger, 80 EVP à charger.
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-warning px-2 py-1 rounded-pill">Planifié</span>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                               
-                                                <button class="btn btn-outline-secondary btn-sm" title="Modifier">
-                                                    <i class="bi bi-pencil"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-vessel="ocean-spirit" data-operation="dechargement">
-                                        <td>
-                                            <span class="badge bg-info text-white px-2 py-1">09:30</span>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bi bi-ship me-1 text-primary"></i>
-                                                <span class="fw-medium">Ocean Spirit</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-info bg-opacity-10 text-info px-2 py-1 rounded-pill">
-                                                <i class="bi bi-box-arrow-down me-1"></i>Déchargement
-                                            </span>
-                                        </td>
-                                        <td class="text-muted">
-                                            Début déchargement conteneurs avec portiques 1 et 2. Cadence: 25 mouvements/heure.
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-warning px-2 py-1 rounded-pill">Planifié</span>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                              
-                                                <button class="btn btn-outline-secondary btn-sm" title="Modifier">
-                                                    <i class="bi bi-pencil"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-vessel="west-africa-cargo" data-operation="arrivee">
-                                        <td>
-                                            <span class="badge bg-success text-white px-2 py-1">13:20</span>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bi bi-ship me-1 text-primary"></i>
-                                                <span class="fw-medium">West Africa Cargo</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-success bg-opacity-10 text-success px-2 py-1 rounded-pill">
-                                                <i class="bi bi-arrow-down-circle me-1"></i>Arrivée
-                                            </span>
-                                        </td>
-                                        <td class="text-muted">
-                                            Arrivée cargo mixte en provenance de Conakry. Marchandises générales et véhicules.
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-warning px-2 py-1 rounded-pill">Planifié</span>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                
-                                                <button class="btn btn-outline-secondary btn-sm" title="Modifier">
-                                                    <i class="bi bi-pencil"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-vessel="ocean-spirit" data-operation="chargement">
-                                        <td>
-                                            <span class="badge bg-primary text-white px-2 py-1">16:30</span>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bi bi-ship me-1 text-primary"></i>
-                                                <span class="fw-medium">Ocean Spirit</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-primary bg-opacity-10 text-primary px-2 py-1 rounded-pill">
-                                                <i class="bi bi-box-arrow-up me-1"></i>Chargement
-                                            </span>
-                                        </td>
-                                        <td class="text-muted">
-                                            Démarrage chargement conteneurs export: cacao, café, coton vers l'Europe.
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-warning px-2 py-1 rounded-pill">Planifié</span>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                               
-                                                <button class="btn btn-outline-secondary btn-sm" title="Modifier">
-                                                    <i class="bi bi-pencil"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            @endforelse
 
         </div>
     </div>
+
+    <!-- Pagination -->
+    @if($horaires->hasPages())
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-center">
+                    {{ $horaires->appends(request()->query())->links() }}
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
 
 <!-- Quick Actions Floating Button -->
@@ -604,80 +235,6 @@
     </div>
 </div>
 
-<script>
-// Initialize tooltips
-var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-    return new bootstrap.Tooltip(tooltipTriggerEl, {
-        placement: 'left'
-    })
-});
-
-// Filter functions
-function clearFilters() {
-    document.getElementById('dateRange').value = '{{ date('Y-m-d') }}';
-    document.getElementById('vesselFilter').value = '';
-    document.getElementById('operationFilter').value = '';
-    document.getElementById('statusFilter').value = '';
-    filterTimeline();
-}
-
-function filterTimeline() {
-    const dateValue = document.getElementById('dateRange').value;
-    const vesselValue = document.getElementById('vesselFilter').value;
-    const operationValue = document.getElementById('operationFilter').value;
-    const statusValue = document.getElementById('statusFilter').value;
-    
-    const timelineItems = document.querySelectorAll('tbody tr');
-    
-    timelineItems.forEach(item => {
-        let show = true;
-        
-        if (vesselValue && !item.dataset.vessel.includes(vesselValue)) {
-            show = false;
-        }
-        
-        if (operationValue && !item.dataset.operation.includes(operationValue)) {
-            show = false;
-        }
-        
-        if (show) {
-            item.style.display = '';
-        } else {
-            item.style.display = 'none';
-        }
-    });
-    
-    // Hide empty accordion items
-    document.querySelectorAll('.accordion-item').forEach(day => {
-        const visibleRows = day.querySelectorAll('tbody tr:not([style*="display: none"])');
-        if (visibleRows.length === 0) {
-            day.style.display = 'none';
-        } else {
-            day.style.display = '';
-        }
-    });
-}
-
-// Real-time filtering
-document.getElementById('vesselFilter').addEventListener('change', filterTimeline);
-document.getElementById('operationFilter').addEventListener('change', filterTimeline);
-document.getElementById('statusFilter').addEventListener('change', filterTimeline);
-document.getElementById('dateRange').addEventListener('change', filterTimeline);
-
-// Export to PDF function
-function exportToPDF() {
-    alert('Fonctionnalité d\'export PDF en cours de développement');
-}
-
-// Refresh timeline function
-function refreshTimeline() {
-    location.reload();
-}
-
-// Auto-refresh every 5 minutes
-setInterval(refreshTimeline, 300000);
-</script>
 
 <style>
 /* Compact spacing */
@@ -779,4 +336,150 @@ tr:has(.badge:contains("Terminé")) {
     background-color: #f0fff0 !important;
 }
 </style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    initializeFilters();
+    initializeTooltips();
+});
+
+function initializeFilters() {
+    const dateFilter = document.getElementById('dateRange');
+    const vesselFilter = document.getElementById('vesselFilter');
+    const operationFilter = document.getElementById('operationFilter');
+    const statusFilter = document.getElementById('statusFilter');
+    
+    // Set initial values from URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('date_from')) {
+        dateFilter.value = urlParams.get('date_from');
+    }
+    if (urlParams.get('navire_id')) {
+        vesselFilter.value = urlParams.get('navire_id');
+    }
+    if (urlParams.get('type')) {
+        operationFilter.value = urlParams.get('type');
+    }
+    if (urlParams.get('status')) {
+        statusFilter.value = urlParams.get('status');
+    }
+    
+    // Add event listeners for filter changes
+    [dateFilter, vesselFilter, operationFilter, statusFilter].forEach(filter => {
+        filter.addEventListener('change', applyFilters);
+    });
+}
+
+function applyFilters() {
+    const dateFilter = document.getElementById('dateRange');
+    const vesselFilter = document.getElementById('vesselFilter');
+    const operationFilter = document.getElementById('operationFilter');
+    const statusFilter = document.getElementById('statusFilter');
+    
+    // Build query string
+    const params = new URLSearchParams();
+    
+    if (dateFilter.value) {
+        params.set('date_from', dateFilter.value);
+        params.set('date_to', dateFilter.value); // For now, filter by single date
+    }
+    if (vesselFilter.value) {
+        params.set('navire_id', vesselFilter.value);
+    }
+    if (operationFilter.value) {
+        params.set('type', operationFilter.value);
+    }
+    if (statusFilter.value) {
+        params.set('status', statusFilter.value);
+    }
+    
+    // Redirect to apply filters
+    const newUrl = new URL(window.location);
+    newUrl.search = params.toString();
+    window.location.href = newUrl.toString();
+}
+
+function clearFilters() {
+    // Reset all filter fields
+    document.getElementById('dateRange').value = '{{ date("Y-m-d") }}';
+    document.getElementById('vesselFilter').value = '';
+    document.getElementById('operationFilter').value = '';
+    document.getElementById('statusFilter').value = '';
+    
+    // Redirect to clear all filters
+    window.location.href = '{{ route("navires.horaires.index") }}';
+}
+
+function initializeTooltips() {
+    // Initialize Bootstrap tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+}
+
+function refreshTimeline() {
+    window.location.reload();
+}
+
+function exportToPDF() {
+    // This function would implement PDF export
+    // For now, show a placeholder message
+    alert('Fonctionnalité d\'export PDF en développement');
+}
+
+// Client-side filtering for better UX (works on loaded data)
+function filterTimeline() {
+    const vesselFilter = document.getElementById('vesselFilter').value;
+    const operationFilter = document.getElementById('operationFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    
+    // Get all timeline items
+    const timelineItems = document.querySelectorAll('tbody tr[data-vessel]');
+    
+    timelineItems.forEach(item => {
+        let visible = true;
+        
+        // Check vessel filter
+        if (vesselFilter && !item.dataset.vessel.includes(vesselFilter)) {
+            visible = false;
+        }
+        
+        // Check operation filter
+        if (operationFilter && item.dataset.operation !== operationFilter) {
+            visible = false;
+        }
+        
+        // Show/hide the item
+        item.style.display = visible ? '' : 'none';
+    });
+    
+    // Hide days with no visible items
+    const dayAccordions = document.querySelectorAll('.accordion-item');
+    dayAccordions.forEach(day => {
+        const visibleItems = day.querySelectorAll('tbody tr[data-vessel]:not([style*="display: none"])');
+        if (visibleItems.length === 0) {
+            day.style.display = 'none';
+        } else {
+            day.style.display = '';
+            
+            // Update the badge counts
+            const eventBadge = day.querySelector('.badge.bg-primary');
+            const navireBadge = day.querySelector('.badge.bg-success');
+            
+            if (eventBadge) {
+                const count = visibleItems.length;
+                eventBadge.textContent = `${count} événement${count > 1 ? 's' : ''}`;
+            }
+            
+            if (navireBadge) {
+                const uniqueNavires = new Set();
+                visibleItems.forEach(item => uniqueNavires.add(item.dataset.vessel));
+                const count = uniqueNavires.size;
+                navireBadge.textContent = `${count} navire${count > 1 ? 's' : ''}`;
+            }
+        }
+    });
+}
+</script>
 @endsection

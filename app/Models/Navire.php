@@ -183,14 +183,14 @@ class Navire extends Model
     }
 
     /**
-     * Future relationship placeholders
-     * These will be implemented when related modules are developed
+     * Relationship with horaires (schedules).
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
-    
-    // public function horaires()
-    // {
-    //     return $this->hasMany(NavireHoraire::class);
-    // }
+    public function horaires()
+    {
+        return $this->hasMany(Horaire::class);
+    }
 
     // public function observations()
     // {

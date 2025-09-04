@@ -33,7 +33,7 @@
                     <input type="date" 
                            class="form-control form-control-sm" 
                            id="dateRange"
-                           value="{{ date('Y-m-d') }}">
+                           value="{{ request('date_from', date('Y-m-d')) }}">
                 </div>
                 <div class="col-md-3">
                     <label for="vesselFilter" class="form-label small fw-medium mb-1">Navire</label>
@@ -108,7 +108,7 @@
                             </div>
                         </button>
                     </h2>
-                    <div id="{{ $dayId }}" class="accordion-collapse collapse" data-bs-parent="#timelineAccordion">
+                    <div id="{{ $dayId }}" class="accordion-collapse collapse">
                         <div class="accordion-body p-2">
                             <div class="table-responsive">
                                 <table class="table table-sm table-hover mb-0">
@@ -212,9 +212,7 @@
     @if($horaires->hasPages())
         <div class="row mt-4">
             <div class="col-12">
-                <div class="d-flex justify-content-center">
-                    {{ $horaires->appends(request()->query())->links() }}
-                </div>
+                {{ $horaires->appends(request()->query())->links('custom.pagination') }}
             </div>
         </div>
     @endif
@@ -401,7 +399,7 @@ function applyFilters() {
 
 function clearFilters() {
     // Reset all filter fields
-    document.getElementById('dateRange').value = '{{ date("Y-m-d") }}';
+    document.getElementById('dateRange').value = '';
     document.getElementById('vesselFilter').value = '';
     document.getElementById('operationFilter').value = '';
     document.getElementById('statusFilter').value = '';

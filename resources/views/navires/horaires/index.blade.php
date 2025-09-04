@@ -27,56 +27,91 @@
     <!-- Compact Filters Section -->
     <div class="card border-0 shadow-sm mb-2">
         <div class="card-body py-2 px-3">
-            <div class="row g-2">
-                <div class="col-md-2">
-                    <label for="dateRange" class="form-label small fw-medium mb-1">Période</label>
-                    <input type="date" 
-                           class="form-control form-control-sm" 
-                           id="dateRange"
-                           value="{{ request('date_from', date('Y-m-d')) }}">
+            <form method="GET" action="{{ route('navires.horaires.index') }}" id="filterForm">
+                <div class="row g-2">
+                    <div class="col-md-2">
+                        <label for="dateRange" class="form-label small fw-medium mb-1">Période</label>
+                        <input type="date" 
+                               class="form-control form-control-sm" 
+                               id="dateRange"
+                               name="date_from"
+                               value="{{ request('date_from', date('Y-m-d')) }}"
+                               onchange="this.form.submit()">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="vesselFilter" class="form-label small fw-medium mb-1">Navire</label>
+                        <select class="form-select form-select-sm" id="vesselFilter" name="navire_id" onchange="this.form.submit()">
+                            <option value="">Tous les navires</option>
+                            @foreach($navires as $navire)
+                                <option value="{{ $navire->id }}" 
+                                        {{ request('navire_id') == $navire->id ? 'selected' : '' }}>
+                                    {{ $navire->nom }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="operationFilter" class="form-label small fw-medium mb-1">Type d'opération</label>
+                        <select class="form-select form-select-sm" id="operationFilter" name="type" onchange="this.form.submit()">
+                            <option value="">Toutes les opérations</option>
+                            @foreach($operationTypes as $key => $type)
+                                <option value="{{ $key }}" 
+                                        {{ request('type') == $key ? 'selected' : '' }}>
+                                    {{ $type }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-medium mb-1">Statut</label>
+                        <select class="form-select form-select-sm" id="statusFilter" name="status" onchange="this.form.submit()">
+                            <option value="">Tous les statuts</option>
+                            @foreach($statuses as $key => $status)
+                                <option value="{{ $key }}" 
+                                        {{ request('status') == $key ? 'selected' : '' }}>
+                                    {{ $status }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <a href="{{ route('navires.horaires.index') }}" class="btn btn-outline-secondary btn-sm w-100">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                        </a>
+                    </div>
                 </div>
-                <div class="col-md-3">
-                    <label for="vesselFilter" class="form-label small fw-medium mb-1">Navire</label>
-                    <select class="form-select form-select-sm" id="vesselFilter">
-                        <option value="">Tous les navires</option>
-                        @foreach($navires as $navire)
-                            <option value="{{ $navire->id }}" 
-                                    {{ request('navire_id') == $navire->id ? 'selected' : '' }}>
-                                {{ $navire->nom }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label for="operationFilter" class="form-label small fw-medium mb-1">Type d'opération</label>
-                    <select class="form-select form-select-sm" id="operationFilter">
-                        <option value="">Toutes les opérations</option>
-                        @foreach($operationTypes as $key => $type)
-                            <option value="{{ $key }}" 
-                                    {{ request('type') == $key ? 'selected' : '' }}>
-                                {{ $type }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label small fw-medium mb-1">Statut</label>
-                    <select class="form-select form-select-sm" id="statusFilter">
-                        <option value="">Tous les statuts</option>
-                        @foreach($statuses as $key => $status)
-                            <option value="{{ $key }}" 
-                                    {{ request('status') == $key ? 'selected' : '' }}>
-                                {{ $status }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-2 d-flex align-items-end">
-                    <button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="clearFilters()">
-                        <i class="bi bi-arrow-clockwise me-1"></i>Reset
-                    </button>
-                </div>
-            </div>
+                
+                <!-- Show active filters -->
+                @if(request()->hasAny(['date_from', 'navire_id', 'type', 'status']))
+                    <div class="row mt-2">
+                        <div class="col-12">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-2">
+                                    <small class="text-muted">Filtres actifs:</small>
+                                    @if(request('date_from'))
+                                        <span class="badge bg-primary">Date: {{ \Carbon\Carbon::parse(request('date_from'))->format('d/m/Y') }}</span>
+                                    @endif
+                                    @if(request('navire_id'))
+                                        @php $selectedNavire = $navires->firstWhere('id', request('navire_id')); @endphp
+                                        @if($selectedNavire)
+                                            <span class="badge bg-info">Navire: {{ $selectedNavire->nom }}</span>
+                                        @endif
+                                    @endif
+                                    @if(request('type'))
+                                        <span class="badge bg-success">Opération: {{ $operationTypes[request('type')] ?? request('type') }}</span>
+                                    @endif
+                                    @if(request('status'))
+                                        <span class="badge bg-warning">Statut: {{ $statuses[request('status')] ?? request('status') }}</span>
+                                    @endif
+                                </div>
+                                <small class="text-muted">
+                                    {{ $horaires->total() }} résultat{{ $horaires->total() > 1 ? 's' : '' }} trouvé{{ $horaires->total() > 1 ? 's' : '' }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+            </form>
         </div>
     </div>
 
@@ -337,7 +372,6 @@ tr:has(.badge:contains("Terminé")) {
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    initializeFilters();
     initializeTooltips();
 });
 
@@ -358,73 +392,6 @@ function toggleAccordion(dayId) {
     }
 }
 
-function initializeFilters() {
-    const dateFilter = document.getElementById('dateRange');
-    const vesselFilter = document.getElementById('vesselFilter');
-    const operationFilter = document.getElementById('operationFilter');
-    const statusFilter = document.getElementById('statusFilter');
-    
-    // Set initial values from URL parameters
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('date_from')) {
-        dateFilter.value = urlParams.get('date_from');
-    }
-    if (urlParams.get('navire_id')) {
-        vesselFilter.value = urlParams.get('navire_id');
-    }
-    if (urlParams.get('type')) {
-        operationFilter.value = urlParams.get('type');
-    }
-    if (urlParams.get('status')) {
-        statusFilter.value = urlParams.get('status');
-    }
-    
-    // Add event listeners for filter changes
-    [dateFilter, vesselFilter, operationFilter, statusFilter].forEach(filter => {
-        filter.addEventListener('change', applyFilters);
-    });
-}
-
-function applyFilters() {
-    const dateFilter = document.getElementById('dateRange');
-    const vesselFilter = document.getElementById('vesselFilter');
-    const operationFilter = document.getElementById('operationFilter');
-    const statusFilter = document.getElementById('statusFilter');
-    
-    // Build query string
-    const params = new URLSearchParams();
-    
-    if (dateFilter.value) {
-        params.set('date_from', dateFilter.value);
-        params.set('date_to', dateFilter.value); // For now, filter by single date
-    }
-    if (vesselFilter.value) {
-        params.set('navire_id', vesselFilter.value);
-    }
-    if (operationFilter.value) {
-        params.set('type', operationFilter.value);
-    }
-    if (statusFilter.value) {
-        params.set('status', statusFilter.value);
-    }
-    
-    // Redirect to apply filters
-    const newUrl = new URL(window.location);
-    newUrl.search = params.toString();
-    window.location.href = newUrl.toString();
-}
-
-function clearFilters() {
-    // Reset all filter fields
-    document.getElementById('dateRange').value = '';
-    document.getElementById('vesselFilter').value = '';
-    document.getElementById('operationFilter').value = '';
-    document.getElementById('statusFilter').value = '';
-    
-    // Redirect to clear all filters
-    window.location.href = '{{ route("navires.horaires.index") }}';
-}
-
 function initializeTooltips() {
     // Initialize Bootstrap tooltips
     const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
@@ -441,60 +408,6 @@ function exportToPDF() {
     // This function would implement PDF export
     // For now, show a placeholder message
     alert('Fonctionnalité d\'export PDF en développement');
-}
-
-// Client-side filtering for better UX (works on loaded data)
-function filterTimeline() {
-    const vesselFilter = document.getElementById('vesselFilter').value;
-    const operationFilter = document.getElementById('operationFilter').value;
-    const statusFilter = document.getElementById('statusFilter').value;
-    
-    // Get all timeline items
-    const timelineItems = document.querySelectorAll('tbody tr[data-vessel]');
-    
-    timelineItems.forEach(item => {
-        let visible = true;
-        
-        // Check vessel filter
-        if (vesselFilter && !item.dataset.vessel.includes(vesselFilter)) {
-            visible = false;
-        }
-        
-        // Check operation filter
-        if (operationFilter && item.dataset.operation !== operationFilter) {
-            visible = false;
-        }
-        
-        // Show/hide the item
-        item.style.display = visible ? '' : 'none';
-    });
-    
-    // Hide days with no visible items
-    const dayAccordions = document.querySelectorAll('.accordion-item');
-    dayAccordions.forEach(day => {
-        const visibleItems = day.querySelectorAll('tbody tr[data-vessel]:not([style*="display: none"])');
-        if (visibleItems.length === 0) {
-            day.style.display = 'none';
-        } else {
-            day.style.display = '';
-            
-            // Update the badge counts
-            const eventBadge = day.querySelector('.badge.bg-primary');
-            const navireBadge = day.querySelector('.badge.bg-success');
-            
-            if (eventBadge) {
-                const count = visibleItems.length;
-                eventBadge.textContent = `${count} événement${count > 1 ? 's' : ''}`;
-            }
-            
-            if (navireBadge) {
-                const uniqueNavires = new Set();
-                visibleItems.forEach(item => uniqueNavires.add(item.dataset.vessel));
-                const count = uniqueNavires.size;
-                navireBadge.textContent = `${count} navire${count > 1 ? 's' : ''}`;
-            }
-        }
-    });
 }
 </script>
 @endsection

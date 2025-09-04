@@ -26,11 +26,13 @@ class HoraireController extends Controller
         }
         
         if ($request->filled('date_from')) {
-            $query->where('date', '>=', $request->date_from);
-        }
-        
-        if ($request->filled('date_to')) {
-            $query->where('date', '<=', $request->date_to);
+            if ($request->filled('date_to')) {
+                // Date range filtering
+                $query->whereBetween('date', [$request->date_from, $request->date_to]);
+            } else {
+                // Single date filtering
+                $query->whereDate('date', $request->date_from);
+            }
         }
         
         if ($request->filled('type')) {

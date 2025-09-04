@@ -138,14 +138,32 @@ class Horaire extends Model
     }
 
     /**
+     * Get the schedule as a Carbon datetime instance.
+     *
+     * @return \Carbon\Carbon
+     */
+    public function getScheduleDateTime(): \Carbon\Carbon
+    {
+        // Ensure we have just the date part
+        $dateString = $this->date instanceof \Carbon\Carbon 
+            ? $this->date->format('Y-m-d') 
+            : $this->date;
+        
+        // Ensure we have just the time part
+        $timeString = is_string($this->time) ? $this->time : '00:00:00';
+        
+        // Combine and parse
+        return \Carbon\Carbon::parse($dateString . ' ' . $timeString);
+    }
+
+    /**
      * Check if the schedule is in the past.
      *
      * @return bool
      */
     public function isPast(): bool
     {
-        $scheduleDateTime = \Carbon\Carbon::parse($this->date . ' ' . $this->time);
-        return $scheduleDateTime->isPast();
+        return $this->getScheduleDateTime()->isPast();
     }
 
     /**

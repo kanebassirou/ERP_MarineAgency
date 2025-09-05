@@ -43,6 +43,9 @@ je <!-- Sidebar -->
             <a href="{{ route('facture_avoirs.index') }}" class="nav-link text-dark {{ request()->routeIs('facture_avoirs.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
                 <i class="bi bi-cash-coin me-2"></i> Factures Avoir
             </a>
+            <a href="{{ route('pourboires.index') }}" class="nav-link text-dark {{ request()->routeIs('pourboires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+                <i class="bi bi-cash-stack me-2"></i> Pourboires
+            </a>
     </nav>
 
     <hr class="mx-3">

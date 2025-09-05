@@ -23,26 +23,33 @@
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-body">
                             <small class="text-muted">Ventes du jour</small>
-                            <h4 class="mb-1">125,430 FCFA</h4>
-                            <small class="text-success">+12% par rapport au mois dernier</small>
+                            <h4 class="mb-1">{{ number_format($stats['ventes']['jour'] ?? 0, 0, ',', ' ') }} FCFA</h4>
+                            @php $evol = $stats['ventes']['evol_mois_pct'] ?? null; @endphp
+                            @if(!is_null($evol))
+                                <small class="{{ $evol >= 0 ? 'text-success' : 'text-danger' }}">
+                                    {{ $evol >= 0 ? '+' : '' }}{{ $evol }}% vs mois dernier
+                                </small>
+                            @else
+                                <small class="text-muted">Pas de comparaison</small>
+                            @endif
                         </div>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-body">
-                            <small class="text-muted">Stock total</small>
-                            <h4 class="mb-1">2,450 articles</h4>
-                            <small class="text-danger">-3% par rapport au mois dernier</small>
+                            <small class="text-muted">Devis (ce mois)</small>
+                            <h4 class="mb-1">{{ $stats['devis']['mois'] ?? 0 }}</h4>
+                            <small class="text-muted">Total: {{ $stats['devis']['total'] ?? 0 }} | Validés: {{ $stats['devis']['valides'] ?? 0 }}</small>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-body">
-                            <small class="text-muted">Créanciers</small>
-                            <h4 class="mb-1">45 clients</h4>
-                            <small class="text-success">+5% par rapport au mois dernier</small>
+                            <small class="text-muted">Services</small>
+                            <h4 class="mb-1">{{ $stats['services']['total'] ?? 0 }}</h4>
+                            <small class="text-muted">Références actives</small>
                         </div>
                     </div>
                 </div>
@@ -50,8 +57,10 @@
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-body">
                             <small class="text-muted">Factures en attente</small>
-                            <h4 class="mb-1">23</h4>
-                            <small class="text-success">+8% par rapport au mois dernier</small>
+                            <h4 class="mb-1">{{ $stats['factures']['en_attente'] ?? 0 }}</h4>
+                            <small class="{{ ($stats['factures']['en_retard'] ?? 0) > 0 ? 'text-danger' : 'text-muted' }}">
+                                En retard: {{ $stats['factures']['en_retard'] ?? 0 }}
+                            </small>
                         </div>
                     </div>
                 </div>

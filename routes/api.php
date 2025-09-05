@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ContractTypeController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\ContractController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -35,4 +36,14 @@ Route::prefix('employees')->group(function () {
     Route::put('/{id}', [EmployeeController::class, 'update']);
     Route::delete('/{id}', [EmployeeController::class, 'destroy']);
 });
+
+
+Route::prefix('rh-paie/contracts')->group(function () {
+    Route::get('/', [ContractController::class, 'index']);
+    Route::get('/{id}', [ContractController::class, 'show']);
+    Route::post('/', [ContractController::class, 'store']);
+    Route::put('/{id}', [ContractController::class, 'update']);
+    Route::delete('/{id}', [ContractController::class, 'destroy']);
+});
+
 

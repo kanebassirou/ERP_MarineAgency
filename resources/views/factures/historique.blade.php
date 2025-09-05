@@ -17,9 +17,9 @@
                     <div class="row mb-4">
                         <div class="col-md-6">
                             <h6><strong>Client :</strong> {{ $facture->client }}</h6>
-                            <p><strong>Montant TTC :</strong> {{ number_format($facture->montant_ttc, 2) }} €</p>
-                            <p><strong>Montant payé :</strong> {{ number_format($facture->montant_paye, 2) }} €</p>
-                            <p><strong>Solde restant :</strong> {{ number_format($facture->solde_restant, 2) }} €</p>
+                            <p><strong>Montant TTC :</strong> {{ number_format($facture->montant_ttc, 2) }} FCFA</p>
+                            <p><strong>Montant payé :</strong> {{ number_format($facture->montant_paye, 2) }} FCFA</p>
+                            <p><strong>Solde restant :</strong> {{ number_format($facture->solde_restant, 2) }} FCFA</p>
                         </div>
                         <div class="col-md-6">
                             <p><strong>Statut actuel :</strong>
@@ -71,7 +71,7 @@
                                             </td>
                                             <td>
                                                 @if($entry->montant_paiement)
-                                                    <strong>{{ number_format($entry->montant_paiement, 2) }} €</strong>
+                                                    <strong>{{ number_format($entry->montant_paiement, 2) }} FCFA</strong>
                                                     <br>
                                                     <small class="text-muted">{{ $entry->methode_paiement }}</small>
                                                 @else

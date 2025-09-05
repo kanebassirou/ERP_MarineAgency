@@ -152,19 +152,19 @@ body {
     .sidebar {
         transform: translateX(-100%);
     }
-    
+
     .sidebar.show {
         transform: translateX(0);
     }
-    
+
     .main-content {
         margin-left: 0;
     }
-    
+
     .header {
         left: 0;
     }
-    
+
     .content-area {
         padding: 1rem;
     }
@@ -240,4 +240,33 @@ body {
 @keyframes slideInLeft {
     from { transform: translateX(-100%); }
     to { transform: translateX(0); }
+}
+
+/* Force modal backdrop under the modal and above header/sidebar */
+.modal-backdrop {
+    z-index: 10540 !important; /* below modal */
+}
+
+/* Ensure modal itself sits above the backdrop */
+.modal {
+    z-index: 10600 !important; /* well above sidebar (1000) and header (999) */
+}
+
+/* Ensure body keeps scroll when modal is shown on small devices (avoid overflow hidden stacking issues) */
+.modal-open {
+    overflow: visible !important;
+}
+
+/* Ensure modal receives pointer events (buttons clickable) even if other rules exist */
+.modal,
+.modal .modal-dialog,
+.modal .modal-content,
+.modal .modal-footer,
+.modal .modal-body {
+    pointer-events: auto !important;
+}
+
+/* If any custom overlay exists, make sure it sits under modal but above content when needed */
+.sidebar-overlay {
+    z-index: 1035 !important;
 }

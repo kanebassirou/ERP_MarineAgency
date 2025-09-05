@@ -14,6 +14,12 @@ use App\Http\Controllers\BonDeCommandeController;
 use App\Http\Controllers\NavireController;
 use App\Http\Controllers\HoraireController;
 
+use App\Http\Controllers\FactureAvoirController;
+use App\Http\Controllers\PourboireController;
+
+use App\Http\Controllers\RhPaieController;
+
+
 
 /*
 |--------------------------------------------------------------------------
@@ -39,9 +45,11 @@ Route::get('/register', function () {
 })->name('register');
 
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+use App\Http\Controllers\DashboardController;
+
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
 
 Route::get('/employe', function () {
     return view('employe');
@@ -148,6 +156,7 @@ Route::middleware('auth')->group(function () {
     });
 
 
+
     // Routes pour le module Achats
     // Route::resource('achats', AchatController::class);
     Route::prefix('achats')->name('achats.')->group(function () {
@@ -177,6 +186,39 @@ Route::middleware('auth')->group(function () {
         Route::get('/reports/expired', [AchatController::class, 'expired'])->name('expired');
         Route::get('/reports/generate', [AchatController::class, 'report'])->name('report');
     });
+
+
+    // Routes pour le module Achats
+    // Route::resource('achats', AchatController::class);
+Route::prefix('achats')->name('achats.')->group(function() {
+
+    // Route principale du module avec onglets
+    Route::get('/', [AchatController::class, 'module'])->name('module');
+
+    // Routes CRUD classiques
+    Route::get('/liste', [AchatController::class, 'index'])->name('index');
+    Route::get('/create', [AchatController::class, 'create'])->name('create');
+    Route::post('/', [AchatController::class, 'store'])->name('store');
+    Route::get('/{achat}', [AchatController::class, 'show'])->name('show');
+    Route::get('/{achat}/edit', [AchatController::class, 'edit'])->name('edit');
+    Route::put('/{achat}', [AchatController::class, 'update'])->name('update');
+    Route::delete('/{achat}', [AchatController::class, 'destroy'])->name('destroy');
+
+    // Routes d'actions spécifiques
+  Route::post('/achats/{achat}/valider', [AchatController::class, 'validerAchat'])->name('achats.valider');
+
+    Route::patch('/{achat}/cancel', [AchatController::class, 'cancel'])->name('cancel');
+
+    // Route AJAX pour récupérer les services par fournisseur
+    Route::get('/ajax/services-by-fournisseur', [AchatController::class, 'getServicesByFournisseur'])
+         ->name('services-by-fournisseur');
+
+    // Routes pour les rapports et statistiques
+    Route::get('/reports/expired', [AchatController::class, 'expired'])->name('expired');
+    Route::get('/reports/generate', [AchatController::class, 'report'])->name('report');
+
+});
+
     // Routes pour les factures
     Route::resource('factures', FactureController::class);
     Route::patch('/factures/{facture}/marquer-payee', [FactureController::class, 'marquerPayee'])->name('factures.marquer-payee');
@@ -194,7 +236,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/factures/{facture}/enregistrer-paiement', [FactureController::class, 'enregistrerPaiement'])->name('factures.enregistrer-paiement');
     Route::get('/factures/{facture}/historique', [FactureController::class, 'historique'])->name('factures.historique');
     Route::get('/factures/{facture}/statuts-possibles', [FactureController::class, 'getStatutsPossibles'])->name('factures.statuts-possibles');
-    Route::post('/factures/marquer-retard-auto', [FactureController::class, 'marquerFacturesEnRetard'])->name('factures.marquer-retard-auto');    // Autres routes
+    Route::post('/factures/marquer-retard-auto', [FactureController::class, 'marquerFacturesEnRetard'])->name('factures.marquer-retard-auto');
+
+    // Routes pour les avoirs
+    Route::get('/factures/{facture}/creer-avoir', [FactureController::class, 'creerAvoir'])->name('factures.creer-avoir');
+    Route::post('/factures/{facture}/store-avoir', [FactureController::class, 'storeAvoir'])->name('factures.store-avoir');    // Autres routes
     Route::get('/gestion-stock', function () {
         return view('gestion-stock');
     })->name('gestion-stock');
@@ -250,7 +296,29 @@ Route::middleware('auth')->group(function () {
 
     // API simple pour récupérer les services (AJAX)
     Route::get('/api/services', [App\Http\Controllers\ServiceController::class, 'apiIndex'])->name('api.services');
+
+    // Routes pour les factures et avoirs
+    Route::get('/facture-avoirs', [FactureAvoirController::class, 'index'])->name('facture_avoirs.index');
+    Route::get('/facture-avoirs/create', [FactureAvoirController::class, 'create'])->name('facture_avoirs.create');
+    Route::post('/facture-avoirs', [FactureAvoirController::class, 'store'])->name('facture_avoirs.store');
+    Route::get('/facture-avoirs/{avoir}', [FactureAvoirController::class, 'show'])->name('facture_avoirs.show');
+    Route::get('/facture-avoirs/{avoir}/edit', [FactureAvoirController::class, 'edit'])->name('facture_avoirs.edit');
+    Route::put('/facture-avoirs/{avoir}', [FactureAvoirController::class, 'update'])->name('facture_avoirs.update');
+    Route::delete('/facture-avoirs/{avoir}', [FactureAvoirController::class, 'destroy'])->name('facture_avoirs.destroy');
+    Route::get('/facture-avoirs/{avoir}/pdf', [FactureAvoirController::class, 'generatePdf'])->name('facture_avoirs.generate-pdf');
+
+    // Routes pour les rapports de vente
+    Route::get('/rapports-vente/json', [App\Http\Controllers\RapportVenteController::class, 'exportJson'])->name('rapports.vente.json');
+
+    // Routes pour les pourboires (entité indépendante liée aux factures)
+    Route::resource('pourboires', PourboireController::class)->only(['index','create','store','show','destroy']);
+
+
+
+
 });
+
+
 
 // Routes pour la gestion des navires
 Route::get('/gestion-navires', function () {
@@ -327,3 +395,12 @@ Route::prefix('navires')->name('navires.')->group(function () {
 });
 
 require __DIR__ . '/auth.php';
+
+
+
+
+
+Route::get('/rh-paie', [RhPaieController::class, 'index'])->name('rh.paid.index');
+
+require __DIR__.'/auth.php';
+

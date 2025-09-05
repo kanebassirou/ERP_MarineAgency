@@ -112,7 +112,7 @@
                                         <input type="number" step="0.01" class="form-control @error('montant_ht') is-invalid @enderror"
                                                id="montant_ht" name="montant_ht"
                                                value="{{ old('montant_ht', $facture->montant_ht) }}" required>
-                                        <span class="input-group-text">€</span>
+                                        <span class="input-group-text">CFA</span>
                                     </div>
                                     @error('montant_ht')
                                         <div class="invalid-feedback">{{ $message }}</div>

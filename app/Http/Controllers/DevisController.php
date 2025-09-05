@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\Devis;
 use App\Models\Facture;
 use App\Models\Service;
+use App\Models\FactureAvoir;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\Validator;
 class DevisController extends Controller
 {
     // Afficher la vue avec tous les devis
-    public function index()
+    public function index(Request $request)
     {
         $devis = Devis::orderBy('created_at', 'desc')->get();
 
@@ -21,7 +22,16 @@ class DevisController extends Controller
                                   ->orderBy('created_at', 'desc')
                                   ->get();
 
-        return view('vent-module', compact('devis', 'facturesProForma'));
+        // Récupérer les factures d'avoir
+        $avoirs = FactureAvoir::with('facture', 'user')
+                             ->orderBy('created_at', 'desc')
+                             ->paginate(20);
+
+        // Récupérer les données de rapport si demandées
+        $rapportController = new RapportVenteController();
+        $rapportData = $rapportController->index($request);
+
+        return view('vent-module', compact('devis', 'facturesProForma', 'avoirs', 'rapportData'));
     }
 
     // Afficher le formulaire de création

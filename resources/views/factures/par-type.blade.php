@@ -36,6 +36,9 @@
                         <a href="{{ route('factures.par-type', 'sans_tva') }}" class="btn btn-outline-info {{ $type === 'sans_tva' ? 'active' : '' }}">
                             <i class="bi bi-receipt-cutoff"></i> Sans TVA
                         </a>
+                        <a href="{{ route('factures.par-type', 'avoir') }}" class="btn btn-outline-danger {{ $type === 'avoir' ? 'active' : '' }}">
+                            <i class="bi bi-cash-coin"></i> Avoirs
+                        </a>
                     </div>
                 </div>
             </div>
@@ -100,6 +103,8 @@
                                                 <span class="badge bg-success">{{ $facture->type }}</span>
                                             @elseif($facture->type === 'Sans TVA')
                                                 <span class="badge bg-info">{{ $facture->type }}</span>
+                                            @elseif($facture->type === 'Avoir')
+                                                <span class="badge bg-danger">{{ $facture->type }}</span>
                                             @else
                                                 <span class="badge bg-secondary">{{ $facture->type ?? 'Standard' }}</span>
                                             @endif

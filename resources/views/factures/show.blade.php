@@ -42,6 +42,13 @@
                                     <i class="bi bi-download"></i> Télécharger PDF
                                 </a>
                             </li>
+                            @if(!$facture->isAvoir() && in_array($facture->statut_facture, ['Payee', 'Partiellement Payee']))
+                            <li>
+                                <a href="{{ route('factures.creer-avoir', $facture) }}" class="dropdown-item">
+                                    <i class="bi bi-cash-coin"></i> Créer un avoir
+                                </a>
+                            </li>
+                            @endif
                         </ul>
                     </div>
                 </div>
@@ -77,7 +84,7 @@
                                 <tr>
                                     <td><strong>Statut:</strong></td>
                                     <td>
-                                        <span class="badge bg-{{ $facture->statut_facture === 'Payée' ? 'success' : ($facture->statut_facture === 'Envoyée' ? 'info' : 'warning') }}">
+                                        <span class="badge bg-{{ $facture->statut_facture === 'Payee' ? 'success' : ($facture->statut_facture === 'Envoyee' ? 'info' : 'warning') }}">
                                             {{ $facture->statut_facture ?? $facture->statut_paiement ?? 'Non défini' }}
                                         </span>
                                     </td>
@@ -120,7 +127,7 @@
                                     <div class="card bg-light">
                                         <div class="card-body text-center">
                                             <h6 class="card-title">Montant HT</h6>
-                                            <h4 class="text-primary">{{ number_format($facture->montant_ht, 2, ',', ' ') }} €</h4>
+                                            <h4 class="text-primary">{{ number_format($facture->montant_ht, 2, ',', ' ') }} FCFA</h4>
                                         </div>
                                     </div>
                                 </div>
@@ -128,7 +135,15 @@
                                     <div class="card bg-light">
                                         <div class="card-body text-center">
                                             <h6 class="card-title">TVA ({{ $facture->tva_taux ?? $facture->tva ?? 0 }}%)</h6>
-                                            <h4 class="text-warning">{{ number_format($facture->tva_montant ?? ($facture->montant_ht * ($facture->tva ?? 0) / 100), 2, ',', ' ') }} €</h4>
+                                            <h4 class="text-warning">{{ number_format($facture->tva_montant ?? ($facture->montant_ht * ($facture->tva ?? 0) / 100), 2, ',', ' ') }} FCFA</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h6 class="card-title">Pourboires</h6>
+                                            <h4 class="text-success">{{ number_format($facture->pourboires()->sum('montant'), 2, ',', ' ') }} FCFA</h4>
                                         </div>
                                     </div>
                                 </div>
@@ -136,7 +151,7 @@
                                     <div class="card bg-light">
                                         <div class="card-body text-center">
                                             <h6 class="card-title">Montant TTC</h6>
-                                            <h4 class="text-success">{{ number_format($facture->montant_ttc, 2, ',', ' ') }} €</h4>
+                                            <h4 class="text-success">{{ number_format($facture->montant_ttc, 2, ',', ' ') }} FCFA</h4>
                                         </div>
                                     </div>
                                 </div>
@@ -144,7 +159,7 @@
                                     <div class="card bg-light">
                                         <div class="card-body text-center">
                                             <h6 class="card-title">Montant Payé</h6>
-                                            <h4 class="text-info">{{ number_format($facture->montant_paye ?? 0, 2, ',', ' ') }} €</h4>
+                                            <h4 class="text-info">{{ number_format($facture->montant_paye ?? 0, 2, ',', ' ') }} FCFA</h4>
                                         </div>
                                     </div>
                                 </div>
@@ -153,7 +168,7 @@
                                         <div class="card-body text-center">
                                             <h6 class="card-title">Solde Restant</h6>
                                             <h4 class="text-{{ ($facture->solde_restant ?? $facture->montant_ttc) > 0 ? 'danger' : 'success' }}">
-                                                {{ number_format($facture->solde_restant ?? $facture->montant_ttc, 2, ',', ' ') }} €
+                                                {{ number_format($facture->solde_restant ?? $facture->montant_ttc, 2, ',', ' ') }} FCFA
                                             </h4>
                                         </div>
                                     </div>
@@ -162,12 +177,16 @@
                                     <div class="card">
                                         <div class="card-body text-center">
                                             <h6 class="card-title">Actions</h6>
-                                            @if(($facture->solde_restant ?? $facture->montant_ttc) > 0 && !in_array($facture->statut_facture, ['Payée', 'Annulée']))
+                                            @if(($facture->solde_restant ?? $facture->montant_ttc) > 0 && !in_array($facture->statut_facture, ['Payee', 'Annulee']))
                                                 <button type="button" class="btn btn-sm btn-success mb-1" data-bs-toggle="modal" data-bs-target="#paiementModal">
                                                     <i class="bi bi-cash"></i> Paiement
                                                 </button>
                                                 <br>
                                             @endif
+                                            <button type="button" class="btn btn-sm btn-outline-success mb-1" data-bs-toggle="modal" data-bs-target="#pourboireModal">
+                                                <i class="bi bi-cash-stack"></i> Ajouter pourboire
+                                            </button>
+                                            <br>
                                             <button type="button" class="btn btn-sm btn-primary mb-1" data-bs-toggle="modal" data-bs-target="#statutModal">
                                                 <i class="bi bi-arrow-repeat"></i> Changer statut
                                             </button>
@@ -193,31 +212,26 @@
                                     <div class="d-flex align-items-center justify-content-between">
                                         <div>
                                             <span class="fw-bold">Statut actuel :</span>
-                                            <span class="badge bg-{{ $facture->statut_facture == 'Payée' ? 'success' : ($facture->statut_facture == 'En retard' ? 'danger' : ($facture->statut_facture == 'Partiellement payée' ? 'warning' : 'info')) }} fs-6">
+                                            <span class="badge bg-{{ $facture->statut_facture == 'Payee' ? 'success' : ($facture->statut_facture == 'En retard' ? 'danger' : ($facture->statut_facture == 'Partiellement Payee' ? 'warning' : 'info')) }} fs-6">
                                                 {{ $facture->statut_facture ?? 'Brouillon' }}
                                             </span>
-                                            @if($facture->due_date && $facture->due_date->isPast() && !in_array($facture->statut_facture, ['Payée', 'Annulée']))
+                                            @if($facture->due_date && $facture->due_date->isPast() && !in_array($facture->statut_facture, ['Payee', 'Annulee']))
                                                 <small class="text-danger ms-2">
                                                     <i class="bi bi-exclamation-triangle"></i> Échéance dépassée ({{ $facture->due_date->format('d/m/Y') }})
                                                 </small>
                                             @endif
                                         </div>
                                         <div>
-                                            @php
-                                                $statutsPossibles = $facture->getStatutsPossibles();
-                                                $statutActuel = $facture->statut_facture ?? 'Brouillon';
-                                            @endphp
-
-                                            @if(count($statutsPossibles) > 0)
+                                            @if(!empty($facture->getStatutsPossibles()))
                                                 <div class="btn-group">
                                                     <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
                                                         <i class="bi bi-arrow-right"></i> Actions rapides
                                                     </button>
                                                     <ul class="dropdown-menu">
-                                                        @foreach($statutsPossibles as $statut)
+                                                        @foreach($facture->getStatutsPossibles() as $statut)
                                                             <li>
                                                                 <button type="button" class="dropdown-item" onclick="changerStatutRapide('{{ $statut }}')">
-                                                                    <i class="bi bi-circle-fill text-{{ $statut == 'Payée' ? 'success' : ($statut == 'En retard' ? 'danger' : 'info') }}"></i>
+                                                                    <i class="bi bi-circle-fill text-{{ $statut == 'Payee' ? 'success' : ($statut == 'En retard' ? 'danger' : 'info') }}"></i>
                                                                     Marquer comme {{ $statut }}
                                                                 </button>
                                                             </li>
@@ -227,16 +241,16 @@
                                             @else
                                                 <!-- Boutons de fallback si aucune transition détectée -->
                                                 <div class="btn-group">
-                                                    <button type="button" class="btn btn-outline-success btn-sm" onclick="changerStatutRapide('Envoyée')">
+                                                    <button type="button" class="btn btn-outline-success btn-sm" onclick="changerStatutRapide('Envoyee')">
                                                         <i class="bi bi-send"></i> Envoyer
                                                     </button>
-                                                    <button type="button" class="btn btn-outline-success btn-sm" onclick="changerStatutRapide('Payée')">
-                                                        <i class="bi bi-check-circle"></i> Marquer payée
+                                                    <button type="button" class="btn btn-outline-success btn-sm" onclick="changerStatutRapide('Payee')">
+                                                        <i class="bi bi-check-circle"></i> Marquer Payee
                                                     </button>
                                                     <button type="button" class="btn btn-outline-warning btn-sm" onclick="changerStatutRapide('En retard')">
                                                         <i class="bi bi-clock"></i> En retard
                                                     </button>
-                                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="changerStatutRapide('Annulée')">
+                                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="changerStatutRapide('Annulee')">
                                                         <i class="bi bi-x-circle"></i> Annuler
                                                     </button>
                                                 </div>
@@ -273,6 +287,49 @@
                     </div>
                     @endif
 
+                    <!-- Pourboires liés -->
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <h6 class="fw-bold text-primary mb-3">
+                                <i class="bi bi-cash-stack me-2"></i>Pourboires de cette facture
+                            </h6>
+                            <div class="card">
+                                <div class="table-responsive">
+                                    <table class="table mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Intitulé</th>
+                                                <th>Bénéficiaire</th>
+                                                <th>Type</th>
+                                                <th>Valeur</th>
+                                                <th>Montant</th>
+                                                <th>Catégorie</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @forelse($facture->pourboires as $p)
+                                                <tr>
+                                                    <td>{{ $p->id }}</td>
+                                                    <td>{{ $p->intitule }}</td>
+                                                    <td>{{ $p->personne }}</td>
+                                                    <td>{{ $p->type }}</td>
+                                                    <td>{{ $p->valeur }}</td>
+                                                    <td>{{ number_format($p->montant,2,',',' ') }} {{ $p->devise }}</td>
+                                                    <td>{{ $p->categorie }}</td>
+                                                </tr>
+                                            @empty
+                                                <tr>
+                                                    <td colspan="7" class="text-center text-muted">Aucun pourboire</td>
+                                                </tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Boutons de navigation -->
                     <div class="text-center mt-4">
                         <a href="{{ route('factures.index') }}" class="btn btn-secondary">
@@ -307,10 +364,10 @@
                             <input type="number" name="montant" id="montant" class="form-control"
                                    min="0.01" step="0.01" max="{{ $facture->solde_restant ?? $facture->montant_ttc }}"
                                    value="{{ $facture->solde_restant ?? $facture->montant_ttc }}" required>
-                            <span class="input-group-text">€</span>
+                            <span class="input-group-text">FCFA</span>
                         </div>
                         <small class="form-text text-muted">
-                            Solde restant : {{ number_format($facture->solde_restant ?? $facture->montant_ttc, 2, ',', ' ') }} €
+                            Solde restant : {{ number_format($facture->solde_restant ?? $facture->montant_ttc, 2, ',', ' ') }} FCFA
                         </small>
                     </div>
                     <div class="mb-3">
@@ -339,6 +396,60 @@
     </div>
 </div>
 
+<!-- Modal pour ajouter un pourboire lié à la facture -->
+<div class="modal fade" id="pourboireModal" tabindex="-1" aria-labelledby="pourboireModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form action="{{ route('pourboires.store') }}" method="POST" class="modal-content">
+            @csrf
+            <input type="hidden" name="facture_id" value="{{ $facture->id }}">
+            <div class="modal-header">
+                <h5 class="modal-title" id="pourboireModalLabel">Nouveau pourboire</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label class="form-label">Intitulé</label>
+                    <input name="intitule" class="form-control" placeholder="Ex: Service rapide">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Bénéficiaire</label>
+                    <input name="personne" class="form-control" placeholder="Nom de la personne">
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label">Type</label>
+                        <select id="pbType" name="type" class="form-select">
+                            <option value="fixed">Montant fixe</option>
+                            <option value="percent">Pourcentage (%)</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Valeur</label>
+                        <input id="pbValeur" name="valeur" type="number" step="0.01" min="0" class="form-control" placeholder="5000 ou 10">
+                    </div>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label class="form-label">Catégorie</label>
+                        <input name="categorie" class="form-control" placeholder="Service, Livraison...">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Devise</label>
+                        <input name="devise" class="form-control" value="FCFA">
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <small class="text-muted" id="pbPreview">Aperçu: facture {{ number_format($facture->montant_ttc ?? $facture->montant ?? 0,2,',',' ') }} — pourboire 0 — total inchangé</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+    </div>
+
 <!-- Modal pour changer le statut -->
 <div class="modal fade" id="statutModal" tabindex="-1">
     <div class="modal-dialog">
@@ -354,28 +465,22 @@
                     <div class="mb-3">
                         <label for="statut" class="form-label">Nouveau statut</label>
                         <select name="statut" id="statut" class="form-select" required>
-                            @php
-                                $statutsPossibles = $facture->getStatutsPossibles();
-                                $tousLesStatuts = ['Brouillon', 'Envoyée', 'Payée', 'Partiellement payée', 'En retard', 'Annulée'];
-                                $statutActuel = $facture->statut_facture ?? 'Brouillon';
-                            @endphp
-
-                            @if(count($statutsPossibles) > 0)
-                                @foreach($statutsPossibles as $statut)
+                            @if(!empty($facture->getStatutsPossibles()))
+                                @foreach($facture->getStatutsPossibles() as $statut)
                                     <option value="{{ $statut }}">{{ $statut }}</option>
                                 @endforeach
                             @else
                                 <!-- Mode fallback : afficher tous les statuts sauf le statut actuel -->
-                                @foreach($tousLesStatuts as $statut)
-                                    @if($statut !== $statutActuel)
+                                @foreach(['Brouillon','Envoyee','Payee','Partiellement Payee','En retard','Annulee'] as $statut)
+                                    @if($statut !== ($facture->statut_facture ?? 'Brouillon'))
                                         <option value="{{ $statut }}">{{ $statut }}</option>
                                     @endif
                                 @endforeach
                             @endif
                         </select>
                         <small class="form-text text-muted">
-                            Statut actuel : {{ $statutActuel }}
-                            @if(count($statutsPossibles) == 0)
+                            Statut actuel : {{ $facture->statut_facture ?? 'Brouillon' }}
+                            @if(empty($facture->getStatutsPossibles()))
                                 <br><span class="text-warning">⚠️ Mode libre : toutes les transitions sont autorisées</span>
                             @endif
                         </small>
@@ -483,6 +588,23 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+});
+
+// Aperçu du pourboire dans le modal
+document.addEventListener('DOMContentLoaded', function() {
+    const base = parseFloat(@json($facture->montant_ttc ?? $facture->montant ?? 0));
+    const typeEl = document.getElementById('pbType');
+    const valEl = document.getElementById('pbValeur');
+    const prev = document.getElementById('pbPreview');
+    if (!typeEl || !valEl || !prev) return;
+    function update() {
+        const t = typeEl.value; const v = parseFloat(valEl.value)||0;
+        const tip = t==='percent' ? base*(v/100) : v;
+        const total = base + tip;
+        prev.textContent = `Aperçu: facture ${base.toFixed(2)} — pourboire ${tip.toFixed(2)} — total ${total.toFixed(2)}`;
+    }
+    typeEl.addEventListener('change', update);
+    valEl.addEventListener('input', update);
 });
 </script>
 @endsection

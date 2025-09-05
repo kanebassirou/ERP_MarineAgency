@@ -1,7 +1,7 @@
 je <!-- Sidebar -->
 <div class="sidebar position-fixed top-0 start-0 h-100 bg-white border-end" style="width: 250px; z-index: 1000;">
     <div class="p-3">
-        <h4 class="mb-1">ERP System</h4>
+        <h4 class="mb-1">Marine Agency</h4>
         <small class="text-muted">Admin</small>
     </div>
     <hr class="mx-3">
@@ -22,7 +22,7 @@ je <!-- Sidebar -->
         <a href="{{ route('achats.index') }}" class="nav-link text-dark {{ request()->routeIs('achats.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-receipt me-2"></i> Achats
         </a>
-        <a href="{{ route('employe') }}" class="nav-link text-dark {{ request()->routeIs('employes') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+        <a href="{{ route('rh.paid.index') }}" class="nav-link text-dark {{ request()->routeIs('employes') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-people me-2"></i> Employés
         </a>
         <a href="#" class="nav-link text-dark {{ request()->routeIs('notes-frais') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
@@ -40,9 +40,12 @@ je <!-- Sidebar -->
         <a href="{{ route('factures.index') }}" class="nav-link text-dark {{ request()->routeIs('factures.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-file-earmark-text me-2"></i> Facturation
         </a>
-        <a href="#" class="nav-link text-dark {{ request()->routeIs('creanciers') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
-            <i class="bi bi-cash-coin me-2"></i> Créanciers
-        </a>
+            <a href="{{ route('facture_avoirs.index') }}" class="nav-link text-dark {{ request()->routeIs('facture_avoirs.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+                <i class="bi bi-cash-coin me-2"></i> Factures Avoir
+            </a>
+            <a href="{{ route('pourboires.index') }}" class="nav-link text-dark {{ request()->routeIs('pourboires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+                <i class="bi bi-cash-stack me-2"></i> Pourboires
+            </a>
     </nav>
 
     <hr class="mx-3">

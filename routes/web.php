@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AdvancesController;
+use App\Http\Controllers\LeavesController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DevisController;
@@ -108,7 +110,8 @@ Route::get('/billetterie', function () {
 })->middleware(['auth', 'verified'])->name('billetterie');
 
 
-
+Route::get('/avance-sur-salaire', [AdvancesController::class, 'index'])->name('advances.salary.index');
+Route::get('/demande-de-congé', [LeavesController::class, 'index'])->name('request.leave.index');
 
 
 

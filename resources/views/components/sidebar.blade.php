@@ -46,6 +46,12 @@ je <!-- Sidebar -->
             <a href="{{ route('pourboires.index') }}" class="nav-link text-dark {{ request()->routeIs('pourboires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
                 <i class="bi bi-cash-stack me-2"></i> Pourboires
             </a>
+            <a href="{{ route('advances.salary.index') }}" class="nav-link text-dark {{ request()->routeIs('pourboires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+                <i class="bi bi-cash-stack me-2"></i> Demande sur salaire
+            </a>
+            <a href="{{ route('request.leave.index') }}" class="nav-link text-dark {{ request()->routeIs('pourboires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+                <i class="bi bi-cash-stack me-2"></i> Demande de congés
+            </a>
     </nav>
 
     <hr class="mx-3">

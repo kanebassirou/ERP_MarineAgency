@@ -29,4 +29,58 @@ return new class extends Migration
     {
         Schema::dropIfExists('employes');
     }
+
+    // Relations pour l'agenda
+    public function tachesAssignees()
+    {
+        return $this->hasMany(Tache::class, 'employe_id');
+    }
+
+    public function tachesCreees()
+    {
+        return $this->hasMany(Tache::class, 'assigneur_id');
+    }
+
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class, 'destinataire_id');
+    }
+
+    // Scopes pour l'agenda
+    public function scopeActifs($query)
+    {
+        return $query->where('actif', true);
+    }
+
+    // Accesseurs
+    public function getNomCompletAttribute()
+    {
+        return $this->prenom . ' ' . $this->nom;
+    }
+
+    // Méthodes pour l'agenda
+    public function getTachesEnAttente()
+    {
+        return $this->tachesAssignees()->enAttente();
+    }
+
+    public function getTachesEnCours()
+    {
+        return $this->tachesAssignees()->enCours();
+    }
+
+    public function getTachesTerminees()
+    {
+        return $this->tachesAssignees()->terminee();
+    }
+
+    public function getNotificationsNonLues()
+    {
+        return $this->notifications()->nonLues();
+    }
+
+    public function getNombreNotificationsNonLues()
+    {
+        return $this->getNotificationsNonLues()->count();
+    }
 };

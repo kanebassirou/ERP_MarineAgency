@@ -10,11 +10,18 @@ use App\Http\Controllers\NoteFraisController;
 use App\Http\Controllers\EmployeController;
 use App\Http\Controllers\TypeDepenseController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\AgendaController;
+use Illuminate\Support\Facades\Mail;
 
 use App\Http\Controllers\FactureController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\MouvementController;
 use App\Http\Controllers\BonDeCommandeController;
+
+use App\Http\Controllers\FactureAvoirController;
+
+use App\Http\Controllers\RhPaieController;
+
 
 
 /*
@@ -85,7 +92,6 @@ Route::post('/test-achat-store', function (Illuminate\Http\Request $request) {
             'message' => 'Achat créé avec succès',
             'achat' => $achat
         ]);
-
     } catch (\Exception $e) {
         return response()->json([
             'success' => false,
@@ -204,28 +210,60 @@ Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
     Route::resource('fournisseurs', FournisseurController::class);
     Route::get('/fournisseurs-api', [FournisseurController::class, 'getFournisseurs'])->name('fournisseurs.api');
 
-   // Routes pour la gestion des services_achat
-Route::prefix('services-achat')->name('services-achat.')->group(function () {
-    Route::get('/', [ServicesAchatController::class, 'index'])->name('index');
-    Route::get('/achats', [ServicesAchatController::class, 'achats'])->name('achats'); // Nouvelle route
-    // Route::get('/create', [ServicesAchatController::class, 'create'])->name('create');
-    // ... autres routes
-    Route::get('/create', [ServicesAchatController::class, 'create'])->name('create');
-    Route::post('/', [ServicesAchatController::class, 'store'])->name('store');
-    Route::get('/{serviceAchat}', [ServicesAchatController::class, 'show'])->name('show');
-    Route::get('/{serviceAchat}/edit', [ServicesAchatController::class, 'edit'])->name('edit');
-    Route::put('/{serviceAchat}', [ServicesAchatController::class, 'update'])->name('update');
-    Route::delete('/{serviceAchat}', [ServicesAchatController::class, 'destroy'])->name('destroy');
-});
+    // Routes pour la gestion des services_achat
+    Route::prefix('services-achat')->name('services-achat.')->group(function () {
+        Route::get('/', [ServicesAchatController::class, 'index'])->name('index');
+        Route::get('/achats', [ServicesAchatController::class, 'achats'])->name('achats'); // Nouvelle route
+        // Route::get('/create', [ServicesAchatController::class, 'create'])->name('create');
+        // ... autres routes
+        Route::get('/create', [ServicesAchatController::class, 'create'])->name('create');
+        Route::post('/', [ServicesAchatController::class, 'store'])->name('store');
+        Route::get('/{serviceAchat}', [ServicesAchatController::class, 'show'])->name('show');
+        Route::get('/{serviceAchat}/edit', [ServicesAchatController::class, 'edit'])->name('edit');
+        Route::put('/{serviceAchat}', [ServicesAchatController::class, 'update'])->name('update');
+        Route::delete('/{serviceAchat}', [ServicesAchatController::class, 'destroy'])->name('destroy');
+    });
 
-      
+
+
+    // Routes pour le module Achats
+    // Route::resource('achats', AchatController::class);
+    Route::prefix('achats')->name('achats.')->group(function () {
+
+        // Route principale du module avec onglets
+        Route::get('/', [AchatController::class, 'module'])->name('module');
+
+        // Routes CRUD classiques
+        Route::get('/liste', [AchatController::class, 'index'])->name('index');
+        Route::get('/create', [AchatController::class, 'create'])->name('create');
+        Route::post('/', [AchatController::class, 'store'])->name('store');
+        Route::get('/{achat}', [AchatController::class, 'show'])->name('show');
+        Route::get('/{achat}/edit', [AchatController::class, 'edit'])->name('edit');
+        Route::put('/{achat}', [AchatController::class, 'update'])->name('update');
+        Route::delete('/{achat}', [AchatController::class, 'destroy'])->name('destroy');
+
+        // Routes d'actions spécifiques
+        Route::post('/achats/{achat}/valider', [AchatController::class, 'validerAchat'])->name('achats.valider');
+
+        Route::patch('/{achat}/cancel', [AchatController::class, 'cancel'])->name('cancel');
+
+        // Route AJAX pour récupérer les services par fournisseur
+        Route::get('/ajax/services-by-fournisseur', [AchatController::class, 'getServicesByFournisseur'])
+            ->name('services-by-fournisseur');
+
+        // Routes pour les rapports et statistiques
+        Route::get('/reports/expired', [AchatController::class, 'expired'])->name('expired');
+        Route::get('/reports/generate', [AchatController::class, 'report'])->name('report');
+    });
+
+
     // Routes pour le module Achats
     // Route::resource('achats', AchatController::class);
 Route::prefix('achats')->name('achats.')->group(function() {
-    
+
     // Route principale du module avec onglets
     Route::get('/', [AchatController::class, 'module'])->name('module');
-    
+
     // Routes CRUD classiques
     Route::get('/liste', [AchatController::class, 'index'])->name('index');
     Route::get('/create', [AchatController::class, 'create'])->name('create');
@@ -234,21 +272,22 @@ Route::prefix('achats')->name('achats.')->group(function() {
     Route::get('/{achat}/edit', [AchatController::class, 'edit'])->name('edit');
     Route::put('/{achat}', [AchatController::class, 'update'])->name('update');
     Route::delete('/{achat}', [AchatController::class, 'destroy'])->name('destroy');
-    
+
     // Routes d'actions spécifiques
   Route::post('/achats/{achat}/valider', [AchatController::class, 'validerAchat'])->name('achats.valider');
 
     Route::patch('/{achat}/cancel', [AchatController::class, 'cancel'])->name('cancel');
-    
+
     // Route AJAX pour récupérer les services par fournisseur
     Route::get('/ajax/services-by-fournisseur', [AchatController::class, 'getServicesByFournisseur'])
          ->name('services-by-fournisseur');
-    
+
     // Routes pour les rapports et statistiques
     Route::get('/reports/expired', [AchatController::class, 'expired'])->name('expired');
     Route::get('/reports/generate', [AchatController::class, 'report'])->name('report');
-    
+
 });
+
     // Routes pour les factures
     Route::resource('factures', FactureController::class);
     Route::patch('/factures/{facture}/marquer-payee', [FactureController::class, 'marquerPayee'])->name('factures.marquer-payee');
@@ -266,7 +305,11 @@ Route::prefix('achats')->name('achats.')->group(function() {
     Route::post('/factures/{facture}/enregistrer-paiement', [FactureController::class, 'enregistrerPaiement'])->name('factures.enregistrer-paiement');
     Route::get('/factures/{facture}/historique', [FactureController::class, 'historique'])->name('factures.historique');
     Route::get('/factures/{facture}/statuts-possibles', [FactureController::class, 'getStatutsPossibles'])->name('factures.statuts-possibles');
-    Route::post('/factures/marquer-retard-auto', [FactureController::class, 'marquerFacturesEnRetard'])->name('factures.marquer-retard-auto');    // Autres routes
+    Route::post('/factures/marquer-retard-auto', [FactureController::class, 'marquerFacturesEnRetard'])->name('factures.marquer-retard-auto');
+
+    // Routes pour les avoirs
+    Route::get('/factures/{facture}/creer-avoir', [FactureController::class, 'creerAvoir'])->name('factures.creer-avoir');
+    Route::post('/factures/{facture}/store-avoir', [FactureController::class, 'storeAvoir'])->name('factures.store-avoir');    // Autres routes
     Route::get('/gestion-stock', function () {
         return view('gestion-stock');
     })->name('gestion-stock');
@@ -312,16 +355,292 @@ Route::prefix('achats')->name('achats.')->group(function() {
     ]);
     Route::patch('/bons-de-commande/{bonDeCommande}/statut', [BonDeCommandeController::class, 'updateStatut'])->name('bons-de-commande.update-statut');
 
+    // Routes pour les services (onglet "Service" dans vent-module)
+    Route::get('/services', [App\Http\Controllers\ServiceController::class, 'index'])->name('services.index');
+    Route::get('/services/create', [App\Http\Controllers\ServiceController::class, 'create'])->name('services.create');
+    Route::post('/services', [App\Http\Controllers\ServiceController::class, 'store'])->name('services.store');
+    Route::get('/services/{service}/edit', [App\Http\Controllers\ServiceController::class, 'edit'])->name('services.edit');
+    Route::put('/services/{service}', [App\Http\Controllers\ServiceController::class, 'update'])->name('services.update');
+    Route::delete('/services/{service}', [App\Http\Controllers\ServiceController::class, 'destroy'])->name('services.destroy');
+
+    // API simple pour récupérer les services (AJAX)
+    Route::get('/api/services', [App\Http\Controllers\ServiceController::class, 'apiIndex'])->name('api.services');
+
+    // Routes pour les factures et avoirs
+    Route::get('/facture-avoirs', [FactureAvoirController::class, 'index'])->name('facture_avoirs.index');
+    Route::get('/facture-avoirs/create', [FactureAvoirController::class, 'create'])->name('facture_avoirs.create');
+    Route::post('/facture-avoirs', [FactureAvoirController::class, 'store'])->name('facture_avoirs.store');
+    Route::get('/facture-avoirs/{avoir}', [FactureAvoirController::class, 'show'])->name('facture_avoirs.show');
+    Route::get('/facture-avoirs/{avoir}/edit', [FactureAvoirController::class, 'edit'])->name('facture_avoirs.edit');
+    Route::put('/facture-avoirs/{avoir}', [FactureAvoirController::class, 'update'])->name('facture_avoirs.update');
+    Route::delete('/facture-avoirs/{avoir}', [FactureAvoirController::class, 'destroy'])->name('facture_avoirs.destroy');
+    Route::get('/facture-avoirs/{avoir}/pdf', [FactureAvoirController::class, 'generatePdf'])->name('facture_avoirs.generate-pdf');
 });
 
 
-Route::get('/note-frais', function () {
-    return view('note-frais');
-})->middleware(['auth', 'verified'])->name('note-frais');
+
+// Routes pour la gestion des navires
+Route::get('/gestion-navires', function () {
+    return view('navires.index');
+})->name('gestion-navires');
+
+// Routes pour les sous-modules des navires (placeholders pour les CRUD)
+Route::prefix('navires')->name('navires.')->group(function () {
+    // Routes pour les fiches navires avec données de démonstration
+    Route::get('/fiches', function () {
+        // Données de démonstration pour le développement
+        $navires = collect([
+            (object) [
+                'id' => 1,
+                'nom' => 'Atlantic Explorer',
+                'type' => 'Cargo',
+                'port_immatriculation' => 'Dakar',
+                'pavillon' => 'Sénégal',
+                'indicatif_appel' => 'ATL001',
+                'numero_omi' => '1234567',
+                'mmsi' => '987654321',
+                'numero_officiel' => 'SN-2025-001',
+                'loa' => '125.5',
+                'nom_capitaine' => 'Capitaine Diallo',
+                'email_capitaine' => 'diallo@atlantic.sn',
+                'telephone_capitaine' => '+221 77 123 45 67',
+                'soutes' => '450',
+                'fo' => '320',
+                'do' => '45',
+                'fw' => '85',
+                'drafts_av' => '8.2',
+                'drafts_aft' => '8.5',
+                'cargaison_totale' => '2500',
+                'cargaison_decharger' => '1800',
+            ],
+            (object) [
+                'id' => 2,
+                'nom' => 'Sahel Maritime',
+                'type' => 'Pétrolier',
+                'port_immatriculation' => 'Nouakchott',
+                'pavillon' => 'Mauritanie',
+                'indicatif_appel' => 'SAH002',
+                'numero_omi' => '2345678',
+                'mmsi' => '876543210',
+                'numero_officiel' => 'MR-2025-002',
+                'loa' => '180.3',
+                'nom_capitaine' => 'Capitaine Ould Sid',
+                'email_capitaine' => 'ouldsid@sahel.mr',
+                'telephone_capitaine' => '+222 36 789 012',
+                'soutes' => '680',
+                'fo' => '520',
+                'do' => '75',
+                'fw' => '120',
+                'drafts_av' => '12.1',
+                'drafts_aft' => '12.8',
+                'cargaison_totale' => '4200',
+                'cargaison_decharger' => '3500',
+            ]
+        ]);
+
+        return view('navires.fiches.index', compact('navires'));
+    })->name('fiches.index');
+
+    // Routes placeholder pour les autres sous-modules
+    Route::get('/fiches/create', function () {
+        return view('navires.fiches.create');
+    })->name('fiches.create');
+
+    Route::get('/fiches/{id}', function ($id) {
+        return view('navires.fiches.show', compact('id'));
+    })->name('fiches.show');
+
+    Route::get('/fiches/{id}/edit', function ($id) {
+        return view('navires.fiches.edit', compact('id'));
+    })->name('fiches.edit');
+
+    Route::get('/horaires', function () {
+        return view('navires.horaires.index');
+    })->name('horaires.index');
+
+    Route::get('/horaires/create', function () {
+        return view('navires.horaires.create');
+    })->name('horaires.create');
+
+    Route::post('/horaires', function (Illuminate\Http\Request $request) {
+        // Placeholder pour traitement des données
+        // Plus tard, ceci sera géré par un contrôleur
+        return redirect()->route('navires.horaires.index')->with('success', 'Fiche horaire créée avec succès');
+    })->name('horaires.store');
+
+    Route::get('/observations', function () {
+        return view('navires.observations.index');
+    })->name('observations.index');
+
+    Route::get('/observations/create', function () {
+        return view('navires.observations.create');
+    })->name('observations.create');
+
+    Route::post('/observations', function (Illuminate\Http\Request $request) {
+        // Placeholder pour traitement des données
+        return redirect()->route('navires.observations.index')->with('success', 'Observations/Remarques créées avec succès');
+    })->name('observations.store');
+
+    Route::get('/observations/{id}/edit', function ($id) {
+        return view('navires.observations.edit', compact('id'));
+    })->name('observations.edit');
+
+    Route::put('/observations/{id}', function (Illuminate\Http\Request $request, $id) {
+        // Placeholder pour mise à jour des données
+        return redirect()->route('navires.observations.index')->with('success', 'Observations/Remarques mises à jour avec succès');
+    })->name('observations.update');
+
+    Route::delete('/observations/{id}', function ($id) {
+        // Placeholder pour suppression des données
+        return redirect()->route('navires.observations.index')->with('success', 'Observations/Remarques supprimées avec succès');
+    })->name('observations.destroy');
+
+    // Daily Status Report routes
+    Route::get('/daily-status', function () {
+        return view('navires.daily-status.index');
+    })->name('daily-status.index');
+
+    Route::get('/daily-status/create', function () {
+        return view('navires.daily-status.create');
+    })->name('daily-status.create');
+
+    Route::post('/daily-status', function (Illuminate\Http\Request $request) {
+        // Placeholder pour traitement des données
+        return redirect()->route('navires.daily-status.index')->with('success', 'Rapport journalier créé avec succès');
+    })->name('daily-status.store');
+
+    Route::get('/daily-status/{id}/edit', function ($id) {
+        return view('navires.daily-status.edit', compact('id'));
+    })->name('daily-status.edit');
+
+    Route::put('/daily-status/{id}', function (Illuminate\Http\Request $request, $id) {
+        // Placeholder pour mise à jour des données
+        return redirect()->route('navires.daily-status.index')->with('success', 'Rapport journalier mis à jour avec succès');
+    })->name('daily-status.update');
+
+    Route::delete('/daily-status/{id}', function ($id) {
+        // Placeholder pour suppression des données
+        return redirect()->route('navires.daily-status.index')->with('success', 'Rapport journalier supprimé avec succès');
+    })->name('daily-status.destroy');
+});
 
 
 
+// Routes pour l'agenda des tâches
+Route::middleware(['auth', 'verified'])->group(function () {
+    
+    // Routes agenda avec préfixe
+    Route::prefix('agenda')->name('agenda.')->group(function () {
+        Route::get('/', [AgendaController::class, 'index'])->name('index');
+        Route::post('/taches', [AgendaController::class, 'store'])->name('store');
+        Route::get('/taches/{tache}', [AgendaController::class, 'show'])->name('show');
+        Route::patch('/taches/{tache}/statut', [AgendaController::class, 'updateStatut'])->name('updateStatut');
+        Route::delete('/taches/{tache}', [AgendaController::class, 'destroy'])->name('destroy');
+    });
+    
+    // Routes API pour les notifications (optionnel)
+    Route::prefix('api/agenda')->name('api.agenda.')->group(function () {
+        Route::get('/notifications/{userId}', [AgendaController::class, 'getNotifications'])->name('notifications');
+        Route::patch('/notifications/{notification}/lire', [AgendaController::class, 'marquerNotificationLue'])->name('notification.lire');
+        
+        // Statistiques temps réel
+        Route::get('/stats', function() {
+            return response()->json([
+                'total' => \App\Models\Tache::count(),
+                'en_attente' => \App\Models\Tache::where('statut', 'en_attente')->count(),
+                'en_cours' => \App\Models\Tache::where('statut', 'en_cours')->count(),
+                'terminee' => \App\Models\Tache::where('statut', 'terminee')->count(),
+            ]);
+        })->name('stats');
+    });
+});
 
-require __DIR__.'/auth.php';
+
+// Routes de test pour les emails (à supprimer en production)
+Route::middleware(['auth'])->group(function () {
+    
+    // Test email basique
+    Route::get('/test-email-basique', function() {
+        try {
+            Mail::raw('Test email basique depuis Laravel ERP - ' . now(), function ($message) {
+                $message->to(auth()->user()->email)
+                        ->subject('Test Email ERP');
+            });
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Email de test envoyé à ' . auth()->user()->email
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur: ' . $e->getMessage()
+            ]);
+        }
+    });
+    
+    // Test email tâche assignée
+    Route::get('/test-email-assignation', [AgendaController::class, 'testEmailAssignation']);
+    
+    // Test email tâche terminée
+    Route::get('/test-email-terminee', [AgendaController::class, 'testEmailTerminee']);
+    
+    // Test complet création + terminaison
+    Route::get('/test-email-complet', function() {
+        try {
+            $user = auth()->user();
+            $employe = \App\Models\Employe::where('actif', true)->whereNotNull('email')->first();
+            
+            if (!$employe) {
+                return response()->json([
+                    'error' => 'Aucun employé actif avec email trouvé'
+                ]);
+            }
+            
+            // Créer tâche
+            $tache = \App\Models\Tache::create([
+                'titre' => 'Test Complet ' . time(),
+                'description' => 'Test complet des emails',
+                'employe_id' => $employe->id,
+                'assigneur_id' => $user->id,
+                'priorite' => 'normale',
+                'statut' => 'en_attente',
+                'date_assignation' => now()
+            ]);
+            
+            $tache->load(['employe', 'assigneur']);
+            
+            // Email 1: Assignation
+            Mail::to($tache->employe->email)->send(new \App\Mail\TacheAssignee($tache));
+            
+            // Marquer comme terminée
+            $tache->update([
+                'statut' => 'terminee',
+                'date_completion' => now()
+            ]);
+            
+            // Email 2: Terminée
+            Mail::to($tache->assigneur->email)->send(new \App\Mail\TacheTerminee($tache));
+            
+            // Nettoyer
+            $tache->delete();
+            
+            return response()->json([
+                'success' => true,
+                'message' => "Test complet réussi. Emails envoyés à {$employe->email} et {$user->email}"
+            ]);
+            
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur: ' . $e->getMessage()
+            ]);
+        }
+    });
+});
+
+Route::get('/rh-paie', [RhPaieController::class, 'index'])->name('rh.paid.index');
+
+require __DIR__ . '/auth.php';
 
 

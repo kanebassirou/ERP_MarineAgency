@@ -14,7 +14,7 @@ class ServicesAchatController extends Controller
     public function index()
     {
         $services = ServiceAchat::paginate(15);
-        
+
         return view('servicesAchats.index', compact('services'));
     }
 
@@ -50,9 +50,11 @@ class ServicesAchatController extends Controller
                 'description' => $request->description,
             ]);
 
+            // dd($service);
             return redirect()->route('services-achat.index')
-                ->with('success', 'Service d\'achat créé avec succès.');
+            ->with('success', 'Service d\'achat créé avec succès.');
         } catch (\Exception $e) {
+            // dd($e);
             return redirect()->back()
                 ->with('error', 'Erreur lors de la création du service d\'achat.')
                 ->withInput();
@@ -67,10 +69,10 @@ class ServicesAchatController extends Controller
      */
     public function show(ServiceAchat $serviceAchat)
     {
-        
+
         // Passer la variable avec le nom attendu par la vue
         $service = $serviceAchat;
-        
+
         return view('servicesAchats.show', compact('service'));
     }
     /**

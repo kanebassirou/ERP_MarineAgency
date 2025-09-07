@@ -1,4 +1,4 @@
-je <!-- Sidebar -->
+ <!-- Sidebar -->
 <div class="sidebar position-fixed top-0 start-0 h-100 bg-white border-end" style="width: 250px; z-index: 1000;">
     <div class="p-3">
         <h4 class="mb-1">ERP System</h4>
@@ -22,7 +22,7 @@ je <!-- Sidebar -->
         <a href="{{ route('achats.index') }}" class="nav-link text-dark {{ request()->routeIs('achats.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-receipt me-2"></i> Achats
         </a>
-        <a href="{{ route('employe') }}" class="nav-link text-dark {{ request()->routeIs('employes') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+        <a href="{{ route('rh.paid.index') }}" class="nav-link text-dark {{ request()->routeIs('employes') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-people me-2"></i> Employés
         </a>
        
@@ -49,12 +49,23 @@ je <!-- Sidebar -->
                 @endif
             </div>
         </a>
+
+        <a href="{{ route('agenda.index') }}" class="nav-link text-dark {{ request()->routeIs('agenda.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}">
+            <div class="d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="bi bi-calendar3 me-2"></i> Agenda
+                </span>
+                @if(isset($tachesEnAttente) && $tachesEnAttente > 0)
+                    <span class="badge bg-primary">{{ $tachesEnAttente }}</span>
+                @endif
+            </div>
+        </a>
       
         <a href="#" class="nav-link text-dark {{ request()->routeIs('gestion-produits') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-boxes me-2"></i> Gestion Produits
         </a>
-        <a href="#" class="nav-link text-dark {{ request()->routeIs('gestion-navires') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
-            <i class="bi bi-shop me-2"></i> Gestions des Navires
+        <a href="{{ route('gestion-navires') }}" class="nav-link text-dark {{ request()->routeIs('gestion-navires') || request()->routeIs('navires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-ship me-2"></i> Gestion des Navires
         </a>
         <a href="#" class="nav-link text-dark {{ request()->routeIs('parametres') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-gear me-2"></i> Paramètres
@@ -62,9 +73,9 @@ je <!-- Sidebar -->
         <a href="{{ route('factures.index') }}" class="nav-link text-dark {{ request()->routeIs('factures.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-file-earmark-text me-2"></i> Facturation
         </a>
-        <a href="#" class="nav-link text-dark {{ request()->routeIs('creanciers') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
-            <i class="bi bi-cash-coin me-2"></i> Créanciers
-        </a>
+            <a href="{{ route('facture_avoirs.index') }}" class="nav-link text-dark {{ request()->routeIs('facture_avoirs.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+                <i class="bi bi-cash-coin me-2"></i> Factures Avoir
+            </a>
     </nav>
 
     <hr class="mx-3">

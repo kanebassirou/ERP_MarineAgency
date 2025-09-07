@@ -26,12 +26,13 @@ class FactureController extends Controller
         $stats = [
             'total' => Facture::count(),
             'brouillons' => Facture::where('statut_facture', 'Brouillon')->count(),
-            'envoyees' => Facture::where('statut_facture', 'Envoyée')->count(),
-            'payees' => Facture::where('statut_facture', 'Payée')->count(),
+            'envoyees' => Facture::where('statut_facture', 'Envoyee')->count(),
+            'payees' => Facture::where('statut_facture', 'Payee')->count(),
             'en_retard' => Facture::where('statut_facture', 'En retard')->count(),
             'pro_forma' => Facture::where('type', 'Pro Forma')->count(),
             'avec_tva' => Facture::where('type', 'Avec TVA')->count(),
             'sans_tva' => Facture::where('type', 'Sans TVA')->count(),
+            'avoirs' => Facture::where('type', Facture::TYPE_AVOIR)->count(),
         ];
 
         return view('factures.index', compact('factures', 'stats'));
@@ -151,11 +152,16 @@ class FactureController extends Controller
     /**
      * Afficher une facture
      */
-    public function show(Facture $facture)
-    {
-        $facture->load(['achat', 'fournisseur']);
-        return view('factures.show', compact('facture'));
-    }
+   public function show(Facture $facture)
+{
+    $facture->load(['achat', 'fournisseur', 'devis', 'factureOriginale', 'avoirs']);
+
+    // Corriger l'encodage UTF-8 des données
+    $facture = utf8_fix_model($facture);
+
+    return view('factures.show', compact('facture'));
+}
+
 
     /**
      * Afficher le formulaire de modification
@@ -163,85 +169,81 @@ class FactureController extends Controller
     public function edit(Facture $facture)
     {
         // Seules les factures en brouillon peuvent être modifiées
-        if ($facture->statut_facture !== 'Brouillon' && $facture->statut_paiement !== 'En attente') {
-            return redirect()->route('factures.show', $facture)
-                ->with('warning', 'Seules les factures en brouillon peuvent être modifiées.');
-        }
+           if ($facture->statut_facture !== 'Brouillon' && $facture->statut_paiement !== 'En attente') {
+        return back()->with('warning', 'Seules les factures en brouillon peuvent être modifiées.');
+    }
 
         return view('factures.edit', compact('facture'));
     }
 
     /**
+     * Afficher le formulaire de création d'avoir pour une facture
+     */
+    public function creerAvoir(Facture $facture)
+    {
+        // Vérifier que la facture n'est pas déjà un avoir
+        if ($facture->isAvoir()) {
+            return back()->with('error', 'Impossible de créer un avoir à partir d\'un avoir existant.');
+        }
+
+        // Vérifier que la facture est dans un état permettant la création d'un avoir
+        if (!in_array($facture->statut_facture, [Facture::STATUT_PAYEE, Facture::STATUT_PARTIELLEMENT_PAYEE])) {
+            return back()->with('error', 'Impossible de créer un avoir pour une facture qui n\'est pas payee ou partiellement Payee.');
+        }
+
+        // Vérifier que la facture n'est pas en brouillon
+        if ($facture->statut_facture === Facture::STATUT_BROUILLON) {
+            return back()->with('error', 'Impossible de créer un avoir sur une facture en brouillon.');
+        }
+
+        // Charger les avoirs existants pour cette facture
+        $facture->load('avoirs');
+
+        // Calculer le montant maximum disponible pour l'avoir
+        $montantMaximum = $facture->calculerSoldeApresAvoirs();
+
+        return view('factures.avoir-create', compact('facture', 'montantMaximum'));
+    }
+
+    /**
      * Mettre à jour une facture
      */
-    public function update(Request $request, Facture $facture)
-    {
-        // Seules les factures en brouillon peuvent être modifiées
-        if ($facture->statut_facture !== 'Brouillon' && $facture->statut_paiement !== 'En attente') {
-            return redirect()->back()
-                ->with('error', 'Seules les factures en brouillon peuvent être modifiées.');
-        }
-
-        $request->validate([
-            'client' => 'required|string|max:255',
-            'type' => 'required|in:Pro Forma,Avec TVA,Sans TVA,Standard',
-            'date_facture' => 'required|date',
-            'date_echeance' => 'required|date|after:date_facture',
-            'montant_ht' => 'required|numeric|min:0',
-            'tva_taux' => 'nullable|numeric|min:0|max:100',
-            'description' => 'required|string',
-            'notes' => 'nullable|string'
-        ]);
-
-        try {
-            DB::beginTransaction();
-
-            // Calculer les montants
-            $montantHT = $request->montant_ht;
-            $tvaTaux = $request->tva_taux ?? 0;
-            $tvaMontant = $montantHT * ($tvaTaux / 100);
-            $montantTTC = $montantHT + $tvaMontant;
-
-            // Préparer les données de mise à jour
-            $updateData = [
-                'client' => $request->client,
-                'type' => $request->type,
-                'date_facture' => $request->date_facture,
-                'date_echeance' => $request->date_echeance,
-                'montant_ht' => $montantHT,
-                'tva' => $tvaTaux, // Champ existant
-                'montant_ttc' => $montantTTC,
-                'description' => $request->description,
-                'notes' => $request->notes,
-            ];
-
-            // Ajouter les nouveaux champs seulement s'ils existent dans la table
-            try {
-                if (Schema::hasColumn('factures', 'tva_taux')) {
-                    $updateData['tva_taux'] = $tvaTaux;
-                }
-                if (Schema::hasColumn('factures', 'tva_montant')) {
-                    $updateData['tva_montant'] = $tvaMontant;
-                }
-            } catch (\Exception $e) {
-                // Ignorer les erreurs de vérification de colonnes
-            }
-
-            // Mettre à jour la facture
-            $facture->update($updateData);
-
-            DB::commit();
-
-            return redirect()->route('factures.show', $facture)
-                ->with('success', 'Facture mise à jour avec succès.');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return redirect()->back()
-                ->withErrors(['error' => 'Erreur lors de la mise à jour de la facture : ' . $e->getMessage()])
-                ->withInput();
-        }
+public function update(Request $request, Facture $facture)
+{
+    // Vérifier si la facture est modifiable
+    if ($facture->statut_facture !== 'Brouillon' && $facture->statut_paiement !== 'En attente') {
+        return back()->with('warning', 'Seules les factures en brouillon peuvent être modifiées.');
     }
+
+    // Validation des données
+    $validator = Validator::make($request->all(), [
+        'client' => 'required|string|max:255',
+        'type' => 'required|string|in:Pro Forma,Avec TVA,Sans TVA,Standard',
+        'date_facture' => 'required|date',
+        'date_echeance' => 'required|date|after_or_equal:date_facture',
+        'montant_ht' => 'required|numeric|min:0',
+        'tva_taux' => 'required|numeric|min:0|max:100',
+        'description' => 'nullable|string',
+        'notes' => 'nullable|string',
+    ]);
+
+    if ($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+    }
+
+    $validated = $validator->validated();
+
+    // Calculer le montant TTC
+    $montantTTC = $validated['montant_ht'] * (1 + $validated['tva_taux'] / 100);
+    $validated['montant_ttc'] = $montantTTC;
+
+    // Mettre à jour la facture
+    $facture->update($validated);
+
+    return redirect()->route('factures.show', $facture)
+        ->with('success', 'Facture mise à jour avec succès');
+}
+
 
     /**
      * Supprimer une facture
@@ -272,14 +274,14 @@ class FactureController extends Controller
     }
 
     /**
-     * Marquer une facture comme payée
+     * Marquer une facture comme Payee
      */
     public function marquerPayee(Facture $facture)
     {
         $facture->update(['statut_paiement' => 'Payé']);
 
         return redirect()->back()
-            ->with('success', 'Facture marquée comme payée.');
+            ->with('success', 'Facture marquée comme Payee.');
     }
 
     /**
@@ -298,12 +300,21 @@ class FactureController extends Controller
      */
     public function telecharger(Facture $facture)
     {
-        // Charger les relations nécessaires
-        $facture->load(['achat', 'fournisseur', 'devis']);
+        // Charger les relations nécessaires avec les services
+        $facture->load(['achat', 'fournisseur', 'devis.service', 'devis.services']);
 
-        // Retourner la vue PDF formatée pour impression
-        return view('factures.pdf', compact('facture'));
+        // Sélectionner la vue appropriée en fonction du type de facture
+        $vue = match($facture->type) {
+            'Pro Forma' => 'factures.facture-proforma',
+            'Avec TVA' => 'factures.facture-avec-tva',
+            'Sans TVA' => 'factures.facture-sans-tva',
+            default => 'factures.pdf',
+        };
+
+        // Retourner la vue formatée pour impression
+        return view($vue, compact('facture'));
     }
+
 
     /**
      * Changer le statut d'une facture avec validation des transitions
@@ -316,7 +327,7 @@ class FactureController extends Controller
         ]);
 
         // Statuts valides
-        $statutsValides = ['Brouillon', 'Envoyée', 'Payée', 'Partiellement payée', 'En retard', 'Annulée'];
+        $statutsValides = ['Brouillon', 'Envoyee', 'Payee', 'Partiellement Payee', 'En retard', 'Annulee'];
 
         if (!in_array($request->statut, $statutsValides)) {
             return redirect()->back()
@@ -470,7 +481,7 @@ class FactureController extends Controller
      */
     public function parType(string $type)
     {
-        $typesValides = ['pro_forma', 'avec_tva', 'sans_tva'];
+        $typesValides = ['pro_forma', 'avec_tva', 'sans_tva', 'avoir'];
 
         if (!in_array($type, $typesValides)) {
             return redirect()->route('factures.index')
@@ -482,10 +493,11 @@ class FactureController extends Controller
             'pro_forma' => 'Pro Forma',
             'avec_tva' => 'Avec TVA',
             'sans_tva' => 'Sans TVA',
+            'avoir' => 'Avoir',
         };
 
         $factures = Facture::where('type', $typeDB)
-                           ->with(['achat', 'fournisseur', 'devis'])
+                           ->with(['achat', 'fournisseur', 'devis', 'factureOriginale'])
                            ->orderBy('created_at', 'desc')
                            ->paginate(15);
 
@@ -493,6 +505,7 @@ class FactureController extends Controller
             'pro_forma' => 'Factures Pro Forma',
             'avec_tva' => 'Factures avec TVA',
             'sans_tva' => 'Factures sans TVA',
+            'avoir' => 'Factures d\'avoir',
         };
 
         return view('factures.par-type', compact('factures', 'type', 'titre'));
@@ -508,9 +521,50 @@ class FactureController extends Controller
         ]);
 
         // Simulation d'envoi d'email
-        $facture->update(['statut_facture' => 'Envoyée']);
+        $facture->update(['statut_facture' => 'Envoyee']);
 
         return redirect()->back()
-            ->with('success', "Facture envoyée à {$request->email} (simulation).");
+            ->with('success', "Facture Envoyee à {$request->email} (simulation).");
+    }
+
+    // La méthode creerAvoir est déjà définie plus haut dans le contrôleur
+
+    /**
+     * Enregistrer un avoir
+     */
+    public function storeAvoir(Request $request, Facture $facture)
+    {
+        // Validation des données
+        $validator = Validator::make($request->all(), [
+            'montant_avoir' => 'required|numeric|min:0.01',
+            'motif' => 'required|string|in:erreur,retour,annulation,remise',
+            'description' => 'nullable|string|max:500',
+        ]);
+
+        if ($validator->fails()) {
+            return back()->withErrors($validator)->withInput();
+        }
+
+        try {
+            // Créer l'avoir
+            $avoir = Facture::creerAvoir(
+                $facture,
+                $request->motif,
+                $request->montant_avoir
+            );
+
+            // Ajouter la description si elle est fournie
+            if ($request->description) {
+                $avoir->update(['notes' => $request->description]);
+            }
+
+            return redirect()->route('factures.show', $avoir)
+                ->with('success', "Avoir {$avoir->numero_facture} créé avec succès.");
+
+        } catch (\InvalidArgumentException $e) {
+            return back()->withErrors(['error' => $e->getMessage()])->withInput();
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Erreur lors de la création de l\'avoir : ' . $e->getMessage()])->withInput();
+        }
     }
 }

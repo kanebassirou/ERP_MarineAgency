@@ -192,10 +192,15 @@ class Navire extends Model
         return $this->hasMany(Horaire::class);
     }
 
-    // public function observations()
-    // {
-    //     return $this->hasMany(NavireObservation::class);
-    // }
+    /**
+     * Relationship with observations and operational remarks.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function observations()
+    {
+        return $this->hasMany(Observation::class);
+    }
 
     // public function dailyStatuses()
     // {

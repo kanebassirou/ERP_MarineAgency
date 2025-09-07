@@ -38,20 +38,20 @@
                     </h5>
                     <div class="row">
                         <div class="col-md-6">
-                            <label for="ship_id" class="form-label fw-medium">Sélectionner un navire <span class="text-danger">*</span></label>
-                            <select class="form-select @error('ship_id') is-invalid @enderror" 
-                                    id="ship_id" 
-                                    name="ship_id" 
+                            <label for="navire_id" class="form-label fw-medium">Sélectionner un navire <span class="text-danger">*</span></label>
+                            <select class="form-select @error('navire_id') is-invalid @enderror" 
+                                    id="navire_id" 
+                                    name="navire_id" 
                                     required>
                                 <option value="">-- Choisir un navire --</option>
-                                <option value="atlantic-explorer" {{ old('ship_id') == 'atlantic-explorer' ? 'selected' : '' }}>Atlantic Explorer</option>
-                                <option value="sahel-maritime" {{ old('ship_id') == 'sahel-maritime' ? 'selected' : '' }}>Sahel Maritime</option>
-                                <option value="ocean-spirit" {{ old('ship_id') == 'ocean-spirit' ? 'selected' : '' }}>Ocean Spirit</option>
-                                <option value="west-africa-cargo" {{ old('ship_id') == 'west-africa-cargo' ? 'selected' : '' }}>West Africa Cargo</option>
-                                <option value="dakar-express" {{ old('ship_id') == 'dakar-express' ? 'selected' : '' }}>Dakar Express</option>
-                                <option value="mauritania-star" {{ old('ship_id') == 'mauritania-star' ? 'selected' : '' }}>Mauritania Star</option>
+                                @foreach($navires as $navire)
+                                    <option value="{{ $navire->id }}" 
+                                        {{ old('navire_id', $selectedNavire?->id) == $navire->id ? 'selected' : '' }}>
+                                        {{ $navire->nom }}
+                                    </option>
+                                @endforeach
                             </select>
-                            @error('ship_id')
+                            @error('navire_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -70,59 +70,71 @@
                     </div>
                 </div>
 
-                <!-- Observations Section -->
+                <!-- Observation/Remark Entry -->
                 <div class="mb-5">
-                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
-                        <h5 class="text-dark fw-semibold mb-0">
-                            <i class="bi bi-eye me-2 text-success"></i>
-                            Observations
-                        </h5>
-                        <button type="button" class="btn btn-success btn-sm" onclick="addObservation()">
-                            <i class="bi bi-plus-circle me-1"></i>Ajouter une observation
-                        </button>
-                    </div>
+                    <h5 class="text-dark fw-semibold mb-3 border-bottom pb-2">
+                        <i class="bi bi-journal-text me-2 text-info"></i>
+                        Nouvelle Observation/Remarque
+                    </h5>
                     
-                    <!-- Observations Container -->
-                    <div id="observationsContainer">
-                        <!-- Dynamic observation fields will be added here -->
-                    </div>
-                    
-                    <!-- Empty State for Observations -->
-                    <div id="observationsEmptyState" class="text-center py-4 border rounded-3 bg-light">
-                        <i class="bi bi-eye display-4 text-muted"></i>
-                        <h6 class="text-muted mb-3">Aucune observation ajoutée</h6>
-                        <p class="text-muted small mb-3">Les observations permettent de documenter les événements observés</p>
-                        <button type="button" class="btn btn-success" onclick="addObservation()">
-                            <i class="bi bi-plus-circle me-2"></i>Ajouter votre première observation
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Operational Remarks Section -->
-                <div class="mb-5">
-                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
-                        <h5 class="text-dark fw-semibold mb-0">
-                            <i class="bi bi-exclamation-triangle me-2 text-warning"></i>
-                            Remarques Opérationnelles
-                        </h5>
-                        <button type="button" class="btn btn-warning btn-sm" onclick="addRemark()">
-                            <i class="bi bi-plus-circle me-1"></i>Ajouter une remarque
-                        </button>
-                    </div>
-                    
-                    <!-- Remarks Container -->
-                    <div id="remarksContainer">
-                        <!-- Dynamic remark fields will be added here -->
-                    </div>
-                    
-                    <!-- Empty State for Remarks -->
-                    <div id="remarksEmptyState" class="text-center py-4 border rounded-3 bg-light">
-                        <i class="bi bi-exclamation-triangle display-4 text-muted"></i>
-                        <h6 class="text-muted mb-3">Aucune remarque ajoutée</h6>
-                        <p class="text-muted small mb-3">Les remarques opérationnelles documentent les incidents et problèmes</p>
-                        <button type="button" class="btn btn-warning" onclick="addRemark()">
-                            <i class="bi bi-plus-circle me-2"></i>Ajouter votre première remarque
-                        </button>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="type" class="form-label fw-medium">Type <span class="text-danger">*</span></label>
+                            <select class="form-select @error('type') is-invalid @enderror" 
+                                    id="type" 
+                                    name="type" 
+                                    required>
+                                <option value="">-- Choisir un type --</option>
+                                @foreach($types as $key => $label)
+                                    <option value="{{ $key }}" {{ old('type') == $key ? 'selected' : '' }}>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('type')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="col-md-3">
+                            <label for="time" class="form-label fw-medium">Heure <span class="text-danger">*</span></label>
+                            <input type="time" 
+                                   class="form-control @error('time') is-invalid @enderror" 
+                                   id="time" 
+                                   name="time" 
+                                   value="{{ old('time', date('H:i')) }}"
+                                   required>
+                            @error('time')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label for="title" class="form-label fw-medium">Titre <span class="text-danger">*</span></label>
+                            <input type="text" 
+                                   class="form-control @error('title') is-invalid @enderror" 
+                                   id="title" 
+                                   name="title" 
+                                   value="{{ old('title') }}"
+                                   placeholder="Ex: Inspection de routine, Grue N2 indisponible..."
+                                   required>
+                            @error('title')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="col-12">
+                            <label for="description" class="form-label fw-medium">Description détaillée <span class="text-danger">*</span></label>
+                            <textarea class="form-control @error('description') is-invalid @enderror" 
+                                      id="description" 
+                                      name="description" 
+                                      rows="4"
+                                      placeholder="Décrivez l'observation ou la remarque en détail..."
+                                      required>{{ old('description') }}</textarea>
+                            @error('description')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <div class="form-text">
+                                <small class="text-muted">Maximum 2000 caractères</small>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -133,7 +145,7 @@
                             <i class="bi bi-x-circle me-2"></i>Annuler
                         </a>
                         <button type="submit" class="btn btn-info">
-                            <i class="bi bi-check-circle me-2"></i>Enregistrer les observations/remarques
+                            <i class="bi bi-check-circle me-2"></i>Enregistrer l'observation/remarque
                         </button>
                     </div>
                 </div>

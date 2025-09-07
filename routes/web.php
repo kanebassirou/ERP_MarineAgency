@@ -13,6 +13,7 @@ use App\Http\Controllers\MouvementController;
 use App\Http\Controllers\BonDeCommandeController;
 use App\Http\Controllers\NavireController;
 use App\Http\Controllers\HoraireController;
+use App\Http\Controllers\ObservationController;
 
 use App\Http\Controllers\FactureAvoirController;
 use App\Http\Controllers\PourboireController;
@@ -338,32 +339,12 @@ Route::prefix('navires')->name('navires.')->group(function () {
     Route::patch('/horaires/{horaire}/status', [HoraireController::class, 'updateStatus'])->name('horaires.update_status');
     Route::delete('/horaires/bulk', [HoraireController::class, 'bulkDelete'])->name('horaires.bulk_delete');
 
-    Route::get('/observations', function () {
-        return view('navires.observations.index');
-    })->name('observations.index');
-
-    Route::get('/observations/create', function () {
-        return view('navires.observations.create');
-    })->name('observations.create');
-
-    Route::post('/observations', function (Illuminate\Http\Request $request) {
-        // Placeholder pour traitement des données
-        return redirect()->route('navires.observations.index')->with('success', 'Observations/Remarques créées avec succès');
-    })->name('observations.store');
-
-    Route::get('/observations/{id}/edit', function ($id) {
-        return view('navires.observations.edit', compact('id'));
-    })->name('observations.edit');
-
-    Route::put('/observations/{id}', function (Illuminate\Http\Request $request, $id) {
-        // Placeholder pour mise à jour des données
-        return redirect()->route('navires.observations.index')->with('success', 'Observations/Remarques mises à jour avec succès');
-    })->name('observations.update');
-
-    Route::delete('/observations/{id}', function ($id) {
-        // Placeholder pour suppression des données
-        return redirect()->route('navires.observations.index')->with('success', 'Observations/Remarques supprimées avec succès');
-    })->name('observations.destroy');
+    // Routes pour les observations et remarques opérationnelles (CRUD complet)
+    Route::resource('observations', ObservationController::class);
+    
+    // Additional AJAX routes for observations
+    Route::get('/observations/navire/{navire}', [ObservationController::class, 'getByNavire'])->name('observations.by_navire');
+    Route::get('/observations/date-range', [ObservationController::class, 'getByDateRange'])->name('observations.by_date_range');
 
     // Daily Status Report routes
     Route::get('/daily-status', function () {

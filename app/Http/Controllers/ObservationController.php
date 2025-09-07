@@ -7,6 +7,7 @@ use App\Models\Navire;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\Rule;
 
 class ObservationController extends Controller
 {
@@ -18,26 +19,69 @@ class ObservationController extends Controller
         $query = Observation::with('navire');
 
         // Filter by navire if specified
-        if ($request->filled('navire_id')) {
-            $query->where('navire_id', $request->navire_id);
-        }
+        $query->when($request->filled('navire_id'), function ($q) use ($request) {
+            return $q->where('navire_id', $request->navire_id);
+        });
 
         // Filter by type if specified
-        if ($request->filled('type')) {
-            $query->where('type', $request->type);
+        $query->when($request->filled('type'), function ($q) use ($request) {
+            return $q->where('type', $request->type);
+        });
+
+        // Filter by date range
+        $query->when($request->filled('date_from'), function ($q) use ($request) {
+            return $q->whereDate('entry_date', '>=', $request->date_from);
+        });
+
+        $query->when($request->filled('date_to'), function ($q) use ($request) {
+            return $q->whereDate('entry_date', '<=', $request->date_to);
+        });
+
+        // Free-text search across relevant fields
+        $query->when($request->filled('q'), function ($q) use ($request) {
+            $searchTerm = '%' . $request->q . '%';
+            return $q->where(function ($query) use ($searchTerm) {
+                $query->where('title', 'like', $searchTerm)
+                    ->orWhere('description', 'like', $searchTerm)
+                    ->orWhereHas('navire', function ($q) use ($searchTerm) {
+                        $q->where('nom', 'like', $searchTerm);
+                    });
+            });
+        });
+
+        // Sorting
+        $sortColumn = $request->get('sort', 'entry_date');
+        $sortDirection = 'desc';
+
+        // Parse sort parameter (format: column:direction)
+        if (str_contains($sortColumn, ':')) {
+            [$sortColumn, $sortDirection] = explode(':', $sortColumn);
         }
 
-        // Filter by date range if specified
-        if ($request->filled('date_from')) {
-            $query->whereDate('entry_date', '>=', $request->date_from);
+        // Validate sort column
+        $allowedSortColumns = ['entry_date', 'time', 'type', 'title', 'created_at'];
+        if (!in_array($sortColumn, $allowedSortColumns)) {
+            $sortColumn = 'entry_date';
         }
 
-        if ($request->filled('date_to')) {
-            $query->whereDate('entry_date', '<=', $request->date_to);
+        // Validate sort direction
+        if (!in_array($sortDirection, ['asc', 'desc'])) {
+            $sortDirection = 'desc';
         }
 
-        // Order by most recent first
-        $observations = $query->orderByDateTime('desc')->paginate(15);
+        $query->orderBy($sortColumn, $sortDirection);
+
+        // Secondary sort by time for same dates
+        if ($sortColumn !== 'time') {
+            $query->orderBy('time', $sortDirection);
+        }
+
+        // Pagination
+        $perPage = $request->get('per_page', 15);
+        $perPage = in_array($perPage, [10, 15, 25, 50]) ? $perPage : 15;
+
+        $observations = $query->paginate($perPage);
+        $observations->appends($request->query());
 
         // Get navires for filter dropdown
         $navires = Navire::orderBy('nom')->get();
@@ -45,18 +89,32 @@ class ObservationController extends Controller
         // Get available types
         $types = Observation::getTypes();
 
-        return view('navires.observations.index', compact('observations', 'navires', 'types'));
+        // Pass current filters to view
+        $filters = $request->only(['navire_id', 'type', 'date_from', 'date_to', 'q', 'sort', 'per_page']);
+
+        return view('navires.observations.index', compact('observations', 'navires', 'types', 'filters'));
     }
 
     /**
      * Show the form for creating a new observation.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
+        // Get all navires for the selector
         $navires = Navire::orderBy('nom')->get();
+
+        // Get available types
         $types = Observation::getTypes();
 
-        return view('navires.observations.create', compact('navires', 'types'));
+        // Check for preselected navire from query string
+        $selectedNavireId = $request->get('navire_id');
+        $selectedNavire = null;
+
+        if ($selectedNavireId && is_numeric($selectedNavireId)) {
+            $selectedNavire = Navire::find($selectedNavireId);
+        }
+
+        return view('navires.observations.create', compact('navires', 'types', 'selectedNavire'));
     }
 
     /**
@@ -65,57 +123,28 @@ class ObservationController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'ship_id' => 'required|exists:navires,id',
-            'entry_date' => 'required|date',
-            'observations' => 'nullable|array',
-            'observations.*.time' => 'required_with:observations|string',
-            'observations.*.title' => 'required_with:observations|string|max:255',
-            'observations.*.description' => 'required_with:observations|string',
-            'remarks' => 'nullable|array',
-            'remarks.*.time' => 'required_with:remarks|string',
-            'remarks.*.title' => 'required_with:remarks|string|max:255',
-            'remarks.*.description' => 'required_with:remarks|string',
+            'navire_id' => ['required', 'integer', 'exists:navires,id'],
+            'type' => ['required', 'string', Rule::in(['observation', 'remark'])],
+            'entry_date' => ['required', 'date'],
+            'time' => ['required', 'string', 'regex:/^([0-1]?[0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$/'],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string', 'max:2000'],
         ]);
 
-        // Store observations
-        if (!empty($validated['observations'])) {
-            foreach ($validated['observations'] as $observation) {
-                Observation::create([
-                    'navire_id' => $validated['ship_id'],
-                    'entry_date' => $validated['entry_date'],
-                    'time' => $observation['time'],
-                    'type' => 'observation',
-                    'title' => $observation['title'],
-                    'description' => $observation['description'],
-                ]);
-            }
-        }
+        $observation = Observation::create($validated);
 
-        // Store remarks
-        if (!empty($validated['remarks'])) {
-            foreach ($validated['remarks'] as $remark) {
-                Observation::create([
-                    'navire_id' => $validated['ship_id'],
-                    'entry_date' => $validated['entry_date'],
-                    'time' => $remark['time'],
-                    'type' => 'remark',
-                    'title' => $remark['title'],
-                    'description' => $remark['description'],
-                ]);
-            }
-        }
-
-        return redirect()->route('navires.observations.index')
-                         ->with('success', 'Les observations et remarques ont été enregistrées avec succès.');
+        return redirect()
+            ->route('navires.observations.show', $observation)
+            ->with('success', 'L\'observation/remarque a été créée avec succès.');
     }
 
     /**
      * Display the specified observation.
      */
-    public function show(Observation $observation): View
+    public function show($id): View
     {
-        $observation->load('navire');
-        
+        $observation = Observation::with('navire')->findOrFail($id);
+
         return view('navires.observations.show', compact('observation'));
     }
 
@@ -124,18 +153,15 @@ class ObservationController extends Controller
      */
     public function edit($id): View
     {
-        // For edit, we need to get all observations/remarks for the same navire and entry_date
-        $firstObservation = Observation::findOrFail($id);
-        
-        $observations = Observation::where('navire_id', $firstObservation->navire_id)
-                                   ->where('entry_date', $firstObservation->entry_date)
-                                   ->orderBy('time')
-                                   ->get();
-        
+        $observation = Observation::with('navire')->findOrFail($id);
+
+        // Get all navires for possible reassignment
         $navires = Navire::orderBy('nom')->get();
+
+        // Get available types
         $types = Observation::getTypes();
 
-        return view('navires.observations.edit', compact('observations', 'navires', 'types', 'id'));
+        return view('navires.observations.edit', compact('observation', 'navires', 'types'));
     }
 
     /**
@@ -143,83 +169,53 @@ class ObservationController extends Controller
      */
     public function update(Request $request, $id): RedirectResponse
     {
-        $firstObservation = Observation::findOrFail($id);
-        
+        $observation = Observation::findOrFail($id);
+
         $validated = $request->validate([
-            'ship_id' => 'required|exists:navires,id',
-            'entry_date' => 'required|date',
-            'observations' => 'nullable|array',
-            'observations.*.time' => 'required_with:observations|string',
-            'observations.*.title' => 'required_with:observations|string|max:255',
-            'observations.*.description' => 'required_with:observations|string',
-            'remarks' => 'nullable|array',
-            'remarks.*.time' => 'required_with:remarks|string',
-            'remarks.*.title' => 'required_with:remarks|string|max:255',
-            'remarks.*.description' => 'required_with:remarks|string',
+            'navire_id' => ['required', 'integer', 'exists:navires,id'],
+            'type' => ['required', 'string', Rule::in(['observation', 'remark'])],
+            'entry_date' => ['required', 'date'],
+            'time' => ['required', 'string', 'regex:/^([0-1]?[0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$/'],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string', 'max:2000'],
         ]);
 
-        // Delete existing observations/remarks for this navire and date
-        Observation::where('navire_id', $firstObservation->navire_id)
-                   ->where('entry_date', $firstObservation->entry_date)
-                   ->delete();
+        $observation->update($validated);
 
-        // Store updated observations
-        if (!empty($validated['observations'])) {
-            foreach ($validated['observations'] as $observation) {
-                Observation::create([
-                    'navire_id' => $validated['ship_id'],
-                    'entry_date' => $validated['entry_date'],
-                    'time' => $observation['time'],
-                    'type' => 'observation',
-                    'title' => $observation['title'],
-                    'description' => $observation['description'],
-                ]);
-            }
-        }
-
-        // Store updated remarks
-        if (!empty($validated['remarks'])) {
-            foreach ($validated['remarks'] as $remark) {
-                Observation::create([
-                    'navire_id' => $validated['ship_id'],
-                    'entry_date' => $validated['entry_date'],
-                    'time' => $remark['time'],
-                    'type' => 'remark',
-                    'title' => $remark['title'],
-                    'description' => $remark['description'],
-                ]);
-            }
-        }
-
-        return redirect()->route('navires.observations.index')
-                         ->with('success', 'Les observations et remarques ont été mises à jour avec succès.');
+        return redirect()
+            ->route('navires.observations.show', $observation)
+            ->with('success', 'L\'observation/remarque a été mise à jour avec succès.');
     }
 
     /**
      * Remove the specified observation from storage.
      */
-    public function destroy(Observation $observation): RedirectResponse
+    public function destroy($id): RedirectResponse
     {
+        $observation = Observation::findOrFail($id);
         $observation->delete();
 
-        return redirect()->route('navires.observations.index')
-                         ->with('success', 'L\'observation a été supprimée avec succès.');
+        return redirect()
+            ->route('navires.observations.index')
+            ->with('success', 'L\'observation/remarque a été supprimée avec succès.');
     }
 
     /**
-     * Get observations for a specific navire (API endpoint).
+     * Get observations for a specific navire (API endpoint for AJAX).
      */
     public function getByNavire(Request $request, Navire $navire)
     {
         $observations = $navire->observations()
-                              ->orderByDateTime('desc')
-                              ->get();
+            ->with('navire')
+            ->orderBy('entry_date', 'desc')
+            ->orderBy('time', 'desc')
+            ->get();
 
         return response()->json($observations);
     }
 
     /**
-     * Get observations for a specific date range (API endpoint).
+     * Get observations for a specific date range (API endpoint for AJAX).
      */
     public function getByDateRange(Request $request)
     {
@@ -227,11 +223,11 @@ class ObservationController extends Controller
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'navire_id' => 'nullable|exists:navires,id',
-            'type' => 'nullable|in:observation,remark'
+            'type' => ['nullable', Rule::in(['observation', 'remark'])]
         ]);
 
         $query = Observation::with('navire')
-                           ->dateRange($request->start_date, $request->end_date);
+            ->whereBetween('entry_date', [$request->start_date, $request->end_date]);
 
         if ($request->filled('navire_id')) {
             $query->where('navire_id', $request->navire_id);
@@ -241,7 +237,9 @@ class ObservationController extends Controller
             $query->where('type', $request->type);
         }
 
-        $observations = $query->orderByDateTime('desc')->get();
+        $observations = $query->orderBy('entry_date', 'desc')
+            ->orderBy('time', 'desc')
+            ->get();
 
         return response()->json($observations);
     }

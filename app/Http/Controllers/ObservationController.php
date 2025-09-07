@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Log;
 
 class ObservationController extends Controller
 {
@@ -178,13 +179,47 @@ class ObservationController extends Controller
             'time' => ['required', 'string', 'regex:/^([0-1]?[0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$/'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:2000'],
+            // Validate operational remarks if present
+            'remarks' => ['nullable', 'array'],
+            'remarks.*.time' => ['required_with:remarks.*', 'string', 'regex:/^([0-1]?[0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$/'],
+            'remarks.*.title' => ['required_with:remarks.*', 'string', 'max:255'],
+            'remarks.*.description' => ['required_with:remarks.*', 'string', 'max:2000'],
         ]);
 
+        // Update the main observation
         $observation->update($validated);
+
+        // Handle operational remarks (create as new remark entries)
+        $createdRemarksCount = 0;
+        if ($request->has('remarks') && is_array($request->remarks)) {
+            foreach ($request->remarks as $remarkData) {
+                // Skip empty or incomplete remarks
+                if (empty($remarkData['time']) || empty($remarkData['title']) || empty($remarkData['description'])) {
+                    continue;
+                }
+
+                // Create new operational remark
+                $newRemark = Observation::create([
+                    'navire_id' => $validated['navire_id'],
+                    'type' => 'remark',
+                    'entry_date' => $validated['entry_date'],
+                    'time' => $remarkData['time'],
+                    'title' => $remarkData['title'],
+                    'description' => $remarkData['description'],
+                ]);
+
+                $createdRemarksCount++;
+            }
+        }
+
+        $successMessage = 'L\'observation/remarque a été mise à jour avec succès.';
+        if ($createdRemarksCount > 0) {
+            $successMessage .= " {$createdRemarksCount} remarque(s) opérationnelle(s) ajoutée(s).";
+        }
 
         return redirect()
             ->route('navires.observations.show', $observation)
-            ->with('success', 'L\'observation/remarque a été mise à jour avec succès.');
+            ->with('success', $successMessage);
     }
 
     /**

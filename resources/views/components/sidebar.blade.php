@@ -14,7 +14,7 @@
             <i class="bi bi-box me-2"></i> Gestion Stock
         </a>
         <a href="{{ route('vent-module') }}" class="nav-link text-dark {{ request()->routeIs('vent-module') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
-            <i class="bi bi-cart me-2"></i> Module Vente
+            <i class="bi bi-cart me-2"></i> Vente
         </a>
         <a href="{{ route('fournisseurs') }}" class="nav-link text-dark {{ request()->routeIs('billetterie') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-ticket-perforated me-2"></i> Fournisseurs

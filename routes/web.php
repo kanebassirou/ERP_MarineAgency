@@ -11,6 +11,9 @@ use App\Http\Controllers\FactureController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\MouvementController;
 use App\Http\Controllers\BonDeCommandeController;
+use App\Http\Controllers\NavireController;
+use App\Http\Controllers\HoraireController;
+use App\Http\Controllers\ObservationController;
 
 use App\Http\Controllers\FactureAvoirController;
 use App\Http\Controllers\PourboireController;
@@ -323,116 +326,25 @@ Route::get('/gestion-navires', function () {
     return view('navires.index');
 })->name('gestion-navires');
 
-// Routes pour les sous-modules des navires (placeholders pour les CRUD)
+// Routes pour les sous-modules des navires
 Route::prefix('navires')->name('navires.')->group(function () {
-    // Routes pour les fiches navires avec données de démonstration
-    Route::get('/fiches', function () {
-        // Données de démonstration pour le développement
-        $navires = collect([
-            (object) [
-                'id' => 1,
-                'nom' => 'Atlantic Explorer',
-                'type' => 'Cargo',
-                'port_immatriculation' => 'Dakar',
-                'pavillon' => 'Sénégal',
-                'indicatif_appel' => 'ATL001',
-                'numero_omi' => '1234567',
-                'mmsi' => '987654321',
-                'numero_officiel' => 'SN-2025-001',
-                'loa' => '125.5',
-                'nom_capitaine' => 'Capitaine Diallo',
-                'email_capitaine' => 'diallo@atlantic.sn',
-                'telephone_capitaine' => '+221 77 123 45 67',
-                'soutes' => '450',
-                'fo' => '320',
-                'do' => '45',
-                'fw' => '85',
-                'drafts_av' => '8.2',
-                'drafts_aft' => '8.5',
-                'cargaison_totale' => '2500',
-                'cargaison_decharger' => '1800',
-            ],
-            (object) [
-                'id' => 2,
-                'nom' => 'Sahel Maritime',
-                'type' => 'Pétrolier',
-                'port_immatriculation' => 'Nouakchott',
-                'pavillon' => 'Mauritanie',
-                'indicatif_appel' => 'SAH002',
-                'numero_omi' => '2345678',
-                'mmsi' => '876543210',
-                'numero_officiel' => 'MR-2025-002',
-                'loa' => '180.3',
-                'nom_capitaine' => 'Capitaine Ould Sid',
-                'email_capitaine' => 'ouldsid@sahel.mr',
-                'telephone_capitaine' => '+222 36 789 012',
-                'soutes' => '680',
-                'fo' => '520',
-                'do' => '75',
-                'fw' => '120',
-                'drafts_av' => '12.1',
-                'drafts_aft' => '12.8',
-                'cargaison_totale' => '4200',
-                'cargaison_decharger' => '3500',
-            ]
-        ]);
+    // Routes pour les fiches navires (CRUD complet)
+    Route::resource('fiches', NavireController::class)->parameters(['fiches' => 'navire']);
 
-        return view('navires.fiches.index', compact('navires'));
-    })->name('fiches.index');
+    // Routes pour les horaires (CRUD complet)
+    Route::resource('horaires', HoraireController::class);
+    
+    // Additional AJAX routes for horaires
+    Route::get('/horaires/navire/{navire}', [HoraireController::class, 'getByNavire'])->name('horaires.by_navire');
+    Route::patch('/horaires/{horaire}/status', [HoraireController::class, 'updateStatus'])->name('horaires.update_status');
+    Route::delete('/horaires/bulk', [HoraireController::class, 'bulkDelete'])->name('horaires.bulk_delete');
 
-    // Routes placeholder pour les autres sous-modules
-    Route::get('/fiches/create', function () {
-        return view('navires.fiches.create');
-    })->name('fiches.create');
-
-    Route::get('/fiches/{id}', function ($id) {
-        return view('navires.fiches.show', compact('id'));
-    })->name('fiches.show');
-
-    Route::get('/fiches/{id}/edit', function ($id) {
-        return view('navires.fiches.edit', compact('id'));
-    })->name('fiches.edit');
-
-    Route::get('/horaires', function () {
-        return view('navires.horaires.index');
-    })->name('horaires.index');
-
-    Route::get('/horaires/create', function () {
-        return view('navires.horaires.create');
-    })->name('horaires.create');
-
-    Route::post('/horaires', function (Illuminate\Http\Request $request) {
-        // Placeholder pour traitement des données
-        // Plus tard, ceci sera géré par un contrôleur
-        return redirect()->route('navires.horaires.index')->with('success', 'Fiche horaire créée avec succès');
-    })->name('horaires.store');
-
-    Route::get('/observations', function () {
-        return view('navires.observations.index');
-    })->name('observations.index');
-
-    Route::get('/observations/create', function () {
-        return view('navires.observations.create');
-    })->name('observations.create');
-
-    Route::post('/observations', function (Illuminate\Http\Request $request) {
-        // Placeholder pour traitement des données
-        return redirect()->route('navires.observations.index')->with('success', 'Observations/Remarques créées avec succès');
-    })->name('observations.store');
-
-    Route::get('/observations/{id}/edit', function ($id) {
-        return view('navires.observations.edit', compact('id'));
-    })->name('observations.edit');
-
-    Route::put('/observations/{id}', function (Illuminate\Http\Request $request, $id) {
-        // Placeholder pour mise à jour des données
-        return redirect()->route('navires.observations.index')->with('success', 'Observations/Remarques mises à jour avec succès');
-    })->name('observations.update');
-
-    Route::delete('/observations/{id}', function ($id) {
-        // Placeholder pour suppression des données
-        return redirect()->route('navires.observations.index')->with('success', 'Observations/Remarques supprimées avec succès');
-    })->name('observations.destroy');
+    // Routes pour les observations et remarques opérationnelles (CRUD complet)
+    Route::resource('observations', ObservationController::class);
+    
+    // Additional AJAX routes for observations
+    Route::get('/observations/navire/{navire}', [ObservationController::class, 'getByNavire'])->name('observations.by_navire');
+    Route::get('/observations/date-range', [ObservationController::class, 'getByDateRange'])->name('observations.by_date_range');
 
     // Daily Status Report routes
     Route::get('/daily-status', function () {

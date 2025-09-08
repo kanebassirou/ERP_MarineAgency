@@ -36,13 +36,7 @@
             justify-content: space-between;
         }
         .logo-company { display: flex; align-items: center; }
-        .logo-anchor {
-            width: 50px;
-            height: 50px;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50" x="50" text-anchor="middle" dy="0.35em" fill="%23fff" font-size="30">⚓</text></svg>');
-            background-size: contain;
-            margin-right: 10px;
-        }
+    .logo-img { height: 55px; width: auto; margin-right: 10px; }
         .company-title { font-weight: bold; font-size: 14px; }
         .invoice-title-section { text-align: right; color: white; }
         .invoice-number { font-size: 12px; font-weight: bold; }
@@ -50,24 +44,28 @@
             background: #20b2aa;
             color: white;
             text-align: center;
-            padding: 8px;
+            padding: 10px 12px;
             font-weight: bold;
             font-size: 12px;
             letter-spacing: 1px;
+            text-transform: uppercase;
         }
         .contact-info {
-            background: #87ceeb;
-            padding: 8px 15px;
+            background: #fff;
+            padding: 10px 15px;
             font-size: 10px;
-            color: black;
+            color: #2c3e50;
+            border: 1px solid #000;
+            border-top: none;
         }
         /* Section client */
         .client-section { border-bottom: 1px solid #000; padding: 0; }
         .client-info-row { display: flex; background: #f0f8ff; }
         .client-left, .client-right { flex: 1; padding: 12px; border-right: 1px solid #000; }
         .client-right { border-right: none; }
-        .field-row { margin-bottom: 6px; display: flex; }
-        .field-label { font-weight: bold; width: 100px; display: inline-block; }
+    .field-row { margin-bottom: 6px; display: flex; }
+    .field-label { font-weight: bold; width: 100px; display: inline-block; color: #34495e; font-size: 10px; }
+    .field-row span:last-child { flex: 1; font-size: 10px; line-height: 1.4; }
         /* Table de commande */
         .order-table { border-bottom: 1px solid #000; }
         .order-header { background: #e6e6fa; border-bottom: 1px solid #000; }
@@ -194,12 +192,15 @@
     <div class="header-section">
         <div class="header-top">
             <div class="logo-company">
-                <div class="logo-anchor"></div>
+                <img src="{{ asset('images/logoMarineAgence.jpg') }}" alt="Marine Intelligency & Trade" class="logo-img">
                 <div class="company-title">Marine<br>Intelligency<br>& Trade</div>
             </div>
             <div class="invoice-title-section">
-                <div style="font-size: 18px; font-weight: bold;">FACTURE Standard</div>
-                <div class="invoice-number"><strong>N° Devis</strong> : {{ $devis->numero }}</div>
+                <div style="font-size: 18px; font-weight: bold; text-transform: uppercase;">Facture Standard</div>
+                <div class="invoice-number" style="font-size: 14px;">
+                    <strong>N° Devis</strong> :
+                    <span style="color:#fff; background:#0d6efd; padding:1px 6px; border-radius:3px;">{{ $devis->numero }}</span>
+                </div>
             </div>
         </div>
         <div class="services-banner">
@@ -213,28 +214,83 @@
         </div>
     </div>
 
-    <!-- Informations Client et Devis (adapté de la vue détails) -->
-    <div class="row">
-        <div class="col-6">
-            <h6 class="fw-bold text-primary mb-3 m-4"><i class="bi bi-person me-2"></i>Informations Client</h6>
-            <p class="m-4"><strong>Type:</strong> {{ ucfirst($devis->particulier_entreprise ?? 'particulier') }}</p>
-            <p class="m-4"><strong>Nom:</strong> {{ $devis->client }}</p>
-            <p class="m-4"><strong>Email:</strong> {{ $devis->email ?? 'Non renseigné' }}</p>
-            <p class="m-4"><strong>Téléphone:</strong> {{ $devis->telephone ?? 'Non renseigné' }}</p>
-            @if(isset($devis->particulier_entreprise) && $devis->particulier_entreprise === 'entreprise')
-                <p class="m-4"><strong>Site entreprise:</strong> {{ $devis->entreprise_site_url ?? 'Non renseigné' }}</p>
-                <p class="m-4"><strong>Référence entreprise:</strong> {{ $devis->entreprise_reference ?? 'Non renseigné' }}</p>
-                <p class="m-4"><strong>Numéro TVA:</strong> {{ $devis->entreprise_numero_tva ?? 'Non renseigné' }}</p>
-            @endif
-        </div>
-        <div class="col-6">
-            <h6 class="fw-bold text-primary mb-3 m-4"><i class="bi bi-file-text me-2"></i>Informations Devis</h6>
-            <p class="m-4"><strong>N° Devis:</strong> {{ $devis->numero }}</p>
-            <p class="m-4"><strong>Date de validité:</strong> {{ date('d/m/Y', strtotime($devis->date)) }}</p>
-            <p class="m-4"><strong>Statut:</strong> <span class="badge bg-success">{{ $devis->statut }}</span></p>
-            <p class="m-4"><strong>Date de création:</strong> {{ \Carbon\Carbon::parse($devis->created_at)->format('d/m/Y') }}</p>
-            <p class="m-4"><strong>Date de validation:</strong> {{ \Carbon\Carbon::now()->format('d/m/Y') }}</p>
-            <p class="m-4"><strong>Adresse:</strong> {{ $devis->adress ?? 'Non renseignée' }}</p>
+    <!-- Informations Client et Devis (grille professionnelle) -->
+    <div class="client-section">
+        <div class="client-info-row">
+            <div class="client-left">
+                <h6 style="color: #20b2aa; font-weight: bold; margin-bottom: 15px; font-size: 12px; border-bottom: 2px solid #20b2aa; padding-bottom: 5px;">
+                    <i class="bi bi-person-circle"></i> Informations Client
+                </h6>
+                <div class="field-row">
+                    <span class="field-label">Type:</span>
+                    <span>{{ ucfirst($devis->particulier_entreprise ?? 'particulier') }}</span>
+                </div>
+                <div class="field-row">
+                    <span class="field-label">Nom:</span>
+                    <span style="font-weight: 600; color: #2c3e50;">{{ $devis->client }}</span>
+                </div>
+                <div class="field-row">
+                    <span class="field-label">Email:</span>
+                    <span style="color: #3498db;">{{ $devis->email ?? 'Non renseigné' }}</span>
+                </div>
+                <div class="field-row">
+                    <span class="field-label">Téléphone:</span>
+                    <span>{{ $devis->telephone ?? 'Non renseigné' }}</span>
+                </div>
+                <div class="field-row">
+                    <span class="field-label">Adresse:</span>
+                    <span>{{ $devis->adress ?? 'Non renseignée' }}</span>
+                </div>
+                @if(isset($devis->particulier_entreprise) && $devis->particulier_entreprise === 'entreprise')
+                    <div class="field-row">
+                        <span class="field-label">Site entreprise:</span>
+                        <span>{{ $devis->entreprise_site_url ?? 'Non renseigné' }}</span>
+                    </div>
+                    <div class="field-row">
+                        <span class="field-label">Référence entreprise:</span>
+                        <span>{{ $devis->entreprise_reference ?? 'Non renseigné' }}</span>
+                    </div>
+                    <div class="field-row">
+                        <span class="field-label">Numéro TVA:</span>
+                        <span>{{ $devis->entreprise_numero_tva ?? 'Non renseigné' }}</span>
+                    </div>
+                @endif
+            </div>
+            <div class="client-right">
+                <h6 style="color: #20b2aa; font-weight: bold; margin-bottom: 15px; font-size: 12px; border-bottom: 2px solid #20b2aa; padding-bottom: 5px;">
+                    <i class="bi bi-file-earmark-text"></i> Informations Devis
+                </h6>
+                <div class="field-row">
+                    <span class="field-label">N° Devis:</span>
+                    <span style="font-weight: 600; color: #e74c3c;">{{ $devis->numero }}</span>
+                </div>
+                <div class="field-row">
+                    <span class="field-label">Date de validité:</span>
+                    <span>{{ date('d/m/Y', strtotime($devis->date)) }}</span>
+                </div>
+                <div class="field-row">
+                    <span class="field-label">Statut:</span>
+                    <span style="background: #808e9b; color: white; padding: 2px 8px; border-radius: 4px; font-size: 9px; font-weight: bold;">{{ $devis->statut }}</span>
+                </div>
+                <div class="field-row">
+                    <span class="field-label">Date de création:</span>
+                    <span>{{ \Carbon\Carbon::parse($devis->created_at)->format('d/m/Y') }}</span>
+                </div>
+                <div class="field-row">
+                    <span class="field-label">Date de validation:</span>
+                    <span>{{ \Carbon\Carbon::now()->format('d/m/Y') }}</span>
+                </div>
+                <div class="field-row">
+                    <span class="field-label">Devise:</span>
+                    <span style="font-weight: 600;">{{ $devis->devise ?? 'FCFA' }}</span>
+                </div>
+                @if(!empty($devis->description))
+                <div class="field-row">
+                    <span class="field-label">Réf./Objet:</span>
+                    <span style="font-style: italic;">{{ $devis->description }}</span>
+                </div>
+                @endif
+            </div>
         </div>
     </div>
 
@@ -347,12 +403,7 @@
                 <div><strong>Code IBAN:</strong> TG53TG1160100707857440050192</div>
             </div>
             <div class="bank-right">
-                <div class="signature-stamps">
-                    <div class="stamp">Marine<br>Intelligency<br>& Trade<br>Sarl<br>Satisfy<br>Dignify<br>Prosper</div>
-                    <div class="stamp">Marine<br>Intelligency<br>& Trade<br>Sarl<br>Satisfy<br>Dignify<br>Prosper</div>
-                </div>
-                <div class="signature-text">
-                    <strong>Dr. Cdt Tchaa PADASSE</strong><br>
+                <div style="height: 80px;"></div>
                     <small>Date, Signature et Cachet</small>
                 </div>
             </div>
@@ -362,7 +413,7 @@
 
 <div class="no-print" style="text-align: center; margin-top: 20px;">
     <button onclick="window.print()" style="background: #20b2aa; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
-        Imprimer la Facture Proformat
+        Imprimer la Facture
     </button>
 </div>
 

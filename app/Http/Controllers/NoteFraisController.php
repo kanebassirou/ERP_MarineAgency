@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\NoteFrais;
 use App\Models\Depense;
-use App\Models\Employe;
+use App\Models\Employee;
 use App\Models\TypeDepense;
 use App\Models\User;
 use App\Models\NotificationNoteFrais;
@@ -23,7 +23,10 @@ class NoteFraisController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
-        $employes = Employe::where('actif', true)->get();
+        // CORRECTION: Récupération des employés actifs
+        // Utiliser seulement la colonne 'statut' qui existe dans la table
+        $employes = Employee::where('statut', true)->get(); // ou ->where('statut', 1)
+        
         $typesDepenses = TypeDepense::where('actif', true)->paginate(10);
 
         // Statistiques pour les types de dépenses
@@ -104,12 +107,11 @@ class NoteFraisController extends Controller
         }
     }   
 
-public function show(NoteFrais $noteFrais)
-{
-    $noteFrais->load(['employe', 'depenses.typeDepense', 'validateur']);
-    return view('notes-frais.show', compact('noteFrais'));
-}
-
+    public function show(NoteFrais $noteFrais)
+    {
+        $noteFrais->load(['employe', 'depenses.typeDepense', 'validateur']);
+        return view('notes-frais.show', compact('noteFrais'));
+    }
 
     public function edit(NoteFrais $noteFrais)
     {
@@ -119,7 +121,9 @@ public function show(NoteFrais $noteFrais)
         }
 
         $noteFrais->load(['employe', 'depenses.typeDepense']);
-        $employes = Employe::where('actif', true)->get();
+        
+        // CORRECTION: Même correction ici
+        $employes = Employee::where('statut', true)->get();
         $typesDepenses = TypeDepense::where('actif', true)->get();
 
         return view('notes-frais.edit', compact('noteFrais', 'employes', 'typesDepenses'));
@@ -212,28 +216,27 @@ public function show(NoteFrais $noteFrais)
         }
     }
 
-   public function valider($id)
-{
-    try {
-        $note = NoteFrais::findOrFail($id);
+    public function valider($id)
+    {
+        try {
+            $note = NoteFrais::findOrFail($id);
 
-        if ($note->statut !== 'soumise') {
-            return back()->withErrors("Seules les notes soumises peuvent être validées. Statut actuel : {$note->statut}");
+            if ($note->statut !== 'soumise') {
+                return back()->withErrors("Seules les notes soumises peuvent être validées. Statut actuel : {$note->statut}");
+            }
+
+            $note->update([
+                'statut' => 'validee',
+                'validateur_id' => auth()->id(),
+                'date_validation' => now(),
+                'commentaire_validation' => request('commentaire')
+            ]);
+
+            return back()->with('success', 'Note de frais validée avec succès.');
+        } catch (\Exception $e) {
+            return back()->withErrors("Erreur lors de la validation : " . $e->getMessage());
         }
-
-        $note->update([
-            'statut' => 'validee',
-            'validateur_id' => auth()->id(),
-            'date_validation' => now(),
-            'commentaire_validation' => request('commentaire')
-        ]);
-
-        return back()->with('success', 'Note de frais validée avec succès.');
-    } catch (\Exception $e) {
-        return back()->withErrors("Erreur lors de la validation : " . $e->getMessage());
     }
-}
-
 
     public function refuser(Request $request, NoteFrais $noteFrais)
     {
@@ -295,8 +298,7 @@ public function show(NoteFrais $noteFrais)
         }
     }
 
-
-     public function telechargerJustificatif(Depense $depense)
+    public function telechargerJustificatif(Depense $depense)
     {
         if (!$depense->justificatif || !Storage::disk('public')->exists($depense->justificatif)) {
             abort(404, 'Justificatif non trouvé');
@@ -324,6 +326,7 @@ public function show(NoteFrais $noteFrais)
             'Content-Type' => $mimeType,
         ]);
     }
+
     // Méthodes privées helpers
 
     private function creerDescriptionNote(array $validated)
@@ -407,7 +410,7 @@ public function show(NoteFrais $noteFrais)
     private function validateNoteRequest(Request $request)
     {
         $rules = [
-            'employe_id' => 'required|exists:employes,id',
+            'employe_id' => 'required|exists:employees,id',
             'date' => 'required|date',
             'objet' => 'nullable|string|max:1000',
             'depenses' => 'required|array|min:1',
@@ -455,28 +458,27 @@ public function show(NoteFrais $noteFrais)
         return "NF{$year}" . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
     }
 
-   private function creerNotificationAdmin(NoteFrais $noteFrais, string $type)
-{
-    // Comme il n'y a qu'un utilisateur, on prend le premier utilisateur
-    $admins = User::take(1)->get();
+    private function creerNotificationAdmin(NoteFrais $noteFrais, string $type)
+    {
+        // Comme il n'y a qu'un utilisateur, on prend le premier utilisateur
+        $admins = User::take(1)->get();
 
-    $messages = [
-        'soumission' => 'Une nouvelle note de frais a été soumise pour validation',
-        'creation'   => 'Une nouvelle note de frais a été créée'
-    ];
+        $messages = [
+            'soumission' => 'Une nouvelle note de frais a été soumise pour validation',
+            'creation'   => 'Une nouvelle note de frais a été créée'
+        ];
 
-    foreach ($admins as $admin) {
-        NotificationNoteFrais::create([
-            'note_frais_id' => $noteFrais->id,
-            'utilisateur_id' => $admin->id,
-            'type'          => $type,
-            'titre'         => 'Note de frais N°' . $noteFrais->numero,
-            'message'       => $messages[$type] . ' par ' . $noteFrais->employe->nom_complet,
-            'lue'           => false
-        ]);
+        foreach ($admins as $admin) {
+            NotificationNoteFrais::create([
+                'note_frais_id' => $noteFrais->id,
+                'utilisateur_id' => $admin->id,
+                'type'          => $type,
+                'titre'         => 'Note de frais N°' . $noteFrais->numero,
+                'message'       => $messages[$type] . ' par ' . $noteFrais->employe->nom_complet,
+                'lue'           => false
+            ]);
+        }
     }
-}
-
 
     private function creerNotificationEmploye(NoteFrais $noteFrais, string $type)
     {

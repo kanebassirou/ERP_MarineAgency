@@ -63,7 +63,7 @@ class NoteFrais extends Model
     // Relations
     public function employe()
     {
-        return $this->belongsTo(Employe::class, 'employe_id');
+        return $this->belongsTo(Employee::class, 'employe_id');
     }
 
     public function depenses()

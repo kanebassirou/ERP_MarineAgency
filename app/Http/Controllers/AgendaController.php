@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Tache;
-use App\Models\Employe;
+use App\Models\Employee;
 use App\Models\NotificationTache;
 use App\Models\User;
 use App\Mail\TacheAssignee;
@@ -19,7 +19,7 @@ class AgendaController extends Controller
     public function index()
     {
         try {
-            $employes = Employe::where('actif', true)->get();
+            $employes = Employee::where('statut', true)->get();
             
             $taches = [
                 'en_attente' => Tache::with(['employe', 'assigneur'])
@@ -60,7 +60,7 @@ class AgendaController extends Controller
             $request->validate([
                 'titre' => 'required|string|max:255',
                 'description' => 'nullable|string|max:2000',
-                'employe_id' => 'required|exists:employes,id',
+                'employe_id' => 'required|exists:employees,id',
                 'priorite' => 'required|in:basse,normale,haute,urgente',
                 'date_echeance' => 'nullable|date',
             ]);

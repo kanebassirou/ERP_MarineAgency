@@ -5,7 +5,7 @@
         <div class="row justify-content-center">
             <div class="col-12">
                 <h2 class="h3 mb-4 page-title">
-                    <i class="fa-solid fa-house"></i></i>{{ __('Ressources Humaines / Paie') }}
+                    <i class="fa-solid fa-house text-success" style="margin-right: 20px;"></i></i>{{ __('Ressources Humaines / Paie') }}
                 </h2>
 
                 <!-- Statistiques -->
@@ -13,7 +13,7 @@
                     <div class="col-md-3">
                         <div class="card border-0 shadow-sm">
                             <div class="card-body d-flex align-items-center">
-                                <i class="fa-duotone fa-user-tie text-primary" style="font-size: 2rem;"></i>
+                                <i class="fas fa-user-tie text-primary" style="font-size: 2rem;"></i>
                                 <div class="ms-3">
                                     <div class="fw-bold">9</div>
                                     <div class="text-muted small">{{ __('Employés') }}</div>
@@ -24,7 +24,7 @@
                     <div class="col-md-3">
                         <div class="card border-0 shadow-sm">
                             <div class="card-body d-flex align-items-center">
-                                <i class="fa-duotone fa-file-contract text-success" style="font-size: 2rem;"></i>
+                                <i class="fas fa-file-contract text-success" style="font-size: 2rem;"></i>
                                 <div class="ms-3">
                                     <div class="fw-bold">3</div>
                                     <div class="text-muted small">{{ __('Types de contrat') }}</div>
@@ -35,7 +35,7 @@
                     <div class="col-md-3">
                         <div class="card border-0 shadow-sm">
                             <div class="card-body d-flex align-items-center">
-                                <i class="fa-duotone fa-file-signature text-info" style="font-size: 2rem;"></i>
+                                <i class="fas fa-file-signature text-info" style="font-size: 2rem;"></i>
                                 <div class="ms-3">
                                     <div class="fw-bold">7</div>
                                     <div class="text-muted small">{{ __('Contrats') }}</div>
@@ -46,7 +46,7 @@
                     <div class="col-md-3">
                         <div class="card border-0 shadow-sm">
                             <div class="card-body d-flex align-items-center">
-                                <i class="fa-duotone fa-sack-dollar text-warning" style="font-size: 2rem;"></i>
+                                <i class="fas fa-sack-dollar text-warning" style="font-size: 2rem;"></i>
                                 <div class="ms-3">
                                     <div class="fw-bold">5</div>
                                     <div class="text-muted small">{{ __('Avances') }}</div>
@@ -62,34 +62,34 @@
                         <li class="nav-item">
                             <a class="nav-link active" id="employees-tab" data-bs-toggle="tab" href="#employees"
                                role="tab">
-                                <i class="fa-duotone fa-user-tie me-2"></i>{{ __('Employés') }}
+                                <i class="fas fa-user-tie me-2"></i>{{ __('Employés') }}
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" id="contract-types-tab" data-bs-toggle="tab" href="#contract-types"
                                role="tab">
-                                <i class="fa-duotone fa-file-contract me-2"></i>{{ __('Types de contrat') }}
+                                <i class="fas fa-file-contract me-2"></i>{{ __('Types de contrat') }}
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" id="contracts-tab" data-bs-toggle="tab" href="#contracts" role="tab">
-                                <i class="fa-duotone fa-file-signature me-2"></i>{{ __('Contrats') }}
+                                <i class="fas fa-file-signature me-2"></i>{{ __('Contrats') }}
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" id="salary-advances-tab" data-bs-toggle="tab" href="#salary-advances"
                                role="tab">
-                                <i class="fa-duotone fa-sack-dollar me-2"></i>{{ __('Avances sur salaire') }}
+                                <i class="fas fa-sack-dollar me-2"></i>{{ __('Avances sur salaire') }}
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" id="payrolls-tab" data-bs-toggle="tab" href="#payrolls" role="tab">
-                                <i class="fa-duotone fa-money-check-dollar me-2"></i>{{ __('Paie') }}
+                                <i class="fas fa-money-check-dollar me-2"></i>{{ __('Paie') }}
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" id="leaves-tab" data-bs-toggle="tab" href="#leaves" role="tab">
-                                <i class="fa-duotone fa-plane-departure me-2"></i>{{ __('Congés') }}
+                                <i class="fas fa-plane-departure me-2"></i>{{ __('Congés') }}
                             </a>
                         </li>
                     </ul>
@@ -101,7 +101,7 @@
                                 <h5 class="mb-0">{{ __('Gestion des Employés') }}</h5>
                                 <button type="button" class="btn btn-primary" data-bs-toggle="modal"
                                         data-bs-target="#employeeModal">
-                                    <i class="fa-duotone fa-plus me-2"></i>{{ __('Nouvel Employé') }}
+                                    <i class="fas fa-plus me-2"></i>{{ __('Nouvel Employé') }}
                                 </button>
                             </div>
                             <div class="card border-0 shadow-sm">
@@ -131,7 +131,7 @@
                                 <h5 class="mb-0">{{ __('Gestion des Types de Contrat') }}</h5>
                                 <button type="button" class="btn btn-success" data-bs-toggle="modal"
                                         data-bs-target="#contractTypeModal">
-                                    <i class="fa-duotone fa-plus me-2"></i>{{ __('Nouveau Type') }}
+                                    <i class="fas fa-plus me-2"></i>{{ __('Nouveau Type') }}
                                 </button>
                             </div>
                             <div class="card border-0 shadow-sm">
@@ -160,7 +160,7 @@
                                 <h5 class="mb-0">{{ __('Gestion des Contrats') }}</h5>
                                 <button type="button" class="btn btn-info" data-bs-toggle="modal"
                                         data-bs-target="#contractModal">
-                                    <i class="fa-duotone fa-plus me-2"></i>{{ __('Nouveau Contrat') }}
+                                    <i class="fas fa-plus me-2"></i>{{ __('Nouveau Contrat') }}
                                 </button>
                             </div>
                             <div class="card border-0 shadow-sm">
@@ -191,7 +191,7 @@
                                 <h5 class="mb-0">{{ __('Gestion des Avances') }}</h5>
                                 <button type="button" class="btn btn-warning" data-bs-toggle="modal"
                                         data-bs-target="#salaryAdvanceModal">
-                                    <i class="fa-duotone fa-plus me-2"></i>{{ __('Nouvelle Avance') }}
+                                    <i class="fas fa-plus me-2"></i>{{ __('Nouvelle Avance') }}
                                 </button>
                             </div>
                             <div class="card border-0 shadow-sm">
@@ -247,7 +247,7 @@
                                 <h5 class="mb-0">{{ __('Gestion des Congés') }}</h5>
                                 <button type="button" class="btn btn-secondary" data-bs-toggle="modal"
                                         data-bs-target="#leaveModal">
-                                    <i class="fa-duotone fa-plus me-2"></i>{{ __('Nouveau Congé') }}
+                                    <i class="fas fa-plus me-2"></i>{{ __('Nouveau Congé') }}
                                 </button>
                             </div>
                             <div class="card border-0 shadow-sm">
@@ -277,9 +277,12 @@
         </div>
     </div>
     @include('rh-paie.employee.modals')
+    @include('rh-paie.contract-type.modals')
+    @include('rh-paie.contract.modals')
 @endsection
 
 @push('scripts')
     @include('rh-paie.contract-type.script')
+    @include('rh-paie.contract.script')
     @include('rh-paie.employee.script')
 @endpush

@@ -10,8 +10,24 @@ class Employee extends Model
     protected $fillable = [
         'matricule', 'nom', 'prenom', 'email', 'telephone',
         'date_naissance', 'date_arrivee', 'date_depart',
-        'salaire_base', 'statut'
+        'salaire_base', 'statut','actif'
     ];
+
+     protected $casts = [
+        'actif' => 'boolean',
+    ];
+
+
+        public function notesFrais()
+    {
+        return $this->hasMany(NoteFrais::class, 'employe_id');
+    }
+
+    public function getNomCompletAttribute()
+    {
+        return $this->prenom . ' ' . $this->nom;
+    }
+
 
     public function contracts()
     {

@@ -34,7 +34,7 @@ class Tache extends Model
     // Relations
     public function employe()
     {
-        return $this->belongsTo(Employe::class);
+        return $this->belongsTo(Employee::class);
     }
 
     public function assigneur()

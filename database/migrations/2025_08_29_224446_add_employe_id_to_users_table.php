@@ -12,7 +12,7 @@ return new class extends Migration
             $table->unsignedBigInteger('employe_id')->nullable()->after('id');
             $table->foreign('employe_id')
                   ->references('id')
-                  ->on('employes')
+                  ->on('employees')
                   ->onDelete('set null');
         });
     }

@@ -27,7 +27,7 @@ class NotificationTache extends Model
     // Relations
     public function destinataire()
     {
-        return $this->belongsTo(Employe::class, 'destinataire_id');
+        return $this->belongsTo(Employee::class, 'destinataire_id');
     }
 
     public function tache()

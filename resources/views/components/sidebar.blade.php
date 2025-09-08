@@ -1,7 +1,7 @@
  <!-- Sidebar -->
 <div class="sidebar position-fixed top-0 start-0 h-100 bg-white border-end" style="width: 250px; z-index: 1000;">
     <div class="p-3">
-        <h4 class="mb-1">ERP System</h4>
+        <h4 class="mb-1">Marine Agency</h4>
         <small class="text-muted">Admin</small>
     </div>
     <hr class="mx-3">
@@ -23,11 +23,6 @@
             <i class="bi bi-receipt me-2"></i> Achats
         </a>
         <a href="{{ route('rh.paid.index') }}" class="nav-link text-dark {{ request()->routeIs('employes') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
-            <i class="bi bi-people me-2"></i> Employés
-        </a>
-       
-        <!-- Employés avec badge -->
-        <a href="{{ route('employes.index') }}" class="nav-link text-dark {{ request()->routeIs('employes.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}">
             <div class="d-flex justify-content-between align-items-center">
                 <span>
                     <i class="bi bi-people me-2"></i> Employés
@@ -37,7 +32,6 @@
                 @endif
             </div>
         </a>
-        
         <!-- Notes de frais avec badge notifications -->
         <a href="{{ route('notes-frais.index') }}" class="nav-link text-dark {{ request()->routeIs('notes-frais.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}">
             <div class="d-flex justify-content-between align-items-center">
@@ -75,6 +69,9 @@
         </a>
             <a href="{{ route('facture_avoirs.index') }}" class="nav-link text-dark {{ request()->routeIs('facture_avoirs.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
                 <i class="bi bi-cash-coin me-2"></i> Factures Avoir
+            </a>
+            <a href="{{ route('pourboires.index') }}" class="nav-link text-dark {{ request()->routeIs('pourboires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+                <i class="bi bi-cash-stack me-2"></i> Pourboires
             </a>
     </nav>
 

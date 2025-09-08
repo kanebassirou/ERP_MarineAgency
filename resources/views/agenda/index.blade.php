@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid" style="margin-left: 250px; padding: 20px;">
+<div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2><i class="bi bi-calendar3 me-2"></i>Agenda des Tâches</h2>
         <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#nouvelleTacheModal">
@@ -56,7 +56,7 @@
                         <span class="badge bg-light text-dark">{{ count($taches['en_attente']) }}</span>
                     </h5>
                 </div>
-                <div class="card-body p-2" id="colonne-en-attente" data-statut="en_attente" style="min-height: 500px; max-height: 600px; overflow-y: auto;">
+                <div class="card-body kanban-col p-2" id="colonne-en-attente" data-statut="en_attente">
                     @foreach($taches['en_attente'] as $tache)
                         <div class="card tache-card mb-2" data-tache-id="{{ $tache->id }}" draggable="true">
                             <div class="card-body p-3">
@@ -101,7 +101,7 @@
                         <span class="badge bg-light text-dark">{{ count($taches['en_cours']) }}</span>
                     </h5>
                 </div>
-                <div class="card-body p-2" id="colonne-en-cours" data-statut="en_cours" style="min-height: 500px; max-height: 600px; overflow-y: auto;">
+                <div class="card-body kanban-col p-2" id="colonne-en-cours" data-statut="en_cours">
                     @foreach($taches['en_cours'] as $tache)
                         <div class="card tache-card mb-2" data-tache-id="{{ $tache->id }}" draggable="true">
                             <div class="card-body p-3">
@@ -146,7 +146,7 @@
                         <span class="badge bg-light text-dark">{{ count($taches['terminee']) }}</span>
                     </h5>
                 </div>
-                <div class="card-body p-2" id="colonne-terminee" data-statut="terminee" style="min-height: 500px; max-height: 600px; overflow-y: auto;">
+                <div class="card-body kanban-col p-2" id="colonne-terminee" data-statut="terminee">
                     @foreach($taches['terminee'] as $tache)
                         <div class="card tache-card mb-2" data-tache-id="{{ $tache->id }}" draggable="true">
                             <div class="card-body p-3">
@@ -282,6 +282,30 @@
 .priorite-normale { border-left-color: #007bff !important; }
 .priorite-haute { border-left-color: #ffc107 !important; }
 .priorite-urgente { border-left-color: #dc3545 !important; }
+
+/* Les colonnes grandissent librement (pas de scroll interne) */
+.kanban-col {
+  max-height: none;
+  overflow: visible;
+}
+
+/* Quand la colonne est vide : on affiche une zone de drop confortable */
+.kanban-col.is-empty {
+  min-height: 140px;            /* juste pour attraper le drop */
+  border: 2px dashed #dee2e6;
+  background: #f8f9fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Petit message (optionnel) */
+.kanban-col.is-empty::after {
+  content: "Déposez des tâches ici";
+  color: #6c757d;
+  font-size: .9rem;
+}
+
 </style>
 @endpush
 
@@ -661,6 +685,78 @@ function showAlert(type, message) {
         $('.alert').fadeOut();
     }, 5000);
 }
+
+function refreshEmptyStates() {
+  $('.kanban-col').each(function () {
+    const isEmpty = $(this).find('.tache-card').length === 0;
+    $(this).toggleClass('is-empty', isEmpty);
+  });
+}
+
+$(document).ready(function () {
+  initDragAndDrop();
+  $('#formNouvelleTache').on('submit', function (e) {
+    e.preventDefault();
+    creerTache();
+  });
+
+  // Au chargement initial
+  refreshEmptyStates();
+});
+
+// Après un drop, on met à jour l’état “empty”
+function handleDrop(e) {
+  e.preventDefault();
+  this.classList.remove('dragover');
+
+  const tacheId = e.dataTransfer.getData('text/plain');
+  const nouveauStatut = this.dataset.statut;
+  const tacheElement = document.querySelector(`[data-tache-id="${tacheId}"]`);
+
+  if (tacheElement) {
+    this.appendChild(tacheElement);
+    refreshEmptyStates(); // <<< important
+    mettreAJourStatut(tacheId, nouveauStatut);
+  }
+  return false;
+}
+
+// Quand on supprime une tâche, rafraîchir aussi
+function supprimerTache(tacheId) {
+  if (confirm('Êtes-vous sûr de vouloir supprimer cette tâche ?')) {
+    $.ajax({
+      url: `/agenda/taches/${tacheId}`,
+      method: 'DELETE',
+      headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+      success: function (response) {
+        if (response.success) {
+          const $card = $(`[data-tache-id="${tacheId}"]`);
+          $card.remove();
+          refreshEmptyStates(); // <<< important
+          showAlert('success', response.message);
+        } else {
+          showAlert('error', response.message);
+        }
+      },
+      error: function (xhr) {
+        console.error('Erreur suppression:', xhr);
+        showAlert('error', 'Erreur lors de la suppression');
+      }
+    });
+  }
+}
+
+// Et après MAJ statut (tu as déjà cette fonction), on ajoute :
+function mettreAJourInterfaceApresChangement(tacheId, nouveauStatut, tacheData) {
+  mettreAJourCompteurs();
+  const $tacheCard = $(`.tache-card[data-tache-id="${tacheId}"]`);
+  if ($tacheCard.length > 0 && tacheData) {
+    mettreAJourCarteTache($tacheCard, tacheData, nouveauStatut);
+  }
+  initDragAndDrop();
+  refreshEmptyStates(); // <<< important
+}
+
 </script>
 @endpush
 @endsection

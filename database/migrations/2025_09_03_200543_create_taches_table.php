@@ -26,7 +26,7 @@ return new class extends Migration
             $table->unsignedBigInteger('assigneur_id'); // User qui assigne la tâche
             
             // Foreign keys
-            $table->foreign('employe_id')->references('id')->on('employes')->onDelete('cascade');
+            $table->foreign('employe_id')->references('id')->on('employees')->onDelete('cascade');
             $table->foreign('assigneur_id')->references('id')->on('users')->onDelete('cascade'); // USERS pas employes
             
             $table->timestamps();

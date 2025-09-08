@@ -3,6 +3,7 @@
 use App\Http\Controllers\ContractTypeController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\ContractController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -38,44 +39,12 @@ Route::prefix('employees')->group(function () {
 });
 
 
-
-
-Route::prefix('agenda')->group(function () {
-    // API pour les notifications
-    Route::get('/notifications/{userId}', [AgendaController::class, 'getNotifications']);
-    Route::patch('/notifications/{notification}/lire', [AgendaController::class, 'marquerNotificationLue']);
-    
-    // API pour obtenir les tâches par statut
-    Route::get('/taches/statut/{statut}', function($statut) {
-        return response()->json(
-            \App\Models\Tache::with(['employe', 'assigneur'])
-                ->where('statut', $statut)
-                ->get()
-        );
-    });
-    
-    // API pour obtenir les tâches d'un employé
-    Route::get('/taches/employe/{employeId}', function($employeId) {
-        return response()->json(
-            \App\Models\Tache::with(['employe', 'assigneur'])
-                ->where('employe_id', $employeId)
-                ->get()
-        );
-    });
-    
-    // Statistiques en temps réel
-    Route::get('/stats', function() {
-        return response()->json([
-            'total' => \App\Models\Tache::count(),
-            'en_attente' => \App\Models\Tache::where('statut', 'en_attente')->count(),
-            'en_cours' => \App\Models\Tache::where('statut', 'en_cours')->count(),
-            'terminee' => \App\Models\Tache::where('statut', 'terminee')->count(),
-            'par_priorite' => [
-                'basse' => \App\Models\Tache::where('priorite', 'basse')->count(),
-                'normale' => \App\Models\Tache::where('priorite', 'normale')->count(),
-                'haute' => \App\Models\Tache::where('priorite', 'haute')->count(),
-                'urgente' => \App\Models\Tache::where('priorite', 'urgente')->count(),
-            ]
-        ]);
-    });
+Route::prefix('rh-paie/contracts')->group(function () {
+    Route::get('/', [ContractController::class, 'index']);
+    Route::get('/{id}', [ContractController::class, 'show']);
+    Route::post('/', [ContractController::class, 'store']);
+    Route::put('/{id}', [ContractController::class, 'update']);
+    Route::delete('/{id}', [ContractController::class, 'destroy']);
 });
+
+

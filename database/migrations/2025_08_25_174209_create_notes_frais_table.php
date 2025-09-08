@@ -13,7 +13,7 @@ return new class extends Migration
             $table->id();
             $table->string('numero')->unique();
             $table->date('date');
-            $table->foreignId('employe_id')->constrained('employes')->onDelete('cascade');
+            $table->foreignId('employe_id')->constrained('employees')->onDelete('cascade');
             $table->text('objet')->nullable(); // Objet général de la note
             $table->text('description')->nullable();
         

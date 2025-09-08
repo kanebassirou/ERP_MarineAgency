@@ -1,5 +1,4 @@
 <?php
-// database/migrations/2024_01_01_000001_create_employes_table.php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -7,31 +6,37 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up()
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
     {
-          Schema::create('employes', function (Blueprint $table) {
+        Schema::create('employees', function (Blueprint $table) {
             $table->id();
+            $table->string('matricule')->unique();
             $table->string('nom');
             $table->string('prenom');
-            $table->string('email')->unique();
+            $table->string('email')->unique()->nullable();
             $table->string('telephone')->nullable();
-            $table->string('poste')->nullable();
-            $table->string('departement')->nullable();
-            $table->date('date_embauche')->nullable();
-            $table->decimal('salaire', 10, 2)->nullable();
-            $table->string('numero_employe')->unique();
+            $table->date('date_naissance')->nullable();
+            $table->date('date_arrivee');
+            $table->date('date_depart')->nullable();
+            $table->decimal('salaire_base', 12, 2)->default(0);
+            $table->boolean('statut')->default(true);
             $table->boolean('actif')->default(true);
             $table->timestamps();
         });
     }
 
-    public function down()
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
     {
-        Schema::dropIfExists('employes');
+        Schema::dropIfExists('employees');
     }
-
-    // Relations pour l'agenda
-    public function tachesAssignees()
+     // Relations pour l'agenda
+     public function tachesAssignees()
     {
         return $this->hasMany(Tache::class, 'employe_id');
     }
@@ -83,4 +88,5 @@ return new class extends Migration
     {
         return $this->getNotificationsNonLues()->count();
     }
+
 };

@@ -24,7 +24,7 @@ return new class extends Migration
             
             // Relations
             $table->foreignId('destinataire_id')
-                  ->constrained('employes')
+                  ->constrained('employees')
                   ->onDelete('cascade');
                   
             $table->foreignId('tache_id')

@@ -112,6 +112,8 @@ Route::get('/billetterie', function () {
 
 Route::get('/avance-sur-salaire', [AdvancesController::class, 'index'])->name('advances.salary.index');
 Route::get('/demande-de-congé', [LeavesController::class, 'index'])->name('request.leave.index');
+Route::get('/demande', [LeavesController::class, 'create'])->name('request.leave.create');
+
 
 
 

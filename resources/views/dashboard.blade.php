@@ -17,6 +17,20 @@
 
         <!-- Scrollable Content Area -->
         <div class="content-area p-4" style="margin-top: 80px; min-height: calc(100vh - 80px);">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">{{ $periode_label ?? 'Tableau de bord' }}</h5>
+                <form method="get" action="{{ route('dashboard') }}" class="d-flex align-items-center gap-2">
+                    <select name="periode" class="form-select form-select-sm" onchange="this.form.submit()" style="width: 180px;">
+                        <option value="semaine" {{ ($periode ?? '') === 'semaine' ? 'selected' : '' }}>Semaine</option>
+                        <option value="mois" {{ ($periode ?? 'mois') === 'mois' ? 'selected' : '' }}>Mois</option>
+                        <option value="trimestre" {{ ($periode ?? '') === 'trimestre' ? 'selected' : '' }}>Trimestre</option>
+                        <option value="annee" {{ ($periode ?? '') === 'annee' ? 'selected' : '' }}>Année</option>
+                    </select>
+                    <noscript>
+                        <button type="submit" class="btn btn-sm btn-primary">Filtrer</button>
+                    </noscript>
+                </form>
+            </div>
             <!-- Stat Cards -->
             <div class="row g-3 mb-4">
                 <div class="col-md-3">
@@ -32,6 +46,10 @@
                             @else
                                 <small class="text-muted">Pas de comparaison</small>
                             @endif
+                            <div class="mt-2 d-flex gap-2">
+                                <span class="badge bg-success">Paiements: {{ number_format($stats['ventes']['paiements_mois'] ?? 0, 0, ',', ' ') }}</span>
+                                <span class="badge bg-secondary">Pourboires: {{ number_format($stats['ventes']['pourboires_mois'] ?? 0, 0, ',', ' ') }}</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -61,6 +79,12 @@
                             <small class="{{ ($stats['factures']['en_retard'] ?? 0) > 0 ? 'text-danger' : 'text-muted' }}">
                                 En retard: {{ $stats['factures']['en_retard'] ?? 0 }}
                             </small>
+                            <div>
+                                <small class="text-muted">Impayées 30j+: {{ $stats['factures']['impayees_30j'] ?? 0 }}</small>
+                            </div>
+                            <div>
+                                <small class="text-muted">Montant en retard: {{ number_format($stats['factures']['montant_en_retard'] ?? 0, 0, ',', ' ') }} FCFA</small>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -71,17 +95,47 @@
                 <h6 class="mb-3">
                     <i class="bi bi-exclamation-triangle text-warning me-2"></i> Alertes système
                 </h6>
-                <div class="alert alert-danger d-flex justify-content-between align-items-center">
-                    <span>5 produits en rupture de stock</span>
-                    <span class="badge bg-danger">Urgent</span>
+                <a href="{{ route('stocks.index', ['statut' => 'rupture']) }}" class="text-decoration-none">
+                    <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+                        <span>{{ $stats['alerts']['stocks_rupture'] ?? 0 }} produits en rupture de stock</span>
+                        <span class="badge bg-danger">Voir</span>
+                    </div>
+                </a>
+                <a href="{{ route('stocks.index') }}?expirant=60" class="text-decoration-none">
+                    <div class="alert alert-warning d-flex justify-content-between align-items-center" role="alert">
+                        <span>{{ $stats['alerts']['stocks_expirant'] ?? 0 }} produits expirent dans 60 jours</span>
+                        <span class="badge bg-warning text-dark">Voir</span>
+                    </div>
+                </a>
+                <a href="{{ route('factures.index') }}?filtre=en_retard_30" class="text-decoration-none">
+                    <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+                        <span>{{ $stats['factures']['impayees_30j'] ?? 0 }} factures impayées depuis 30 jours</span>
+                        <span class="badge bg-danger">Voir</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Graphiques: CA et Encaissements -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">Chiffre d'affaires</span>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="chartCA" height="120"></canvas>
+                        </div>
+                    </div>
                 </div>
-                <div class="alert alert-warning d-flex justify-content-between align-items-center">
-                    <span>12 produits expirent dans 2 mois</span>
-                    <span class="badge bg-warning text-dark">Moyen</span>
-                </div>
-                <div class="alert alert-danger d-flex justify-content-between align-items-center">
-                    <span>8 factures impayées depuis 30 jours</span>
-                    <span class="badge bg-danger">Urgent</span>
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">Encaissements</span>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="chartEnc" height="120"></canvas>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -134,75 +188,163 @@
                     <h6 class="mb-0 fw-bold">Activités récentes</h6>
                 </div>
                 <div class="list-group list-group-flush">
-                    <div class="list-group-item d-flex justify-content-between align-items-center" style="background-color: #e9f9ee">
-                        <div>
-                            <i class="bi bi-graph-up text-success me-2"></i> Vente de 15,000 FCFA - Boutique Centre-ville
+                    @forelse(($recentActivities ?? []) as $act)
+                        @php
+                            $bg = match($act['style']){
+                                'success' => '#e9f9ee',
+                                'primary' => '#eef4ff',
+                                'warning' => '#fff6e9',
+                                'info' => '#e9f3ff',
+                                default => '#f8f9fa'
+                            };
+                            $icon = match($act['type']){
+                                'paiement' => 'bi-cash-coin text-success',
+                                'facture' => 'bi-receipt text-primary',
+                                'mouvement' => 'bi-box text-info',
+                                default => 'bi-info-circle'
+                            };
+                        @endphp
+                        <div class="list-group-item d-flex justify-content-between align-items-center" style="background-color: {{ $bg }}">
+                            <div>
+                                <i class="bi {{ $icon }} me-2"></i> {{ $act['text'] }}
+                            </div>
+                            <small class="text-muted">{{ \Carbon\Carbon::parse($act['date'])->diffForHumans() }}</small>
                         </div>
-                        <small class="text-muted">Il y a 5 min</small>
-                    </div>
-                    <div class="list-group-item d-flex justify-content-between align-items-center" style="background-color: #eef4ff">
-                        <div>
-                            <i class="bi bi-box text-primary me-2"></i> Réception stock - Magasin principal (50 articles)
+                    @empty
+                        <div class="list-group-item">
+                            <small class="text-muted">Aucune activité récente</small>
                         </div>
-                        <small class="text-muted">Il y a 1h</small>
-                    </div>
-                    <div class="list-group-item d-flex justify-content-between align-items-center" style="background-color: #fff6e9">
-                        <div>
-                            <i class="bi bi-exclamation-triangle text-warning me-2"></i> Alerte stock faible - Produit XYZ (5 unités restantes)
-                        </div>
-                        <small class="text-muted">Il y a 2h</small>
-                    </div>
+                    @endforelse
                 </div>
             </div>
 
-            <!-- Contenu supplémentaire pour démontrer le scroll -->
-            <div class="mt-4">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-transparent">
-                        <h6 class="mb-0 fw-bold">Données supplémentaires</h6>
+
+            <!-- Sections utiles -->
+            <div class="row g-3 mt-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">Top clients ({{ $periode_label ?? '' }})</span>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            @forelse(($topClients ?? []) as $cli)
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span class="text-truncate" style="max-width: 65%" title="{{ $cli->client }}">{{ $cli->client ?? '—' }}</span>
+                                    <span class="fw-semibold">{{ number_format((float)$cli->total, 0, ',', ' ') }} FCFA</span>
+                                </div>
+                            @empty
+                                <div class="list-group-item"><small class="text-muted">Aucune donnée</small></div>
+                            @endforelse
+                        </div>
                     </div>
-                    <div class="card-body">
-                        <p class="text-muted">Cette section démontre que le contenu peut scroller. Ajoutez plus de contenu ici pour voir le comportement de scroll.</p>
-                        
-                        <!-- Répéter quelques cartes pour créer du contenu -->
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <div class="card border-0 shadow-sm">
-                                    <div class="card-body">
-                                        <h6 class="card-title">Section 1</h6>
-                                        <p class="card-text text-muted">Contenu supplémentaire pour démontrer le scroll.</p>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">À réapprovisionner</span>
+                            <a href="{{ route('stocks.index', ['statut' => 'stock_faible']) }}" class="small">Voir tout</a>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            @forelse(($lowStocks ?? []) as $s)
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span class="text-truncate" style="max-width: 60%" title="{{ $s->nom_produit }}">{{ $s->nom_produit }}</span>
+                                    <span class="badge bg-warning text-dark">{{ (int)$s->quantite_actuelle }} / {{ (int)$s->quantite_min }}</span>
+                                </div>
+                            @empty
+                                <div class="list-group-item"><small class="text-muted">Rien à signaler</small></div>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">Derniers devis</span>
+                            <a href="{{ route('devis.index') }}" class="small">Voir tout</a>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            @forelse(($recentDevis ?? []) as $d)
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div class="me-2 text-truncate" style="max-width: 60%">
+                                        <div class="fw-semibold">{{ $d->numero ?? '—' }}</div>
+                                        <small class="text-muted">{{ $d->client ?? '' }}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="fw-semibold">{{ number_format((float)$d->montant, 0, ',', ' ') }} FCFA</div>
+                                        <small class="text-muted">{{ \Carbon\Carbon::parse($d->created_at)->diffForHumans() }}</small>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="card border-0 shadow-sm">
-                                    <div class="card-body">
-                                        <h6 class="card-title">Section 2</h6>
-                                        <p class="card-text text-muted">Contenu supplémentaire pour démontrer le scroll.</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="card border-0 shadow-sm">
-                                    <div class="card-body">
-                                        <h6 class="card-title">Section 3</h6>
-                                        <p class="card-text text-muted">Contenu supplémentaire pour démontrer le scroll.</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="card border-0 shadow-sm">
-                                    <div class="card-body">
-                                        <h6 class="card-title">Section 4</h6>
-                                        <p class="card-text text-muted">Contenu supplémentaire pour démontrer le scroll.</p>
-                                    </div>
-                                </div>
-                            </div>
+                            @empty
+                                <div class="list-group-item"><small class="text-muted">Aucun devis récent</small></div>
+                            @endforelse
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        (function(){
+            const labels = @json($charts['labels'] ?? []);
+            const caData = @json($charts['ca'] ?? []);
+            const encData = @json($charts['encaissements'] ?? []);
+
+            const fmt = (v) => new Intl.NumberFormat('fr-FR').format(v || 0);
+
+            if (document.getElementById('chartCA')) {
+                new Chart(document.getElementById('chartCA'), {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: "CA (FCFA)",
+                            data: caData,
+                            borderColor: '#0d6efd',
+                            backgroundColor: 'rgba(13,110,253,0.1)',
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { ticks: { callback: (v) => fmt(v) } }
+                        },
+                        plugins: {
+                            legend: { display: true }
+                        }
+                    }
+                });
+            }
+
+            if (document.getElementById('chartEnc')) {
+                new Chart(document.getElementById('chartEnc'), {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: "Encaissements (FCFA)",
+                            data: encData,
+                            backgroundColor: 'rgba(25,135,84,0.4)',
+                            borderColor: '#198754'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { ticks: { callback: (v) => fmt(v) } }
+                        },
+                        plugins: {
+                            legend: { display: true }
+                        }
+                    }
+                });
+            }
+        })();
+    </script>
 </body>
 </html>

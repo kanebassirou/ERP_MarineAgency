@@ -34,6 +34,14 @@ class StockController extends Controller
             }
         }
 
+        // Filtre produits expirant dans N jours
+        if ($request->filled('expirant')) {
+            $jours = (int) $request->get('expirant', 60);
+            $limite = now()->addDays(max(1, $jours));
+            $query->whereNotNull('date_expiration')
+                  ->whereDate('date_expiration', '<=', $limite);
+        }
+
         // Recherche
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;

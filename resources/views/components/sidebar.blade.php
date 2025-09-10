@@ -1,4 +1,4 @@
-je <!-- Sidebar -->
+ <!-- Sidebar -->
 <div class="sidebar position-fixed top-0 start-0 h-100 bg-white border-end" style="width: 250px; z-index: 1000;">
     <div class="p-3">
         <h4 class="mb-1">Marine Agency</h4>
@@ -22,9 +22,56 @@ je <!-- Sidebar -->
         <a href="{{ route('achats.index') }}" class="nav-link text-dark {{ request()->routeIs('achats.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-receipt me-2"></i> Achats
         </a>
-        <a href="{{ route('rh.paid.index') }}" class="nav-link text-dark {{ request()->routeIs('employes') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
-            <i class="bi bi-people me-2"></i> Employés
-        </a>
+
+
+
+
+
+
+
+        <li class="nav-item">
+            <a class="nav-link d-flex justify-content-between align-items-center text-dark
+        {{ request()->routeIs('rh-paie.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}"
+               data-bs-toggle="collapse" href="#rhPaieMenu" role="button" aria-expanded="{{ request()->routeIs('rh-paie.*') ? 'true' : 'false' }}" aria-controls="rhPaieMenu">
+
+        <span>
+            <i class="bi bi-briefcase me-2"></i> RH-Paie
+        </span>
+                <i class="bi bi-chevron-down small"></i>
+            </a>
+
+            <div class="collapse {{ request()->routeIs('rh-paie.*') ? 'show' : '' }}" id="rhPaieMenu">
+                <ul class="nav flex-column ms-4">
+                    <li class="nav-item">
+                        <a href="{{ route('employees.index') }}"
+                           class="nav-link text-dark {{ request()->routeIs('admin.employees.*') ? 'active' : '' }}">
+                            <i class="bi bi-people me-2"></i> Employés
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href=""
+                           class="nav-link text-dark {{ request()->routeIs('admin.contracts.*') ? 'active' : '' }}">
+                            <i class="bi bi-file-text me-2"></i> Contrats
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href=""
+                           class="nav-link text-dark {{ request()->routeIs('admin.contract-types.*') ? 'active' : '' }}">
+                            <i class="bi bi-card-list me-2"></i> Types de contrat
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </li>
+
+
+
+
+
+
+
+
+
         <a href="#" class="nav-link text-dark {{ request()->routeIs('notes-frais') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-receipt-cutoff me-2"></i> Notes de frais
         </a>

@@ -8,111 +8,111 @@ use Illuminate\Support\Facades\Log; // 👈 Import du logger
 
 class EmployeeController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        try {
-            return response()->json(Employee::all());
-        } catch (\Exception $e) {
-            Log::error("Erreur lors du chargement des employés : " . $e->getMessage(), [
-                'trace' => $e->getTraceAsString()
-            ]);
-            return response()->json(['success' => false, 'message' => 'Erreur serveur'], 500);
-        }
+        $employees = Employee::orderBy('id', 'desc')->get();
+        return view('rh-paie.employee.index', compact('employees'));
     }
 
-    public function show($id)
-    {
-        try {
-            $employee = Employee::find($id);
-            if (!$employee) {
-                Log::warning("Employé non trouvé (id=$id)");
-                return response()->json(['success' => false, 'message' => 'Employé non trouvé'], 404);
-            }
-            return response()->json($employee);
-        } catch (\Exception $e) {
-            Log::error("Erreur show employé $id : " . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Erreur serveur'], 500);
-        }
+    public function create(){
+        return view('rh-paie.employee.create');
     }
 
     public function store(Request $request)
     {
-        try {
-            $request->validate([
-                'matricule' => 'required|unique:employees,matricule',
-                'nom' => 'required',
-                'prenom' => 'required',
-                'email' => 'nullable|email|unique:employees,email',
-                'telephone' => 'nullable|string',
-                'date_naissance' => 'nullable|date',
-                'date_arrivee' => 'required|date',
-                'date_depart' => 'nullable|date',
-                'salaire_base' => 'nullable|numeric',
-                'statut' => 'nullable|boolean',
-            ]);
+        $validated = $request->validate([
+            'matricule' => 'required|unique:employees,matricule',
+            'nom' => 'required|string|max:100',
+            'prenom' => 'required|string|max:100',
+            'email' => 'nullable|email|unique:employees,email',
+            'telephone' => 'nullable|string|max:50',
+            'date_naissance' => 'nullable|date',
+            'date_arrivee' => 'required|date',
+            'date_depart' => 'nullable|date',
+            'salaire_base' => 'nullable|numeric',
+            'statut' => 'nullable|boolean',
+        ]);
 
-            $employee = Employee::create($request->all());
+        $validated['statut'] = (bool) $request->statut;
+        Employee::create($validated);
 
-            return response()->json(['success' => true, 'message' => 'Employé créé avec succès', 'employee' => $employee]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            Log::warning("Erreur validation store employé : " . json_encode($e->errors()));
-            return response()->json(['success' => false, 'errors' => $e->errors()], 422);
-        } catch (\Exception $e) {
-            Log::error("Erreur store employé : " . $e->getMessage(), [
-                'trace' => $e->getTraceAsString()
-            ]);
-            return response()->json(['success' => false, 'message' => 'Erreur serveur'], 500);
-        }
+        return redirect()->back()->with('success', 'Employé créer avec succès');
+
+//        return response()->json([
+//            'success' => true,
+//            'message' => __('Employé créé avec succès'),
+//            'data' => $employee
+//        ]);
     }
 
-    public function update(Request $request, $id)
+    public function edit(Employee $employee)
     {
-        try {
-            $employee = Employee::find($id);
-            if (!$employee) {
-                Log::warning("Tentative de modification employé inexistant (id=$id)");
-                return response()->json(['success' => false, 'message' => 'Employé non trouvé'], 404);
-            }
-
-            $request->validate([
-                'matricule' => 'required|unique:employees,matricule,' . $employee->id,
-                'nom' => 'required',
-                'prenom' => 'required',
-                'email' => 'nullable|email|unique:employees,email,' . $employee->id,
-                'telephone' => 'nullable|string',
-                'date_naissance' => 'nullable|date',
-                'date_arrivee' => 'required|date',
-                'date_depart' => 'nullable|date',
-                'salaire_base' => 'nullable|numeric',
-                'statut' => 'nullable|boolean',
-            ]);
-
-            $employee->update($request->all());
-
-            return response()->json(['success' => true, 'message' => 'Employé mis à jour', 'employee' => $employee]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            Log::warning("Erreur validation update employé $id : " . json_encode($e->errors()));
-            return response()->json(['success' => false, 'errors' => $e->errors()], 422);
-        } catch (\Exception $e) {
-            Log::error("Erreur update employé $id : " . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Erreur serveur'], 500);
-        }
+        return view('rh-paie.employee.edit', compact('employee'));
     }
 
-    public function destroy($id)
+    public function update(Request $request, Employee $employee)
     {
-        try {
-            $employee = Employee::find($id);
-            if (!$employee) {
-                Log::warning("Tentative suppression employé inexistant (id=$id)");
-                return response()->json(['success' => false, 'message' => 'Employé non trouvé'], 404);
-            }
+        $validated = $request->validate([
+            'matricule' => 'required|unique:employees,matricule,' . $employee->id,
+            'nom' => 'required|string|max:100',
+            'prenom' => 'required|string|max:100',
+            'email' => 'nullable|email|unique:employees,email,' . $employee->id,
+            'telephone' => 'nullable|string|max:50',
+            'date_naissance' => 'nullable|date',
+            'date_arrivee' => 'required|date',
+            'date_depart' => 'nullable|date',
+            'salaire_base' => 'nullable|numeric',
+            'statut' => 'nullable|boolean',
+        ]);
 
-            $employee->delete();
-            return response()->json(['success' => true, 'message' => 'Employé supprimé']);
+        $validated['statut'] = $request->has('statut');
+
+        $employee->update($validated);
+
+        return redirect()->route('employees.index')->with('success', 'Employé mis à jour avec succès');
+    }
+
+    public function destroy(Employee $employee)
+    {
+        $employee->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => __('Employé supprimé avec succès')
+        ]);
+    }
+
+    public function bulkDelete(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'exists:employees,id'
+        ]);
+
+        Employee::whereIn('id', $validated['ids'])->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => __('Employés sélectionnés supprimés avec succès')
+        ]);
+    }
+
+    public function export()
+    {
+        return Excel::download(new EmployeesExport, 'employees.xlsx');
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls,csv'
+        ]);
+
+        try {
+            Excel::import(new EmployeesImport, $request->file('file'));
+            return response()->json(['message' => __('Employés importés avec succès')]);
         } catch (\Exception $e) {
-            Log::error("Erreur suppression employé $id : " . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Erreur serveur'], 500);
+            return response()->json(['message' => __('Erreur lors de l\'import')], 422);
         }
     }
 }

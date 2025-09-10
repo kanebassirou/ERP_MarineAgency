@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdvancesController;
+use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeavesController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
@@ -474,7 +475,17 @@ require __DIR__ . '/auth.php';
 
 
 
-Route::get('/rh-paie', [RhPaieController::class, 'index'])->name('rh.paid.index');
+
+Route::prefix('rh-paie')->group(function () {
+    Route::get('/employee', [EmployeeController::class, 'index'])->name('employees.index');
+    Route::get('/employee/create', [EmployeeController::class, 'create'])->name('employees.create');
+    Route::post('/employee', [EmployeeController::class, 'store'])->name('employees.store');
+    Route::get('/employee/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
+    Route::put('/employee/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
+    Route::delete('/employee/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
+});
+
+
 
 require __DIR__.'/auth.php';
 

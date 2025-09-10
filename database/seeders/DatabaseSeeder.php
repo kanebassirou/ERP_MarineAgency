@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             FournisseurSeeder::class,
             AchatSeeder::class,
+            ComptabiliteSeeder::class,
         ]);
     }
 }

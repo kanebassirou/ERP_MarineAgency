@@ -1,13 +1,14 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DevisController;
 use App\Http\Controllers\FournisseurController;
 use App\Http\Controllers\AchatController;
 use App\Http\Controllers\ServicesAchatController;
 use App\Http\Controllers\NoteFraisController;
-use App\Http\Controllers\EmployeController;
+use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\TypeDepenseController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\AgendaController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\ObservationController;
 
 use App\Http\Controllers\FactureAvoirController;
 use App\Http\Controllers\PourboireController;
+use App\Http\Controllers\AccountingController;
 
 use App\Http\Controllers\RhPaieController;
 
@@ -36,6 +38,7 @@ use App\Http\Controllers\RhPaieController;
 | Here is where you can register web routes for your application. These
 | routes are loaded by the RouteServiceProvider and all of them will
 | be assigned to the "web" middleware group. Make something great!
+use App\Http\Controllers\AccountingController;
 |
 */
 
@@ -71,6 +74,7 @@ Route::get('/test-achat', function () {
 })->name('test.achat');
 
 // Route de test simple pour l'ajout d'achat
+
 Route::post('/test-achat-store', function (Illuminate\Http\Request $request) {
     try {
         // Validation simple
@@ -122,14 +126,21 @@ Route::get('/billetterie', function () {
 
 
 Route::middleware('auth')->group(function () {
+    // Comptabilité
+    Route::get('/comptabilite', [AccountingController::class, 'index'])->name('comptabilite.index');
+    Route::get('/comptabilite/grand-livre', [App\Http\Controllers\EtatsComptablesController::class, 'grandLivre'])->name('comptabilite.grand-livre');
+    Route::get('/comptabilite/balance', [App\Http\Controllers\EtatsComptablesController::class, 'balance'])->name('comptabilite.balance');
+    Route::get('/comptabilite/journal-general', [App\Http\Controllers\EtatsComptablesController::class, 'journalGeneral'])->name('comptabilite.journal-general');
+    Route::get('/comptabilite/bilan', [App\Http\Controllers\EtatsComptablesController::class, 'bilan'])->name('comptabilite.bilan');
+    Route::get('/comptabilite/compte-resultat', [App\Http\Controllers\EtatsComptablesController::class, 'compteResultat'])->name('comptabilite.compte-resultat');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
 // Routes pour les employés
 Route::middleware(['auth'])->group(function () {
-    Route::resource('employes', EmployeController::class);
-    Route::patch('/employes/{employe}/toggle-status', [EmployeController::class, 'toggleStatus'])->name('employes.toggle-status');
+    Route::resource('employes', EmployeeController::class);
+    Route::patch('/employes/{employe}/toggle-status', [EmployeeController::class, 'toggleStatus'])->name('employes.toggle-status');
 });
 
 // Routes pour les types de dépenses
@@ -143,7 +154,7 @@ Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
 // Routes pour les notes de frais
     // Routes CRUD de base
     // Route::resource('notes-frais', NoteFraisController::class);
-    
+
    // Routes pour les notes de frais
     Route::prefix('notes-frais')->name('notes-frais.')->group(function () {
         Route::get('/', [NoteFraisController::class, 'index'])->name('index');
@@ -155,13 +166,13 @@ Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
         Route::delete('/{noteFrai}', [NoteFraisController::class, 'destroy'])->name('destroy');
          Route::get('depenses/{depense}/justificatif/voir', [NoteFraisController::class, 'voirJustificatif'])
         ->name('depenses.voir-justificatif');
-    
+
         // Actions spéciales
         Route::post('/{noteFrais}/soumettre', [NoteFraisController::class, 'soumettre'])->name('soumettre');
         Route::post('/{noteFrais}/valider', [NoteFraisController::class, 'valider'])->name('valider');
         Route::post('/{noteFrais}/refuser', [NoteFraisController::class, 'refuser'])->name('refuser');
         Route::post('/{noteFrais}/rembourser', [NoteFraisController::class, 'rembourser'])->name('rembourser');
-        
+
     });
 
     Route::prefix('notifications')->name('notifications.')->group(function () {
@@ -174,7 +185,7 @@ Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
 });
     // Routes AJAX pour les formulaires dynamiques
     Route::get('/api/employes/search', function(Request $request) {
-        $employes = \App\Models\Employe::where('actif', true)
+        $employes = \App\Models\Employee::where('actif', true)
             ->where(function($query) use ($request) {
                 $query->where('nom', 'like', '%' . $request->q . '%')
                       ->orWhere('prenom', 'like', '%' . $request->q . '%')
@@ -190,7 +201,7 @@ Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
                     'poste' => $employe->poste
                 ];
             });
-        
+
         return response()->json($employes);
     })->name('api.employes.search');
 
@@ -407,7 +418,7 @@ Route::prefix('navires')->name('navires.')->group(function () {
 
     // Routes pour les horaires (CRUD complet)
     Route::resource('horaires', HoraireController::class);
-    
+
     // Additional AJAX routes for horaires
     Route::get('/horaires/navire/{navire}', [HoraireController::class, 'getByNavire'])->name('horaires.by_navire');
     Route::patch('/horaires/{horaire}/status', [HoraireController::class, 'updateStatus'])->name('horaires.update_status');
@@ -415,7 +426,7 @@ Route::prefix('navires')->name('navires.')->group(function () {
 
     // Routes pour les observations et remarques opérationnelles (CRUD complet)
     Route::resource('observations', ObservationController::class);
-    
+
     // Additional AJAX routes for observations
     Route::get('/observations/navire/{navire}', [ObservationController::class, 'getByNavire'])->name('observations.by_navire');
     Route::get('/observations/date-range', [ObservationController::class, 'getByDateRange'])->name('observations.by_date_range');
@@ -453,7 +464,7 @@ Route::prefix('navires')->name('navires.')->group(function () {
 
 // Routes pour l'agenda des tâches
 Route::middleware(['auth', 'verified'])->group(function () {
-    
+
     // Routes agenda avec préfixe
     Route::prefix('agenda')->name('agenda.')->group(function () {
         Route::get('/', [AgendaController::class, 'index'])->name('index');
@@ -462,12 +473,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('/taches/{tache}/statut', [AgendaController::class, 'updateStatut'])->name('updateStatut');
         Route::delete('/taches/{tache}', [AgendaController::class, 'destroy'])->name('destroy');
     });
-    
+
     // Routes API pour les notifications (optionnel)
     Route::prefix('api/agenda')->name('api.agenda.')->group(function () {
         Route::get('/notifications/{userId}', [AgendaController::class, 'getNotifications'])->name('notifications');
         Route::patch('/notifications/{notification}/lire', [AgendaController::class, 'marquerNotificationLue'])->name('notification.lire');
-        
+
         // Statistiques temps réel
         Route::get('/stats', function() {
             return response()->json([
@@ -483,7 +494,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // Routes de test pour les emails (à supprimer en production)
 Route::middleware(['auth'])->group(function () {
-    
+
     // Test email basique
     Route::get('/test-email-basique', function() {
         try {
@@ -491,7 +502,7 @@ Route::middleware(['auth'])->group(function () {
                 $message->to(auth()->user()->email)
                         ->subject('Test Email ERP');
             });
-            
+
             return response()->json([
                 'success' => true,
                 'message' => 'Email de test envoyé à ' . auth()->user()->email
@@ -503,25 +514,25 @@ Route::middleware(['auth'])->group(function () {
             ]);
         }
     });
-    
+
     // Test email tâche assignée
     Route::get('/test-email-assignation', [AgendaController::class, 'testEmailAssignation']);
-    
+
     // Test email tâche terminée
     Route::get('/test-email-terminee', [AgendaController::class, 'testEmailTerminee']);
-    
+
     // Test complet création + terminaison
     Route::get('/test-email-complet', function() {
         try {
             $user = auth()->user();
-            $employe = \App\Models\Employe::where('actif', true)->whereNotNull('email')->first();
-            
+            $employe = \App\Models\Employee::where('actif', true)->whereNotNull('email')->first();
+
             if (!$employe) {
                 return response()->json([
                     'error' => 'Aucun employé actif avec email trouvé'
                 ]);
             }
-            
+
             // Créer tâche
             $tache = \App\Models\Tache::create([
                 'titre' => 'Test Complet ' . time(),
@@ -532,29 +543,29 @@ Route::middleware(['auth'])->group(function () {
                 'statut' => 'en_attente',
                 'date_assignation' => now()
             ]);
-            
+
             $tache->load(['employe', 'assigneur']);
-            
+
             // Email 1: Assignation
             Mail::to($tache->employe->email)->send(new \App\Mail\TacheAssignee($tache));
-            
+
             // Marquer comme terminée
             $tache->update([
                 'statut' => 'terminee',
                 'date_completion' => now()
             ]);
-            
+
             // Email 2: Terminée
             Mail::to($tache->assigneur->email)->send(new \App\Mail\TacheTerminee($tache));
-            
+
             // Nettoyer
             $tache->delete();
-            
+
             return response()->json([
                 'success' => true,
                 'message' => "Test complet réussi. Emails envoyés à {$employe->email} et {$user->email}"
             ]);
-            
+
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

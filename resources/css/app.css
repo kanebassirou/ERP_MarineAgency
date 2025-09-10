@@ -18,9 +18,145 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    line-height: 1.6;
     background-color: #f8f9fa;
-    overflow-x: hidden;
+}
+
+/* Styles personnalisés pour la comptabilité */
+.custom-border-color {
+    border-color: #0d6efd !important;
+}
+
+/* Améliorations comptabilité */
+.card {
+    transition: all 0.2s ease-in-out;
+    border-radius: 12px;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+}
+
+.badge {
+    font-size: 0.75em;
+    font-weight: 500;
+    border-radius: 6px;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.04);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-success:hover,
+.btn-outline-info:hover,
+.btn-outline-warning:hover,
+.btn-outline-danger:hover,
+.btn-outline-secondary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* Amélioration du dropdown de la sidebar */
+.dropdown-menu {
+    border-radius: 12px;
+    padding: 8px 0;
+    min-width: 280px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    border: none;
+}
+
+.dropdown-item {
+    padding: 8px 16px;
+    font-size: 14px;
+    border-radius: 6px;
+    margin: 2px 8px;
+    transition: all 0.2s ease;
+}
+
+.dropdown-item:hover {
+    background-color: rgba(13, 110, 253, 0.08);
+    transform: translateX(4px);
+    color: #0d6efd;
+}
+
+.dropdown-item.active {
+    background-color: rgba(13, 110, 253, 0.15);
+    color: #0d6efd;
+    font-weight: 500;
+}
+
+.dropdown-header {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6c757d;
+    padding: 8px 16px 4px;
+}
+
+/* Animation pour les icônes */
+.nav-link:hover i,
+.dropdown-item:hover i {
+    transform: scale(1.1);
+    transition: transform 0.2s ease;
+}
+
+/* Couleurs personnalisées */
+.text-purple { color: #6f42c1 !important; }
+.bg-purple { background-color: #6f42c1 !important; }
+.btn-outline-purple {
+    color: #6f42c1;
+    border-color: #6f42c1;
+}
+.btn-outline-purple:hover {
+    color: #fff;
+    background-color: #6f42c1;
+    border-color: #6f42c1;
+}
+
+/* Améliorations des KPI cards */
+.kpi-card {
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.kpi-icon {
+    font-size: 2.5rem;
+    opacity: 0.8;
+}
+
+/* Animations légères */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+/* Responsive amélioré */
+@media (max-width: 768px) {
+    .dropdown-menu {
+        min-width: 250px;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    .container-fluid {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
 }
 
 /* Custom utility classes */

@@ -54,7 +54,7 @@
                 @endif
             </div>
         </a>
-      
+
         <a href="#" class="nav-link text-dark {{ request()->routeIs('gestion-produits') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-boxes me-2"></i> Gestion Produits
         </a>

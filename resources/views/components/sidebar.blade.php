@@ -49,7 +49,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href=""
+                        <a href="{{ route('contrat.index') }}"
                            class="nav-link text-dark {{ request()->routeIs('contracts.*') ? 'active' : '' }}">
                             <i class="bi bi-file-text me-2"></i> Contrats
                         </a>

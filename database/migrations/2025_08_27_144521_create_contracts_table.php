@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('contracts', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('employee_id')->constrained()->onDelete('cascade');
-            $table->foreignId('contract_type_id')->constrained()->onDelete('cascade');
+            $table->foreignId('employee_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('contract_type_id')->constrained('contract_types')->onDelete('cascade');
             $table->date('date_debut');
             $table->date('date_fin')->nullable();
             $table->decimal('salaire', 12, 2);

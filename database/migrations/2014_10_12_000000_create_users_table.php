@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
+            $table->string('matricule')->unique();
+
             $table->string('prenom');
             $table->string('name');
             $table->string('email')->unique();
@@ -22,7 +24,7 @@ return new class extends Migration
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();
-        }); 
+        });
     }
 
     /**

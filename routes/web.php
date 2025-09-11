@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdvancesController;
+use App\Http\Controllers\ContractController;
 use App\Http\Controllers\ContractTypeController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeavesController;
@@ -493,6 +494,15 @@ Route::prefix('rh-paie')->group(function () {
     Route::get('/type-contrat/{type}/edit', [ContractTypeController::class, 'edit'])->name('type.contrat.edit');
     Route::put('/type-contrat/{type}', [ContractTypeController::class, 'update'])->name('type.contrat.update');
     Route::delete('/type-contrat/{type}', [ContractTypeController::class, 'destroy'])->name('type.contrat.destroy');
+});
+
+Route::prefix('rh-paie')->group(function () {
+    Route::get('/contrat', [ContractController::class, 'index'])->name('contrat.index');
+    Route::get('/contrat/create', [ContractController::class, 'create'])->name('contrat.create');
+    Route::post('/contrat', [ContractController::class, 'store'])->name('contrat.store');
+    Route::get('/contrat/{contrat}/edit', [ContractController::class, 'edit'])->name('contrat.edit');
+    Route::put('/contrat/{contrat}', [ContractController::class, 'update'])->name('contrat.update');
+    Route::delete('/contrat/{contrat}', [ContractController::class, 'destroy'])->name('contrat.destroy');
 });
 
 

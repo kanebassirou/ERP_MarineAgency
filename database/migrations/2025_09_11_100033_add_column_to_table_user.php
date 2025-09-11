@@ -9,7 +9,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('matricule')->unique()->nullable()->after('id');
             $table->string('phone')->nullable()->change();
             $table->string('address')->nullable()->change();
 

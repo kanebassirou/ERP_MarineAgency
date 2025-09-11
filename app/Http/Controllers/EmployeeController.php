@@ -76,43 +76,13 @@ class EmployeeController extends Controller
     {
         $employee->delete();
 
-        return response()->json([
-            'success' => true,
-            'message' => __('Employé supprimé avec succès')
-        ]);
+//        return response()->json([
+//            'success' => true,
+//            'message' => __('Employé supprimé avec succès')
+//        ]);
+
+        return redirect()->back()->with('success', 'Suppression de l\'employé reussi');
     }
 
-    public function bulkDelete(Request $request)
-    {
-        $validated = $request->validate([
-            'ids' => 'required|array',
-            'ids.*' => 'exists:employees,id'
-        ]);
 
-        Employee::whereIn('id', $validated['ids'])->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => __('Employés sélectionnés supprimés avec succès')
-        ]);
-    }
-
-    public function export()
-    {
-        return Excel::download(new EmployeesExport, 'employees.xlsx');
-    }
-
-    public function import(Request $request)
-    {
-        $request->validate([
-            'file' => 'required|mimes:xlsx,xls,csv'
-        ]);
-
-        try {
-            Excel::import(new EmployeesImport, $request->file('file'));
-            return response()->json(['message' => __('Employés importés avec succès')]);
-        } catch (\Exception $e) {
-            return response()->json(['message' => __('Erreur lors de l\'import')], 422);
-        }
-    }
 }

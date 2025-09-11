@@ -68,16 +68,19 @@
                                                     <a href="{{ route('employees.edit', $employee->id) }}" class="btn btn-sm btn-primary">
                                                         <i class="fas fa-edit"></i>
                                                     </a>
-                                                    <a href="{{ route('employees.edit', $employee->id) }}" class="btn btn-sm btn-primary">
+                                                    <button class="btn btn-sm btn-info"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#employeeModal{{ $employee->id }}">
                                                         <i class="fas fa-eye"></i>
-                                                    </a>
-                                                    <form action="{{ route('employees.destroy', $employee->id) }}" method="POST" style="display:inline-block;">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button class="btn btn-sm btn-danger" onclick="return confirm('Voulez-vous vraiment supprimer cet employé ?')">
-                                                            <i class="fas fa-trash"></i>
-                                                        </button>
-                                                    </form>
+                                                    </button>
+
+                                                    <!-- Bouton supprimer -->
+                                                    <button type="button" class="btn btn-sm btn-danger"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#deleteEmployeeModal{{ $employee->id }}">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+
                                                 </td>
                                             </tr>
                                         @empty
@@ -95,4 +98,69 @@
             </div>
         </div>
     </div>
+
+
+    @foreach($employees as $employee)
+        <!-- Modal -->
+        <div class="modal fade" id="employeeModal{{ $employee->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">Détails de l'Employé</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p><strong>Nom :</strong> {{ $employee->nom }}</p>
+                        <p><strong>Prénom :</strong> {{ $employee->prenom }}</p>
+                        <p><strong>Email :</strong> {{ $employee->email ?? 'N/A' }}</p>
+                        <p><strong>Téléphone :</strong> {{ $employee->telephone ?? 'N/A' }}</p>
+                        <p><strong>Date d'arrivée :</strong>
+                            {{ $employee->date_arrivee ? \Carbon\Carbon::parse($employee->date_arrivee)->format('d/m/Y') : 'N/A' }}
+                        </p>
+                        <p><strong>Date de départ :</strong>
+                            {{ $employee->date_depart ? \Carbon\Carbon::parse($employee->date_depart)->format('d/m/Y') : 'N/A' }}
+                        </p>
+                        <p><strong>Statut :</strong>
+                            @if($employee->statut)
+                                <span class="badge bg-success">Actif</span>
+                            @else
+                                <span class="badge bg-danger">Inactif</span>
+                            @endif
+                        </p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Fermer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endforeach
+
+
+    @foreach($employees as $employee)
+        <!-- Modal de confirmation -->
+        <div class="modal fade" id="deleteEmployeeModal{{ $employee->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">Confirmation</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Voulez-vous vraiment supprimer l’employé <strong>{{ $employee->nom }} {{ $employee->prenom }}</strong> ?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+                        <form action="{{ route('employees.destroy', $employee->id) }}" method="POST" class="d-inline">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endforeach
+
+
 @endsection

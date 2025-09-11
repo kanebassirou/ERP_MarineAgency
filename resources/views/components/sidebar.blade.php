@@ -44,19 +44,19 @@
                 <ul class="nav flex-column ms-4">
                     <li class="nav-item">
                         <a href="{{ route('employees.index') }}"
-                           class="nav-link text-dark {{ request()->routeIs('admin.employees.*') ? 'active' : '' }}">
+                           class="nav-link text-dark {{ request()->routeIs('employees.*') ? 'active' : '' }}">
                             <i class="bi bi-people me-2"></i> Employés
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href=""
-                           class="nav-link text-dark {{ request()->routeIs('admin.contracts.*') ? 'active' : '' }}">
+                           class="nav-link text-dark {{ request()->routeIs('contracts.*') ? 'active' : '' }}">
                             <i class="bi bi-file-text me-2"></i> Contrats
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href=""
-                           class="nav-link text-dark {{ request()->routeIs('admin.contract-types.*') ? 'active' : '' }}">
+                        <a href="{{ route('type.contrat.index') }}"
+                           class="nav-link text-dark {{ request()->routeIs('type.contrat.*') ? 'active' : '' }}">
                             <i class="bi bi-card-list me-2"></i> Types de contrat
                         </a>
                     </li>

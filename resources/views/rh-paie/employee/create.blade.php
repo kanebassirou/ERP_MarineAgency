@@ -32,31 +32,31 @@
                         @csrf
 
                         <div class="row">
+{{--                            <div class="col-md-6">--}}
+{{--                                <div class="mb-3">--}}
+{{--                                    <label for="matricule" class="form-label">Matricule *</label>--}}
+{{--                                    <input type="text" name="matricule" id="matricule"--}}
+{{--                                           class="form-control @error('matricule') is-invalid @enderror"--}}
+{{--                                           value="{{ old('matricule') }}" required>--}}
+{{--                                    @error('matricule')--}}
+{{--                                    <div class="invalid-feedback">{{ $message }}</div>--}}
+{{--                                    @enderror--}}
+{{--                                </div>--}}
+{{--                            </div>--}}
+
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="matricule" class="form-label">Matricule *</label>
-                                    <input type="text" name="matricule" id="matricule"
-                                           class="form-control @error('matricule') is-invalid @enderror"
-                                           value="{{ old('matricule') }}" required>
-                                    @error('matricule')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <div class="col-md-3">
-                                <div class="mb-3">
                                     <label for="nom" class="form-label">Nom *</label>
-                                    <input type="text" name="nom" id="nom"
-                                           class="form-control @error('nom') is-invalid @enderror"
-                                           value="{{ old('nom') }}" required>
-                                    @error('nom')
+                                    <input type="text" name="name" id="nom"
+                                           class="form-control @error('name') is-invalid @enderror"
+                                           value="{{ old('name') }}" required>
+                                    @error('name')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
                             </div>
 
-                            <div class="col-md-3">
+                            <div class="col-md-6">
                                 <div class="mb-3">
                                     <label for="prenom" class="form-label">Prénom *</label>
                                     <input type="text" name="prenom" id="prenom"
@@ -85,10 +85,10 @@
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label for="telephone" class="form-label">Téléphone</label>
-                                    <input type="text" name="telephone" id="telephone"
-                                           class="form-control @error('telephone') is-invalid @enderror"
-                                           value="{{ old('telephone') }}">
-                                    @error('telephone')
+                                    <input type="text" name="phone" id="telephone"
+                                           class="form-control @error('phone') is-invalid @enderror"
+                                           value="{{ old('phone') }}">
+                                    @error('phone')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>

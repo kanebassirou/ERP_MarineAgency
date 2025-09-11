@@ -34,22 +34,22 @@ use App\Http\Controllers\RhPaieController;
 |
 */
 
-Route::get('/', function () {
-    return view('auth.register');
-});
+//Route::get('/', function () {
+//    return view('auth.register');
+//});
 
 Route::get('/login', function () {
     return view('auth.login');
 })->name('login');
 
-Route::get('/register', function () {
-    return view('auth.register');
-})->name('register');
+//Route::get('/register', function () {
+//    return view('auth.register');
+//})->name('register');
 
 
 use App\Http\Controllers\DashboardController;
 
-Route::get('/dashboard', [DashboardController::class, 'index'])
+Route::get('/', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 

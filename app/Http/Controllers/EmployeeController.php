@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Employee;
+use App\Mail\NewUserMail;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log; // 👈 Import du logger
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class EmployeeController extends Controller
 {
     public function index(Request $request)
     {
-        $employees = Employee::orderBy('id', 'desc')->get();
+        $employees = User::orderBy('id', 'desc')->get();
         return view('rh-paie.employee.index', compact('employees'));
     }
 
@@ -21,8 +25,7 @@ class EmployeeController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'matricule' => 'required|unique:employees,matricule',
-            'nom' => 'required|string|max:100',
+            'name' => 'required|string|max:100',
             'prenom' => 'required|string|max:100',
             'email' => 'nullable|email|unique:employees,email',
             'telephone' => 'nullable|string|max:50',
@@ -33,8 +36,20 @@ class EmployeeController extends Controller
             'statut' => 'nullable|boolean',
         ]);
 
+        $plainPassword = '@Marine2024';
+
+        $validated['matricule'] = 'EMP-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6));
+
         $validated['statut'] = (bool) $request->statut;
-        Employee::create($validated);
+
+        $validated['password'] = Hash::make($plainPassword);
+
+        $user = User::create($validated);
+
+        $mailData = $validated;
+        $mailData['password'] = $plainPassword;
+
+        Mail::to($user->email)->send(new NewUserMail($mailData));
 
         return redirect()->back()->with('success', 'Employé créer avec succès');
 
@@ -45,12 +60,12 @@ class EmployeeController extends Controller
 //        ]);
     }
 
-    public function edit(Employee $employee)
+    public function edit(User $employee)
     {
         return view('rh-paie.employee.edit', compact('employee'));
     }
 
-    public function update(Request $request, Employee $employee)
+    public function update(Request $request, User $employee)
     {
         $validated = $request->validate([
             'matricule' => 'required|unique:employees,matricule,' . $employee->id,
@@ -72,7 +87,7 @@ class EmployeeController extends Controller
         return redirect()->route('employees.index')->with('success', 'Employé mis à jour avec succès');
     }
 
-    public function destroy(Employee $employee)
+    public function destroy(User $employee)
     {
         $employee->delete();
 

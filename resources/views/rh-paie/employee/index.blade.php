@@ -51,10 +51,10 @@
                                         <tbody>
                                         @forelse($employees as $employee)
                                             <tr>
-                                                <td>{{ $employee->nom }}</td>
+                                                <td>{{ $employee->name }}</td>
                                                 <td>{{ $employee->prenom }}</td>
                                                 <td>{{ $employee->email }}</td>
-                                                <td>{{ $employee->telephone }}</td>
+                                                <td>{{ $employee->phone }}</td>
                                                 <td>{{ $employee->date_arrivee ? \Carbon\Carbon::parse($employee->date_arrivee)->format('d/m/Y') : '' }}</td>
                                                 <td>{{ $employee->date_depart ? \Carbon\Carbon::parse($employee->date_depart)->format('d/m/Y') : '' }}</td>
                                                 <td>
@@ -110,10 +110,14 @@
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
                     </div>
                     <div class="modal-body">
-                        <p><strong>Nom :</strong> {{ $employee->nom }}</p>
+                        <p><strong>Matricule :</strong> {{ $employee->matricule }}</p>
+                        <p><strong>Nom :</strong> {{ $employee->name }}</p>
                         <p><strong>Prénom :</strong> {{ $employee->prenom }}</p>
                         <p><strong>Email :</strong> {{ $employee->email ?? 'N/A' }}</p>
-                        <p><strong>Téléphone :</strong> {{ $employee->telephone ?? 'N/A' }}</p>
+                        <p><strong>Téléphone :</strong> {{ $employee->phone ?? 'N/A' }}</p>
+                        <p><strong>Date de naissance :</strong>
+                            {{ $employee->date_naissance ? \Carbon\Carbon::parse($employee->date_naissance)->format('d/m/Y') : 'N/A' }}
+                        </p>
                         <p><strong>Date d'arrivée :</strong>
                             {{ $employee->date_arrivee ? \Carbon\Carbon::parse($employee->date_arrivee)->format('d/m/Y') : 'N/A' }}
                         </p>

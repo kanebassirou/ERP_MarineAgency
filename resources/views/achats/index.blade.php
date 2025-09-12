@@ -48,9 +48,9 @@
                                             <th>N° Devis</th>
                                             <th>Fournisseur</th>
                                             <th>Produits/Services</th>
-                                            <th>Montant total</th>
+                                            <th> total</th>
                                             <th>Date</th>
-                                            <th>Numero Tel</th>
+                                            <th>Tel</th>
                                             <th>Contact</th>
                                             <th>Statut</th>
                                             <th>Actions</th>

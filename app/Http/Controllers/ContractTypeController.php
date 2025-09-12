@@ -2,58 +2,43 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\ContractType;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 
 class ContractTypeController extends Controller
 {
-    // Liste
     public function index()
     {
         $contractTypes = ContractType::all();
-        return response()->json($contractTypes);
+        return view('rh-paie.contract-type.index', compact('contractTypes'));
     }
 
-    // Détails d’un item
-    public function show($id)
+    public function create()
     {
-        $contractType = ContractType::findOrFail($id);
-        return response()->json($contractType);
+        return view('rh-paie.contract-type.create');
     }
 
-    // Création
     public function store(Request $request)
     {
-        try {
-            Log::info('Entez dans la fonction store');
+        $validated = $request->validate([
+            'nom' => 'required|string|max:255',
+            'jours_conges_annuels' => 'required|integer',
+            'description' => 'nullable|string',
+        ]);
 
-            $validated = $request->validate([
-                'nom' => 'required|string|max:255',
-                'jours_conges_annuels' => 'required|numeric',
-                'description' => 'nullable|string',
-            ]);
+        ContractType::create($validated);
 
-            Log::info('Recuperation des informations');
-
-            $contractType = ContractType::create($validated);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Type de contrat créé avec succès',
-                'data' => $contractType
-            ]);
-
-        } catch (ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Erreur de validation',
-                'errors' => $e->errors()
-            ], 422);
-        }
+        return redirect()->route('type.contrat.index')
+            ->with('success', 'Type de contrat créé avec succès');
     }
-    // Edition
+
+    public function edit($id)
+    {
+        $contractType = ContractType::findOrFail($id);
+        return view('rh-paie.contract-type.edit', compact('contractType'));
+    }
+
     public function update(Request $request, $id)
     {
         $contractType = ContractType::findOrFail($id);
@@ -61,30 +46,21 @@ class ContractTypeController extends Controller
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
             'jours_conges_annuels' => 'required|integer',
-            'description' => 'nullable|string'
+            'description' => 'nullable|string',
         ]);
 
-        $contractType = ContractType::findOrFail($id);
         $contractType->update($validated);
 
-
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Type de contrat mis à jour',
-            'data' => $contractType
-        ]);
+        return redirect()->route('type.contrat.index')
+            ->with('success', 'Type de contrat mis à jour');
     }
 
-    // Suppression
     public function destroy($id)
     {
         $contractType = ContractType::findOrFail($id);
         $contractType->delete();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Type de contrat supprimé'
-        ]);
+        return redirect()->route('type.contrat.index')
+            ->with('success', 'Type de contrat supprimé');
     }
 }

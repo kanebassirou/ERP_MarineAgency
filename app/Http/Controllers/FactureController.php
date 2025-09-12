@@ -16,11 +16,17 @@ class FactureController extends Controller
     /**
      * Afficher la liste des factures
      */
-    public function index()
+    public function index(Request $request)
     {
-        $factures = Facture::with(['achat', 'fournisseur', 'devis'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(15);
+        $query = Facture::with(['achat', 'fournisseur', 'devis']);
+
+        // Filtrage simple pour lier depuis le dashboard
+        if ($request->get('filtre') === 'en_retard_30') {
+            $query->where('solde_restant', '>', 0)
+                  ->whereDate('due_date', '<', now()->subDays(30));
+        }
+
+        $factures = $query->orderBy('created_at', 'desc')->paginate(15);
 
         // Statistiques pour le tableau de bord
         $stats = [

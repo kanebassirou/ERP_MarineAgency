@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Contract;
+use App\Models\ContractType;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class ContractController extends Controller
@@ -10,7 +12,20 @@ class ContractController extends Controller
     public function index()
     {
         $contracts = Contract::with(['employee', 'contractType'])->get();
-        return response()->json($contracts);
+        return view('rh-paie.contract.index', compact('contracts'));
+    }
+
+    public function create(){
+        $employees = User::latest()->get();
+        $contractTypes = ContractType::latest()->get();
+        return view('rh-paie.contract.create', compact('employees', 'contractTypes'));
+    }
+
+    public function edit($id){
+        $contract = Contract::with(['employee', 'contractType'])->findOrFail($id);
+        $employees = User::latest()->get();
+        $contractTypes = ContractType::latest()->get();
+        return view('rh-paie.contract.edit', compact('employees', 'contractTypes', 'contract'));
     }
 
     public function show($id)
@@ -22,7 +37,7 @@ class ContractController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'employee_id' => 'required|exists:employees,id',
+            'employee_id' => 'required|exists:users,id',
             'contract_type_id' => 'required|exists:contract_types,id',
             'date_debut' => 'required|date',
             'date_fin' => 'nullable|date|after_or_equal:date_debut',
@@ -30,13 +45,9 @@ class ContractController extends Controller
             'actif' => 'boolean',
         ]);
 
-        $contract = Contract::create($validated);
+        Contract::create($validated);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Contrat créé avec succès',
-            'data' => $contract->load(['employee', 'contractType']),
-        ]);
+        return redirect()->route('contrat.index')->with('success', 'Contrat créer avec succès');
     }
 
     public function update(Request $request, $id)
@@ -44,7 +55,7 @@ class ContractController extends Controller
         $contract = Contract::findOrFail($id);
 
         $validated = $request->validate([
-            'employee_id' => 'required|exists:employees,id',
+            'employee_id' => 'required',
             'contract_type_id' => 'required|exists:contract_types,id',
             'date_debut' => 'required|date',
             'date_fin' => 'nullable|date|after_or_equal:date_debut',
@@ -54,11 +65,7 @@ class ContractController extends Controller
 
         $contract->update($validated);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Contrat mis à jour avec succès',
-            'data' => $contract->load(['employee', 'contractType']),
-        ]);
+        return redirect()->route('contrat.index')->with('success', 'Contrat mise à jour avec succès');
     }
 
     public function destroy($id)
@@ -66,9 +73,7 @@ class ContractController extends Controller
         $contract = Contract::findOrFail($id);
         $contract->delete();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Contrat supprimé avec succès'
-        ]);
+        return redirect()->route('contrat.index')->with('success', 'Contrat supprimer avec succès');
+
     }
 }

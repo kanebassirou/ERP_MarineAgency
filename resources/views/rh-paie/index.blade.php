@@ -107,19 +107,31 @@
                             <div class="card border-0 shadow-sm">
                                 <div class="card-body p-0">
                                     <div class="table-responsive">
-                                        <table class="table table-hover mb-0" id="employeesTable">
-                                            <thead class="bg-light">
+                                        <table id="employeesTable" class="table table-striped table-bordered table-hover">
+                                            <thead>
                                             <tr>
-                                                <th>{{ __('Nom') }}</th>
-                                                <th>{{ __('Prénom') }}</th>
-                                                <th>{{ __('Email') }}</th>
-                                                <th>{{ __('Téléphone') }}</th>
-                                                <th>{{ __('Statut') }}</th>
-                                                <th class="text-end">{{ __('Actions') }}</th>
+                                                <th>
+                                                    <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" id="selectAll" class="custom-control-input">
+                                                        <label class="custom-control-label" for="selectAll"></label>
+                                                    </div>
+                                                </th>
+                                                <th>Matricule</th>
+                                                <th>Nom</th>
+                                                <th>Prénom</th>
+                                                <th>Email</th>
+                                                <th>Téléphone</th>
+                                                <th>Date d'arrivée</th>
+                                                <th>Date de départ</th>
+                                                <th>Statut</th>
+                                                <th>Actions</th>
                                             </tr>
                                             </thead>
-                                            <tbody></tbody>
+                                            <tbody>
+                                            {{-- Les lignes seront générées par DataTables --}}
+                                            </tbody>
                                         </table>
+
                                     </div>
                                 </div>
                             </div>
@@ -277,12 +289,12 @@
         </div>
     </div>
     @include('rh-paie.employee.modals')
-    @include('rh-paie.contract-type.modals')
-    @include('rh-paie.contract.modals')
+{{--    @include('rh-paie.contract-type.modals')--}}
+{{--    @include('rh-paie.contract.modals')--}}
 @endsection
 
 @push('scripts')
-    @include('rh-paie.contract-type.script')
-    @include('rh-paie.contract.script')
     @include('rh-paie.employee.script')
+{{--    @include('rh-paie.contract-type.script')--}}
+{{--    @include('rh-paie.contract.script')--}}
 @endpush

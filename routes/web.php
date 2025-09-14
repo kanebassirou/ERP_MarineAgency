@@ -133,6 +133,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/comptabilite/journal-general', [App\Http\Controllers\EtatsComptablesController::class, 'journalGeneral'])->name('comptabilite.journal-general');
     Route::get('/comptabilite/bilan', [App\Http\Controllers\EtatsComptablesController::class, 'bilan'])->name('comptabilite.bilan');
     Route::get('/comptabilite/compte-resultat', [App\Http\Controllers\EtatsComptablesController::class, 'compteResultat'])->name('comptabilite.compte-resultat');
+
+    // Routes Export Excel
+    Route::get('/comptabilite/export/journal-excel', [AccountingController::class, 'exportJournalExcel'])->name('comptabilite.export.journal-excel');
+    Route::get('/comptabilite/export/grand-livre-excel', [AccountingController::class, 'exportGrandLivreExcel'])->name('comptabilite.export.grand-livre-excel');
+    Route::get('/comptabilite/export/balance-excel', [AccountingController::class, 'exportBalanceExcel'])->name('comptabilite.export.balance-excel');
+    Route::get('/comptabilite/export/compte-resultat-excel', [AccountingController::class, 'exportCompteResultatExcel'])->name('comptabilite.export.compte-resultat-excel');
+    Route::get('/comptabilite/export/bilan-excel', [AccountingController::class, 'exportBilanExcel'])->name('comptabilite.export.bilan-excel');
+    Route::get('/comptabilite/export/tous-etats-excel', [AccountingController::class, 'exportTousEtatsExcel'])->name('comptabilite.export.tous-etats-excel');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

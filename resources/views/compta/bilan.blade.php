@@ -7,8 +7,11 @@
     </h1>
 
     <!-- Filtres -->
-    <form method="get" class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-3 gap-2 mb-4">
         <input type="date" name="au" value="{{ request('au', now()->format('Y-m-d')) }}" class="border rounded p-2" placeholder="Au" />
+        <a href="{{ route('comptabilite.export.bilan-excel', request()->query()) }}" class="inline-flex items-center justify-center gap-2 bg-green-600 text-white rounded p-2 hover:bg-green-500 focus:outline-none focus:ring-2 focus:ring-green-500 transition">
+            <i class="bi bi-file-earmark-excel"></i>Excel
+        </a>
         <button class="bg-blue-600 text-white rounded p-2">
             <i class="bi bi-calculator me-1"></i>Générer Bilan
         </button>
@@ -23,19 +26,19 @@
             <div class="space-y-3">
                 <div class="flex justify-between items-center">
                     <span>Créances clients (411000)</span>
-                    <span class="font-semibold">{{ number_format($bilan['actif']['clients'], 2, ',', ' ') }} €</span>
+                    <span class="font-semibold">{{ number_format($bilan['actif']['clients'], 2, ',', ' ') }} FCFA</span>
                 </div>
 
                 <div class="flex justify-between items-center">
                     <span>Disponibilités banque (512000)</span>
-                    <span class="font-semibold">{{ number_format($bilan['actif']['banque'], 2, ',', ' ') }} €</span>
+                    <span class="font-semibold">{{ number_format($bilan['actif']['banque'], 2, ',', ' ') }} FCFA</span>
                 </div>
 
                 <hr class="my-3">
 
                 <div class="flex justify-between items-center text-lg font-bold text-blue-600 border-t pt-2">
                     <span>TOTAL ACTIF</span>
-                    <span>{{ number_format($bilan['actif']['total_actif'], 2, ',', ' ') }} €</span>
+                    <span>{{ number_format($bilan['actif']['total_actif'], 2, ',', ' ') }} FCFA</span>
                 </div>
             </div>
         </div>
@@ -47,7 +50,7 @@
             <div class="space-y-3">
                 <div class="flex justify-between items-center">
                     <span>Dettes fournisseurs (401000)</span>
-                    <span class="font-semibold">{{ number_format($bilan['passif']['fournisseurs'], 2, ',', ' ') }} €</span>
+                    <span class="font-semibold">{{ number_format($bilan['passif']['fournisseurs'], 2, ',', ' ') }} FCFA</span>
                 </div>
 
                 <div class="flex justify-between items-center">
@@ -60,7 +63,7 @@
                         @endif
                     </span>
                     <span class="font-semibold {{ $bilan['passif']['resultat'] >= 0 ? 'text-green-600' : 'text-red-600' }}">
-                        {{ number_format($bilan['passif']['resultat'], 2, ',', ' ') }} €
+                        {{ number_format($bilan['passif']['resultat'], 2, ',', ' ') }} FCFA
                     </span>
                 </div>
 
@@ -68,7 +71,7 @@
 
                 <div class="flex justify-between items-center text-lg font-bold text-red-600 border-t pt-2">
                     <span>TOTAL PASSIF</span>
-                    <span>{{ number_format($bilan['passif']['total_passif'], 2, ',', ' ') }} €</span>
+                    <span>{{ number_format($bilan['passif']['total_passif'], 2, ',', ' ') }} FCFA</span>
                 </div>
             </div>
         </div>
@@ -80,10 +83,10 @@
             <h3 class="font-bold text-lg">Vérification de l'équilibre</h3>
             @if($bilan['actif']['total_actif'] == $bilan['passif']['total_passif'])
                 <p class="text-xl">✅ Bilan équilibré</p>
-                <p>Total Actif = Total Passif = {{ number_format($bilan['actif']['total_actif'], 2, ',', ' ') }} €</p>
+                <p>Total Actif = Total Passif = {{ number_format($bilan['actif']['total_actif'], 2, ',', ' ') }} FCFA</p>
             @else
                 <p class="text-xl">❌ Bilan déséquilibré</p>
-                <p>Écart: {{ number_format(abs($bilan['actif']['total_actif'] - $bilan['passif']['total_passif']), 2, ',', ' ') }} €</p>
+                <p>Écart: {{ number_format(abs($bilan['actif']['total_actif'] - $bilan['passif']['total_passif']), 2, ',', ' ') }} FCFA</p>
             @endif
         </div>
     </div>

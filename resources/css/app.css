@@ -4,7 +4,7 @@
 /* Import Bootstrap Icons */
 @import 'bootstrap-icons/font/bootstrap-icons.css';
 
-/* Custom styles */
+/* Custom styles pour comptabilité */
 :root {
     --bs-primary: #0d6efd;
     --bs-secondary: #6c757d;
@@ -14,124 +14,144 @@
     --bs-danger: #dc3545;
     --bs-light: #f8f9fa;
     --bs-dark: #212529;
+    --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --gradient-success: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    --gradient-info: linear-gradient(135deg, #2196F3 0%, #21CBF3 100%);
+    --shadow-soft: 0 2px 15px rgba(0,0,0,0.08);
+    --shadow-hover: 0 4px 25px rgba(0,0,0,0.15);
 }
 
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f8f9fa;
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    background-color: #fafafb;
+    color: #333;
+    overflow-x: hidden;
 }
 
-/* Styles personnalisés pour la comptabilité */
-.custom-border-color {
-    border-color: #0d6efd !important;
+/* Styles professionnels pour la comptabilité */
+.hover-shadow:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Améliorations comptabilité */
 .card {
-    transition: all 0.2s ease-in-out;
-    border-radius: 12px;
-}
-
-.card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
-}
-
-.badge {
-    font-size: 0.75em;
-    font-weight: 500;
-    border-radius: 6px;
-}
-
-.table-hover tbody tr:hover {
-    background-color: rgba(13, 110, 253, 0.04);
-}
-
-.btn-outline-primary:hover,
-.btn-outline-success:hover,
-.btn-outline-info:hover,
-.btn-outline-warning:hover,
-.btn-outline-danger:hover,
-.btn-outline-secondary:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
-
-/* Amélioration du dropdown de la sidebar */
-.dropdown-menu {
-    border-radius: 12px;
-    padding: 8px 0;
-    min-width: 280px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
     border: none;
-}
-
-.dropdown-item {
-    padding: 8px 16px;
-    font-size: 14px;
-    border-radius: 6px;
-    margin: 2px 8px;
-    transition: all 0.2s ease;
-}
-
-.dropdown-item:hover {
-    background-color: rgba(13, 110, 253, 0.08);
-    transform: translateX(4px);
-    color: #0d6efd;
-}
-
-.dropdown-item.active {
-    background-color: rgba(13, 110, 253, 0.15);
-    color: #0d6efd;
-    font-weight: 500;
-}
-
-.dropdown-header {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #6c757d;
-    padding: 8px 16px 4px;
-}
-
-/* Animation pour les icônes */
-.nav-link:hover i,
-.dropdown-item:hover i {
-    transform: scale(1.1);
-    transition: transform 0.2s ease;
-}
-
-/* Couleurs personnalisées */
-.text-purple { color: #6f42c1 !important; }
-.bg-purple { background-color: #6f42c1 !important; }
-.btn-outline-purple {
-    color: #6f42c1;
-    border-color: #6f42c1;
-}
-.btn-outline-purple:hover {
-    color: #fff;
-    background-color: #6f42c1;
-    border-color: #6f42c1;
-}
-
-/* Améliorations des KPI cards */
-.kpi-card {
-    border-radius: 16px;
-    overflow: hidden;
+    box-shadow: var(--shadow-soft);
     transition: all 0.3s ease;
 }
 
-.kpi-icon {
-    font-size: 2.5rem;
-    opacity: 0.8;
+.card:hover {
+    box-shadow: var(--shadow-hover);
 }
 
-/* Animations légères */
+.bg-gradient-primary {
+    background: var(--gradient-primary);
+}
+
+.bg-gradient-success {
+    background: var(--gradient-success);
+}
+
+.bg-gradient-info {
+    background: var(--gradient-info);
+}
+
+.text-purple {
+    color: #6f42c1 !important;
+}
+
+/* Améliorations des tableaux */
+.table {
+    font-size: 0.95rem;
+}
+
+.table th {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    color: #6c757d;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.table td {
+    vertical-align: middle;
+    padding: 0.75rem;
+    border-bottom: 1px solid #f8f9fa;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(0,123,255,0.02);
+}
+
+/* Styles pour les badges et codes */
+code {
+    background: rgba(13,110,253,0.1);
+    color: #0d6efd;
+    padding: 0.2em 0.4em;
+    border-radius: 0.25rem;
+    font-size: 0.85em;
+}
+
+.badge {
+    font-weight: 500;
+    font-size: 0.75em;
+}
+
+/* Formulaires modernes */
+.form-control, .form-select {
+    border: 1px solid #e1e5e9;
+    border-radius: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.15);
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: #495057;
+}
+
+/* Boutons modernes */
+.btn {
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn-primary {
+    background: var(--gradient-primary);
+    border: none;
+}
+
+.btn-success {
+    background: var(--gradient-success);
+    border: none;
+}
+
+.btn-outline-primary:hover {
+    background: var(--gradient-primary);
+    border-color: transparent;
+}
+
+/* Animations douces */
 @keyframes fadeInUp {
     from {
         opacity: 0;
-        transform: translateY(20px);
+        transform: translateY(30px);
     }
     to {
         opacity: 1;
@@ -140,31 +160,73 @@ body {
 }
 
 .fade-in-up {
-    animation: fadeInUp 0.5s ease-out;
+    animation: fadeInUp 0.6s ease forwards;
 }
 
-/* Responsive amélioré */
+/* Navigation breadcrumb */
+.breadcrumb {
+    background: transparent;
+    padding: 0;
+    margin-bottom: 0.5rem;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+    content: '›';
+    color: #6c757d;
+}
+
+.breadcrumb-item a {
+    color: #6c757d;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.breadcrumb-item a:hover {
+    color: #0d6efd;
+}
+
+/* Responsive */
 @media (max-width: 768px) {
-    .dropdown-menu {
-        min-width: 250px;
+    .container-fluid {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .table-responsive {
+        border-radius: 0.5rem;
+        border: 1px solid #e9ecef;
     }
 
     .card-body {
         padding: 1rem;
     }
-
-    .container-fluid {
-        padding-left: 1rem;
-        padding-right: 1rem;
-    }
 }
 
-/* Custom utility classes */
-.text-gradient {
-    background: linear-gradient(45deg, var(--bs-primary), var(--bs-info));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+/* Print styles */
+@media print {
+    body {
+        background: white;
+        font-size: 12pt;
+    }
+
+    .card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+
+    .btn, .breadcrumb, .form-control, .form-select {
+        display: none !important;
+    }
+
+    .table th {
+        background: #f8f9fa !important;
+        print-color-adjust: exact;
+    }
+
+    .text-primary { color: #000 !important; }
+    .text-success { color: #000 !important; }
+    .text-info { color: #000 !important; }
+    .text-warning { color: #000 !important; }
 }
 
 /* Sidebar Styles */

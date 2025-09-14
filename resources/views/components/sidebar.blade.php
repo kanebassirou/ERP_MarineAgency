@@ -67,6 +67,38 @@
         <a href="{{ route('factures.index') }}" class="nav-link text-dark {{ request()->routeIs('factures.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-file-earmark-text me-2"></i> Facturation
         </a>
+
+        <!-- Comptabilité avec sous-menu -->
+        <div class="nav-item">
+            <a href="#comptabiliteCollapse" class="nav-link text-dark d-flex justify-content-between align-items-center {{ request()->routeIs('comptabilite.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('comptabilite.*') ? 'true' : 'false' }}">
+                <span>
+                    <i class="bi bi-calculator me-2"></i> Comptabilité
+                </span>
+                <i class="bi bi-chevron-{{ request()->routeIs('comptabilite.*') ? 'down' : 'right' }}"></i>
+            </a>
+            <div class="collapse {{ request()->routeIs('comptabilite.*') ? 'show' : '' }}" id="comptabiliteCollapse">
+                <div class="nav flex-column ms-3 mt-1">
+                    <a href="{{ route('comptabilite.index') }}" class="nav-link text-dark py-1 {{ request()->routeIs('comptabilite.index') ? 'text-primary fw-semibold' : '' }}">
+                        <i class="bi bi-journal-text me-2"></i>Tableau de bord
+                    </a>
+                    <a href="{{ route('comptabilite.grand-livre') }}" class="nav-link text-dark py-1 {{ request()->routeIs('comptabilite.grand-livre') ? 'text-primary fw-semibold' : '' }}">
+                        <i class="bi bi-book me-2"></i>Grand livre
+                    </a>
+                    <a href="{{ route('comptabilite.balance') }}" class="nav-link text-dark py-1 {{ request()->routeIs('comptabilite.balance') ? 'text-primary fw-semibold' : '' }}">
+                        <i class="bi bi-scale me-2"></i>Balance
+                    </a>
+                    <a href="{{ route('comptabilite.journal-general') }}" class="nav-link text-dark py-1 {{ request()->routeIs('comptabilite.journal-general') ? 'text-primary fw-semibold' : '' }}">
+                        <i class="bi bi-journal me-2"></i>Journal général
+                    </a>
+                    <a href="{{ route('comptabilite.bilan') }}" class="nav-link text-dark py-1 {{ request()->routeIs('comptabilite.bilan') ? 'text-primary fw-semibold' : '' }}">
+                        <i class="bi bi-pie-chart me-2"></i>Bilan
+                    </a>
+                    <a href="{{ route('comptabilite.compte-resultat') }}" class="nav-link text-dark py-1 {{ request()->routeIs('comptabilite.compte-resultat') ? 'text-primary fw-semibold' : '' }}">
+                        <i class="bi bi-graph-up me-2"></i>Compte de résultat
+                    </a>
+                </div>
+            </div>
+        </div>
             <a href="{{ route('facture_avoirs.index') }}" class="nav-link text-dark {{ request()->routeIs('facture_avoirs.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
                 <i class="bi bi-cash-coin me-2"></i> Factures Avoir
             </a>

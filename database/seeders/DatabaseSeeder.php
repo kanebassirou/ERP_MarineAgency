@@ -12,10 +12,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+
         $this->call([
             FournisseurSeeder::class,
             AchatSeeder::class,
             ComptabiliteSeeder::class,
         ]);
+
+//
+        $this->call([UserSeeder::class,]);
+
+
     }
 }

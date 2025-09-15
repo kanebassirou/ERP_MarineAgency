@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\AdvancesController;
+use App\Http\Controllers\ContractController;
+use App\Http\Controllers\ContractTypeController;
+use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\LeavesController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use App\Http\Controllers\ProfileController;
@@ -42,22 +47,22 @@ use App\Http\Controllers\AccountingController;
 |
 */
 
-Route::get('/', function () {
-    return view('auth.register');
-});
+//Route::get('/', function () {
+//    return view('auth.register');
+//});
 
 Route::get('/login', function () {
     return view('auth.login');
 })->name('login');
 
-Route::get('/register', function () {
-    return view('auth.register');
-})->name('register');
+//Route::get('/register', function () {
+//    return view('auth.register');
+//})->name('register');
 
 
 use App\Http\Controllers\DashboardController;
 
-Route::get('/dashboard', [DashboardController::class, 'index'])
+Route::get('/', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
@@ -121,6 +126,9 @@ Route::get('/billetterie', function () {
 })->middleware(['auth', 'verified'])->name('billetterie');
 
 
+Route::get('/avance-sur-salaire', [AdvancesController::class, 'index'])->name('advances.salary.index');
+Route::get('/demande-de-congé', [LeavesController::class, 'index'])->name('request.leave.index');
+Route::get('/demande', [LeavesController::class, 'create'])->name('request.leave.create');
 
 
 
@@ -584,7 +592,35 @@ Route::middleware(['auth'])->group(function () {
     });
 });
 
-Route::get('/rh-paie', [RhPaieController::class, 'index'])->name('rh.paid.index');
+
+Route::prefix('rh-paie')->group(function () {
+    Route::get('/employee', [EmployeeController::class, 'index'])->name('employees.index');
+    Route::get('/employee/create', [EmployeeController::class, 'create'])->name('employees.create');
+    Route::post('/employee', [EmployeeController::class, 'store'])->name('employees.store');
+    Route::get('/employee/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
+    Route::put('/employee/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
+    Route::delete('/employee/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
+});
+
+Route::prefix('rh-paie')->group(function () {
+    Route::get('/type-contrat', [ContractTypeController::class, 'index'])->name('type.contrat.index');
+    Route::get('/type-contrat/create', [ContractTypeController::class, 'create'])->name('type.contrat.create');
+    Route::post('/type-contrat', [ContractTypeController::class, 'store'])->name('type.contrat.store');
+    Route::get('/type-contrat/{type}/edit', [ContractTypeController::class, 'edit'])->name('type.contrat.edit');
+    Route::put('/type-contrat/{type}', [ContractTypeController::class, 'update'])->name('type.contrat.update');
+    Route::delete('/type-contrat/{type}', [ContractTypeController::class, 'destroy'])->name('type.contrat.destroy');
+});
+
+Route::prefix('rh-paie')->group(function () {
+    Route::get('/contrat', [ContractController::class, 'index'])->name('contrat.index');
+    Route::get('/contrat/create', [ContractController::class, 'create'])->name('contrat.create');
+    Route::post('/contrat', [ContractController::class, 'store'])->name('contrat.store');
+    Route::get('/contrat/{contrat}/edit', [ContractController::class, 'edit'])->name('contrat.edit');
+    Route::put('/contrat/{contrat}', [ContractController::class, 'update'])->name('contrat.update');
+    Route::delete('/contrat/{contrat}', [ContractController::class, 'destroy'])->name('contrat.destroy');
+});
+
+
 
 require __DIR__ . '/auth.php';
 

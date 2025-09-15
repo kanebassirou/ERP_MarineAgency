@@ -22,16 +22,9 @@
         <a href="{{ route('achats.index') }}" class="nav-link text-dark {{ request()->routeIs('achats.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-receipt me-2"></i> Achats
         </a>
-        <a href="{{ route('rh.paid.index') }}" class="nav-link text-dark {{ request()->routeIs('employes') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
-            <div class="d-flex justify-content-between align-items-center">
-                <span>
-                    <i class="bi bi-people me-2"></i> Employés
-                </span>
-                @if(isset($employesInactifs) && $employesInactifs > 0)
-                    <span class="badge bg-warning">{{ $employesInactifs }}</span>
-                @endif
-            </div>
-        </a>
+
+
+
         <!-- Notes de frais avec badge notifications -->
         <a href="{{ route('notes-frais.index') }}" class="nav-link text-dark {{ request()->routeIs('notes-frais.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}">
             <div class="d-flex justify-content-between align-items-center">
@@ -42,6 +35,60 @@
                     <span class="badge bg-danger">{{ $notificationsNonLues }}</span>
                 @endif
             </div>
+
+
+
+
+
+
+
+
+        <li class="nav-item">
+            <a class="nav-link d-flex justify-content-between align-items-center text-dark
+        {{ request()->routeIs('rh-paie.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}"
+               data-bs-toggle="collapse" href="#rhPaieMenu" role="button" aria-expanded="{{ request()->routeIs('rh-paie.*') ? 'true' : 'false' }}" aria-controls="rhPaieMenu">
+
+        <span>
+            <i class="bi bi-briefcase me-2"></i> RH-Paie
+        </span>
+                <i class="bi bi-chevron-down small"></i>
+            </a>
+
+            <div class="collapse {{ request()->routeIs('rh-paie.*') ? 'show' : '' }}" id="rhPaieMenu">
+                <ul class="nav flex-column ms-4">
+                    <li class="nav-item">
+                        <a href="{{ route('employees.index') }}"
+                           class="nav-link text-dark {{ request()->routeIs('employees.*') ? 'active' : '' }}">
+                            <i class="bi bi-people me-2"></i> Employés
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('contrat.index') }}"
+                           class="nav-link text-dark {{ request()->routeIs('contracts.*') ? 'active' : '' }}">
+                            <i class="bi bi-file-text me-2"></i> Contrats
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('type.contrat.index') }}"
+                           class="nav-link text-dark {{ request()->routeIs('type.contrat.*') ? 'active' : '' }}">
+                            <i class="bi bi-card-list me-2"></i> Types de contrat
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </li>
+
+
+
+
+
+
+
+
+
+        <a href="#" class="nav-link text-dark {{ request()->routeIs('notes-frais') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-receipt-cutoff me-2"></i> Notes de frais
+
         </a>
 
         <a href="{{ route('agenda.index') }}" class="nav-link text-dark {{ request()->routeIs('agenda.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}">
@@ -104,6 +151,12 @@
             </a>
             <a href="{{ route('pourboires.index') }}" class="nav-link text-dark {{ request()->routeIs('pourboires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
                 <i class="bi bi-cash-stack me-2"></i> Pourboires
+            </a>
+            <a href="{{ route('advances.salary.index') }}" class="nav-link text-dark {{ request()->routeIs('pourboires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+                <i class="bi bi-cash-stack me-2"></i> Demande sur salaire
+            </a>
+            <a href="{{ route('request.leave.index') }}" class="nav-link text-dark {{ request()->routeIs('pourboires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+                <i class="bi bi-cash-stack me-2"></i> Demande de congés
             </a>
     </nav>
 

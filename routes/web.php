@@ -13,7 +13,7 @@ use App\Http\Controllers\FournisseurController;
 use App\Http\Controllers\AchatController;
 use App\Http\Controllers\ServicesAchatController;
 use App\Http\Controllers\NoteFraisController;
-use App\Http\Controllers\EmployeeController;
+
 use App\Http\Controllers\TypeDepenseController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\AgendaController;

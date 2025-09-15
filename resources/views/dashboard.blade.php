@@ -142,43 +142,52 @@
             <!-- Actions Rapides -->
             <div class="row g-3 mb-4">
                 <div class="col-md-4">
-                    <div class="card border-0 shadow-sm h-100">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center">
-                                <i class="bi bi-cart fs-1 me-3 text-primary"></i>
-                                <div>
-                                    <h6 class="mb-1 fw-bold">Nouvelle vente</h6>
-                                    <small class="text-muted">Créer un devis ou une facture</small>
+                    <a href="{{ route('vent-module') }}" class="text-decoration-none">
+                        <div class="card border-0 shadow-sm h-100 position-relative">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-cart fs-1 me-3 text-primary"></i>
+                                    <div>
+                                        <h6 class="mb-1 fw-bold mb-0 text-dark">Nouvelle vente / Service</h6>
+                                        <small class="text-muted d-block">Créer devis & factures</small>
+                                    </div>
                                 </div>
+                                <span class="stretched-link" aria-hidden="true"></span>
                             </div>
                         </div>
-                    </div>
+                    </a>
                 </div>
                 <div class="col-md-4">
-                    <div class="card border-0 shadow-sm h-100">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center">
-                                <i class="bi bi-box fs-1 me-3 text-success"></i>
-                                <div>
-                                    <h6 class="mb-1 fw-bold">Gestion stock</h6>
-                                    <small class="text-muted">Entrées, sorties et inventaire</small>
+                    <a href="{{ route('stocks.index') }}" class="text-decoration-none">
+                        <div class="card border-0 shadow-sm h-100 position-relative">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-box fs-1 me-3 text-success"></i>
+                                    <div>
+                                        <h6 class="mb-1 fw-bold mb-0 text-dark">Gestion stock</h6>
+                                        <small class="text-muted d-block">Entrées, sorties, inventaire</small>
+                                    </div>
                                 </div>
+                                <span class="stretched-link" aria-hidden="true"></span>
                             </div>
                         </div>
-                    </div>
+                    </a>
                 </div>
                 <div class="col-md-4">
-                    <div class="card border-0 shadow-sm h-100">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center">
-                                <i class="bi bi-ticket-perforated fs-1 me-3 text-warning"></i>
-                                <div>
-                                    <h6 class="mb-1 fw-bold">Billetterie</h6>
-                                    <small class="text-muted">Comptage des recettes journalières</small>
+                    <a href="#" class="text-decoration-none">
+                        <div class="card border-0 shadow-sm h-100 position-relative">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-ship fs-1 me-3 text-warning"></i>
+                                    <div>
+                                        <h6 class="mb-1 fw-bold mb-0 text-dark">Gestion des navires</h6>
+                                        <small class="text-muted d-block">Fiches, statuts & suivi</small>
+                                    </div>
                                 </div>
+                                <span class="stretched-link" aria-hidden="true"></span>
                             </div>
                         </div>
-                    </div>
+                    </a>
                 </div>
             </div>
 

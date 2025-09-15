@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class Facture extends Model
 {
@@ -251,6 +252,14 @@ class Facture extends Model
             $methodePaiement
         );
 
+        // Comptabilité: enregistrer l'écriture de paiement (non bloquant)
+        try {
+            app(\App\Services\AccountingService::class)
+                ->enregistrerPaiementFacture($this, $montant, $methodePaiement);
+        } catch (\Throwable $e) {
+            Log::warning('Écriture comptable paiement échouée: ' . $e->getMessage());
+        }
+
         return true;
     }
 
@@ -492,6 +501,13 @@ class Facture extends Model
         ]);
 
         $facture->save();
+
+        // Comptabilité: enregistrer l'écriture de vente (non bloquant)
+        try {
+            app(\App\Services\AccountingService::class)->enregistrerFacture($facture);
+        } catch (\Throwable $e) {
+            Log::warning('Écriture comptable facture échouée: ' . $e->getMessage());
+        }
 
         // Mettre Ã  jour le devis avec l'ID de la facture
         $devis->update(['facture_id' => $facture->id]);

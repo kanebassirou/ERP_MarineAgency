@@ -7,6 +7,7 @@ use App\Models\Fournisseur;
 use App\Models\ServiceAchat;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class AchatController extends Controller
 {
@@ -69,10 +70,10 @@ class AchatController extends Controller
         // Attacher les services
         foreach ($request->services_achat_ids as $serviceId) {
             $service = ServiceAchat::find($serviceId);
-            
+
             $quantite = $service->quantite;
             $prixUnitaire = $service->prix_unitaire;
-            
+
             $totalHT = $quantite * $prixUnitaire;
             $tva = $totalHT * ($service->tva / 100);
             $totalTTC = $totalHT + $tva;
@@ -84,6 +85,13 @@ class AchatController extends Controller
                 'tva' => $tva,
                 'total_ttc' => $totalTTC,
             ]);
+        }
+
+        // Comptabilité: enregistrer écriture d'achat (non bloquant)
+        try {
+            app(\App\Services\AccountingService::class)->enregistrerAchat($achat);
+        } catch (\Throwable $e) {
+            Log::warning('Écriture comptable achat échouée: ' . $e->getMessage());
         }
 
         return redirect()
@@ -130,7 +138,7 @@ class AchatController extends Controller
             $service = ServiceAchat::find($serviceId);
             $quantite = $service->quantite;
             $prixUnitaire = $service->prix_unitaire;
-            
+
             $totalHT = $quantite * $prixUnitaire;
             $tva = $totalHT * ($service->tva / 100);
             $totalTTC = $totalHT + $tva;
@@ -145,6 +153,13 @@ class AchatController extends Controller
         }
 
         $achat->servicesAchat()->sync($pivotData);
+
+        // Comptabilité: re-enregistrer/ajuster les écritures d'achat
+        try {
+            app(\App\Services\AccountingService::class)->enregistrerAchat($achat);
+        } catch (\Throwable $e) {
+            Log::warning('Écriture comptable (update) achat échouée: ' . $e->getMessage());
+        }
 
         return redirect()
             ->route('achats.module')

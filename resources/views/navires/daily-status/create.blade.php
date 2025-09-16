@@ -38,20 +38,20 @@
                     </h5>
                     <div class="row">
                         <div class="col-md-6">
-                            <label for="ship_id" class="form-label fw-medium">Navire <span class="text-danger">*</span></label>
-                            <select class="form-select @error('ship_id') is-invalid @enderror" 
-                                    id="ship_id" 
-                                    name="ship_id" 
+                            <label for="navire_id" class="form-label fw-medium">Navire <span class="text-danger">*</span></label>
+                            <select class="form-select @error('navire_id') is-invalid @enderror" 
+                                    id="navire_id" 
+                                    name="navire_id" 
                                     required>
                                 <option value="">-- Sélectionner un navire --</option>
-                                <option value="atlantic-explorer">Atlantic Explorer</option>
-                                <option value="sahel-maritime">Sahel Maritime</option>
-                                <option value="ocean-spirit">Ocean Spirit</option>
-                                <option value="west-africa-cargo">West Africa Cargo</option>
-                                <option value="dakar-express">Dakar Express</option>
-                                <option value="mauritania-star">Mauritania Star</option>
+                                @foreach($navires as $navire)
+                                    <option value="{{ $navire->id }}" 
+                                            {{ old('navire_id', $selectedNavire?->id) == $navire->id ? 'selected' : '' }}>
+                                        {{ $navire->nom }}
+                                    </option>
+                                @endforeach
                             </select>
-                            @error('ship_id')
+                            @error('navire_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -61,7 +61,7 @@
                                    class="form-control @error('report_date') is-invalid @enderror" 
                                    id="report_date" 
                                    name="report_date" 
-                                   value="{{ date('Y-m-d') }}"
+                                   value="{{ old('report_date', date('Y-m-d')) }}"
                                    required>
                             @error('report_date')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -106,12 +106,16 @@
                         <div class="col-md-6">
                             <label for="previous_cumulative_sacks" class="form-label fw-medium">Cumulatif précédent (sacs)</label>
                             <input type="number" class="form-control" id="previous_cumulative_sacks" 
-                                   name="previous_cumulative_sacks" min="0" placeholder="Ex: 550160">
+                                   name="previous_cumulative_sacks" min="0" 
+                                   value="{{ old('previous_cumulative_sacks', $previousCumulative['sacks'] ?? 0) }}"
+                                   placeholder="Ex: 550160">
                         </div>
                         <div class="col-md-6">
                             <label for="previous_cumulative_weight" class="form-label fw-medium">Cumulatif précédent (MT)</label>
                             <input type="number" step="0.001" class="form-control" id="previous_cumulative_weight" 
-                                   name="previous_cumulative_weight" min="0" placeholder="Ex: 20564.375">
+                                   name="previous_cumulative_weight" min="0" 
+                                   value="{{ old('previous_cumulative_weight', $previousCumulative['weight'] ?? 0) }}"
+                                   placeholder="Ex: 20564.375">
                         </div>
                     </div>
                     
@@ -173,11 +177,11 @@
                 <div class="row g-3 align-items-end">
                     <div class="col-md-3">
                         <label class="form-label fw-medium">Type de sac</label>
-                        <select class="form-control discharged-type" name="discharged[INDEX][type]" onchange="updateTotals()" required>
+                        <select class="form-control discharged-type" name="discharged[INDEX][bag_type]" onchange="updateTotals()" required>
                             <option value="">Sélectionner</option>
-                            <option value="25">25 kg</option>
-                            <option value="50">50 kg</option>
-                            <option value="other">Autre</option>
+                            @foreach($bagTypes as $value => $label)
+                                <option value="{{ $value }}">{{ $label }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="col-md-3">
@@ -187,12 +191,12 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label fw-medium">Nombre de sacs</label>
-                        <input type="number" class="form-control discharged-sacks" name="discharged[INDEX][sacks]" 
+                        <input type="number" class="form-control discharged-sacks" name="discharged[INDEX][sacks_count]" 
                                min="0" onchange="updateTotals()" required>
                     </div>
                     <div class="col-md-2">
                         <label class="form-label fw-medium">Poids (MT)</label>
-                        <input type="number" class="form-control discharged-weight" name="discharged[INDEX][weight]" 
+                        <input type="number" class="form-control discharged-weight" 
                                step="0.001" readonly>
                     </div>
                     <div class="col-md-1">
@@ -214,11 +218,11 @@
                 <div class="row g-3 align-items-end">
                     <div class="col-md-3">
                         <label class="form-label fw-medium">Type de sac</label>
-                        <select class="form-control remaining-type" name="remaining[INDEX][type]" onchange="updateTotals()" required>
+                        <select class="form-control remaining-type" name="remaining[INDEX][bag_type]" onchange="updateTotals()" required>
                             <option value="">Sélectionner</option>
-                            <option value="25">25 kg</option>
-                            <option value="50">50 kg</option>
-                            <option value="other">Autre</option>
+                            @foreach($bagTypes as $value => $label)
+                                <option value="{{ $value }}">{{ $label }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="col-md-3">
@@ -228,12 +232,12 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label fw-medium">Nombre de sacs</label>
-                        <input type="number" class="form-control remaining-sacks" name="remaining[INDEX][sacks]" 
+                        <input type="number" class="form-control remaining-sacks" name="remaining[INDEX][sacks_count]" 
                                min="0" onchange="updateTotals()" required>
                     </div>
                     <div class="col-md-2">
                         <label class="form-label fw-medium">Poids (MT)</label>
-                        <input type="number" class="form-control remaining-weight" name="remaining[INDEX][weight]" 
+                        <input type="number" class="form-control remaining-weight" 
                                step="0.001" readonly>
                     </div>
                     <div class="col-md-1">
@@ -254,75 +258,22 @@ let remainingCounter = 0;
 document.addEventListener('DOMContentLoaded', function() {
     // Add default rows
     addDischargedRow();
-    addDischargedRow();
     addRemainingRow();
-    addRemainingRow();
-    
-    // Set default values for demonstration
-    setTimeout(() => {
-        setDefaultValues();
-    }, 100);
     
     // Form submission handling
     const form = document.getElementById('dailyStatusForm');
     form.addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        if (validateForm()) {
-            const formData = collectFormData();
-            
-            console.log('Form Data:', formData);
-            console.log('JSON Format:', JSON.stringify(formData, null, 2));
-            
-            alert('Rapport journalier créé avec succès! Vérifiez la console pour voir les données.');
-            
-            // In real implementation, submit the form:
-            // this.submit();
+        if (!validateForm()) {
+            e.preventDefault();
+            return false;
         }
+        // Let the form submit normally if validation passes
     });
     
     // Update cumulative totals when previous values change
     document.getElementById('previous_cumulative_sacks').addEventListener('input', updateCumulativeTotal);
     document.getElementById('previous_cumulative_weight').addEventListener('input', updateCumulativeTotal);
 });
-
-function setDefaultValues() {
-    // Set ship and date
-    document.getElementById('ship_id').value = 'atlantic-explorer';
-    document.getElementById('report_date').value = '2025-08-27';
-    
-    // Set previous cumulative
-    document.getElementById('previous_cumulative_sacks').value = '550160';
-    document.getElementById('previous_cumulative_weight').value = '20564.375';
-    
-    // Set discharged values
-    const dischargedRows = document.querySelectorAll('.discharged-row');
-    if (dischargedRows[0]) {
-        dischargedRows[0].querySelector('.discharged-type').value = '25';
-        dischargedRows[0].querySelector('.discharged-unit-weight').value = '25';
-        dischargedRows[0].querySelector('.discharged-sacks').value = '36385';
-    }
-    if (dischargedRows[1]) {
-        dischargedRows[1].querySelector('.discharged-type').value = '50';
-        dischargedRows[1].querySelector('.discharged-unit-weight').value = '50';
-        dischargedRows[1].querySelector('.discharged-sacks').value = '19093';
-    }
-    
-    // Set remaining values
-    const remainingRows = document.querySelectorAll('.remaining-row');
-    if (remainingRows[0]) {
-        remainingRows[0].querySelector('.remaining-type').value = '25';
-        remainingRows[0].querySelector('.remaining-unit-weight').value = '25';
-        remainingRows[0].querySelector('.remaining-sacks').value = '460011';
-    }
-    if (remainingRows[1]) {
-        remainingRows[1].querySelector('.remaining-type').value = '50';
-        remainingRows[1].querySelector('.remaining-unit-weight').value = '50';
-        remainingRows[1].querySelector('.remaining-sacks').value = '251931';
-    }
-    
-    updateTotals();
-}
 
 function addDischargedRow() {
     const container = document.getElementById('dischargedContainer');
@@ -470,7 +421,7 @@ function updateCumulativeTotal() {
 }
 
 function validateForm() {
-    const shipSelect = document.getElementById('ship_id');
+    const shipSelect = document.getElementById('navire_id');
     const dateInput = document.getElementById('report_date');
     const dischargedRows = document.querySelectorAll('.discharged-row');
     const remainingRows = document.querySelectorAll('.remaining-row');
@@ -525,7 +476,7 @@ function validateForm() {
 }
 
 function collectFormData() {
-    const shipId = document.getElementById('ship_id').value;
+    const shipId = document.getElementById('navire_id').value;
     const reportDate = document.getElementById('report_date').value;
     const previousSacks = parseInt(document.getElementById('previous_cumulative_sacks').value) || 0;
     const previousWeight = parseFloat(document.getElementById('previous_cumulative_weight').value) || 0;
@@ -564,7 +515,7 @@ function collectFormData() {
     });
     
     return {
-        ship_id: shipId,
+        navire_id: shipId,
         report_date: reportDate,
         previous_cumulative: {
             sacks: previousSacks,

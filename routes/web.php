@@ -14,6 +14,7 @@ use App\Http\Controllers\BonDeCommandeController;
 use App\Http\Controllers\NavireController;
 use App\Http\Controllers\HoraireController;
 use App\Http\Controllers\ObservationController;
+use App\Http\Controllers\DailyStatusController;
 
 use App\Http\Controllers\FactureAvoirController;
 use App\Http\Controllers\PourboireController;
@@ -346,33 +347,13 @@ Route::prefix('navires')->name('navires.')->group(function () {
     Route::get('/observations/navire/{navire}', [ObservationController::class, 'getByNavire'])->name('observations.by_navire');
     Route::get('/observations/date-range', [ObservationController::class, 'getByDateRange'])->name('observations.by_date_range');
 
-    // Daily Status Report routes
-    Route::get('/daily-status', function () {
-        return view('navires.daily-status.index');
-    })->name('daily-status.index');
-
-    Route::get('/daily-status/create', function () {
-        return view('navires.daily-status.create');
-    })->name('daily-status.create');
-
-    Route::post('/daily-status', function (Illuminate\Http\Request $request) {
-        // Placeholder pour traitement des données
-        return redirect()->route('navires.daily-status.index')->with('success', 'Rapport journalier créé avec succès');
-    })->name('daily-status.store');
-
-    Route::get('/daily-status/{id}/edit', function ($id) {
-        return view('navires.daily-status.edit', compact('id'));
-    })->name('daily-status.edit');
-
-    Route::put('/daily-status/{id}', function (Illuminate\Http\Request $request, $id) {
-        // Placeholder pour mise à jour des données
-        return redirect()->route('navires.daily-status.index')->with('success', 'Rapport journalier mis à jour avec succès');
-    })->name('daily-status.update');
-
-    Route::delete('/daily-status/{id}', function ($id) {
-        // Placeholder pour suppression des données
-        return redirect()->route('navires.daily-status.index')->with('success', 'Rapport journalier supprimé avec succès');
-    })->name('daily-status.destroy');
+    // Routes pour les rapports de statut journalier (CRUD complet)
+    Route::resource('daily-status', DailyStatusController::class, ['parameters' => ['daily-status' => 'dailyStatusReport']]);
+    
+    // Additional AJAX routes for daily status
+    Route::get('/daily-status/navire/{navire}', [DailyStatusController::class, 'getByNavire'])->name('daily-status.by_navire');
+    Route::get('/daily-status/date-range', [DailyStatusController::class, 'getByDateRange'])->name('daily-status.by_date_range');
+    Route::get('/daily-status/summary-stats', [DailyStatusController::class, 'getSummaryStats'])->name('daily-status.summary_stats');
 });
 
 require __DIR__ . '/auth.php';

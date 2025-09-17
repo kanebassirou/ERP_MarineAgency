@@ -22,9 +22,9 @@ return new class extends Migration
             $table->boolean('lu')->default(false);
             $table->datetime('lu_le')->nullable();
             
-            // Relations
+            // Relations - CORRIGÉ : pointent vers users au lieu d'employees
             $table->foreignId('destinataire_id')
-                  ->constrained('employees')
+                  ->constrained('users') // CHANGÉ : employees -> users
                   ->onDelete('cascade');
                   
             $table->foreignId('tache_id')

@@ -1,5 +1,4 @@
 <?php
-// database/migrations/xxxx_xx_xx_create_taches_table.php (Corrigée avec users)
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -21,13 +20,13 @@ return new class extends Migration
             $table->datetime('date_completion')->nullable();
             $table->text('commentaires')->nullable();
             
-            // Relations
-            $table->unsignedBigInteger('employe_id'); // Employé qui reçoit la tâche
+            // Relations - CORRIGÉ : les deux pointent vers users
+            $table->unsignedBigInteger('employe_id'); // User qui reçoit la tâche
             $table->unsignedBigInteger('assigneur_id'); // User qui assigne la tâche
             
-            // Foreign keys
-            $table->foreign('employe_id')->references('id')->on('employees')->onDelete('cascade');
-            $table->foreign('assigneur_id')->references('id')->on('users')->onDelete('cascade'); // USERS pas employes
+            // Foreign keys - CORRIGÉ : les deux vers users
+            $table->foreign('employe_id')->references('id')->on('users')->onDelete('cascade');
+            $table->foreign('assigneur_id')->references('id')->on('users')->onDelete('cascade');
             
             $table->timestamps();
             

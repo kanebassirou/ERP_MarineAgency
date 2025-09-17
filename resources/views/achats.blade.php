@@ -110,32 +110,37 @@
                                                     @endif
                                                 </td>
                                                 <td>
-                                                    <div class="btn-group" role="group">
-                                                        <a href="{{ route('achats.edit', $achat) }}" class="btn btn-sm btn-outline-warning" title="Modifier">
-                                                            <i class="bi bi-pencil"></i>
-                                                        </a>
-                                                        @if($achat->statut === 'Validé')
-                                                            @if($achat->facture)
-                                                                <a href="{{ route('factures.show', $achat->facture) }}" class="btn btn-sm btn-outline-info" title="Voir Facture">
-                                                                    <i class="bi bi-eye"></i>
-                                                                </a>
-                                                            @else
-                                                               
-                                                                <a href="#" class="btn btn-sm btn-outline-secondary disabled" title="Créer Facture (non disponible)">
-                                                                   <i class="bi bi-plus-circle"></i>
-                                                                 </a>
-
-                                                            @endif
-                                                        @endif
-                                                        <form action="{{ route('achats.destroy', $achat) }}" method="POST" class="d-inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet achat ?')">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
-                                                                <i class="bi bi-trash"></i>
-                                                            </button>
-                                                        </form>
-                                                    </div>
-                                                </td>
+    <div class="btn-group" role="group">
+        <a href="{{ route('achats.show', $achat) }}" class="btn btn-sm btn-outline-primary" title="Voir">
+            <i class="bi bi-eye"></i>
+        </a>
+        <a href="{{ route('achats.edit', $achat) }}" class="btn btn-sm btn-outline-warning" title="Modifier">
+            <i class="bi bi-pencil"></i>
+        </a>
+        
+       @if($achat->statut === 'Validé')
+    @if($achat->facture)
+        {{-- Si une facture existe, permettre de la voir --}}
+        <a href="{{ route('services-achat.voir-facture', $achat) }}" class="btn btn-sm btn-outline-success" title="Voir la Facture">
+            <i class="bi bi-receipt"></i>
+        </a>
+    @else
+        {{-- Si pas de facture, permettre de la voir (sera créée automatiquement) --}}
+        <a href="{{ route('services-achat.voir-facture', $achat) }}" class="btn btn-sm btn-outline-info" title="Voir la Facture">
+            <i class="bi bi-receipt"></i>
+        </a>
+    @endif
+@endif
+        
+        <form action="{{ route('achats.destroy', $achat) }}" method="POST" class="d-inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet achat ?{{ $achat->facture ? ' Cela supprimera aussi la facture liée.' : '' }}')">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                <i class="bi bi-trash"></i>
+            </button>
+        </form>
+    </div>
+</td>
                                             </tr>
                                         @empty
                                             <tr>

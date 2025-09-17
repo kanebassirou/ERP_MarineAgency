@@ -3,9 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Tache;
-use App\Models\Employee;
+use App\Models\User; // CHANGÉ : Employee -> User
 use App\Models\NotificationTache;
-use App\Models\User;
 use App\Mail\TacheAssignee;
 use App\Mail\TacheTerminee;
 use Illuminate\Http\Request;
@@ -19,7 +18,10 @@ class AgendaController extends Controller
     public function index()
     {
         try {
-            $employes = Employee::where('statut', true)->get();
+            // CHANGÉ : Récupérer les users actifs au lieu des employés
+            // $employes = User::where('statut', true)->get();
+            // OU si vous n'avez pas de colonne statut dans users :
+            $employes = User::all();
             
             $taches = [
                 'en_attente' => Tache::with(['employe', 'assigneur'])
@@ -60,7 +62,7 @@ class AgendaController extends Controller
             $request->validate([
                 'titre' => 'required|string|max:255',
                 'description' => 'nullable|string|max:2000',
-                'employe_id' => 'required|exists:employees,id',
+                'employe_id' => 'required|exists:users,id', // CHANGÉ : employees -> users
                 'priorite' => 'required|in:basse,normale,haute,urgente',
                 'date_echeance' => 'nullable|date',
             ]);
@@ -111,7 +113,7 @@ class AgendaController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Tâche créée avec succès. Email envoyé à l\'employé.',
+                'message' => 'Tâche créée avec succès. Email envoyé à l\'utilisateur.',
                 'tache' => $tache
             ]);
 
@@ -177,7 +179,7 @@ class AgendaController extends Controller
     }
 
     /**
-     * ENVOI EMAIL TÂCHE ASSIGNÉE (à l'employé)
+     * ENVOI EMAIL TÂCHE ASSIGNÉE (à l'utilisateur)
      */
     private function envoyerEmailTacheAssignee(Tache $tache)
     {
@@ -185,12 +187,12 @@ class AgendaController extends Controller
             Log::info('=== ENVOI EMAIL TÂCHE ASSIGNÉE ===');
             
             if (!$tache->employe || !$tache->employe->email) {
-                Log::warning('Pas d\'email pour l\'employé ID: ' . $tache->employe_id);
+                Log::warning('Pas d\'email pour l\'utilisateur ID: ' . $tache->employe_id);
                 return;
             }
 
             $emailEmploye = $tache->employe->email;
-            Log::info('Envoi à l\'employé: ' . $emailEmploye);
+            Log::info('Envoi à l\'utilisateur: ' . $emailEmploye);
 
             // ENVOI IMMÉDIAT (pas de queue)
             Mail::to($emailEmploye)->send(new TacheAssignee($tache));
@@ -220,13 +222,13 @@ class AgendaController extends Controller
 
             $emailAssigneur = $tache->assigneur->email;
             Log::info('Envoi au user assigneur: ' . $emailAssigneur);
-            Log::info('Tâche terminée par: ' . $tache->employe->prenom . ' ' . $tache->employe->nom);
+            Log::info('Tâche terminée par: ' . $tache->employe->name); // CHANGÉ : name au lieu de prenom/nom
 
             // Créer NotificationTache
             NotificationTache::create([
                 'type' => 'tache_terminee',
                 'titre' => 'Tâche terminée',
-                'message' => "La tâche '{$tache->titre}' a été terminée par {$tache->employe->prenom} {$tache->employe->nom}.",
+                'message' => "La tâche '{$tache->titre}' a été terminée par {$tache->employe->name}.", // CHANGÉ : name
                 'destinataire_id' => $tache->employe_id,
                 'tache_id' => $tache->id
             ]);

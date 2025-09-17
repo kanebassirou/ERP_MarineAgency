@@ -69,7 +69,8 @@
                                 @endif
                                 <div class="d-flex justify-content-between align-items-center">
                                     <small class="text-muted">
-                                        <i class="bi bi-person me-1"></i>{{ $tache->employe->prenom }} {{ $tache->employe->nom }}
+                                        {{-- CORRIGÉ : utiliser name au lieu de prenom/nom --}}
+                                        <i class="bi bi-person me-1"></i>{{ $tache->employe->name }}
                                     </small>
                                     @if($tache->date_echeance)
                                         <small class="text-danger">
@@ -114,7 +115,8 @@
                                 @endif
                                 <div class="d-flex justify-content-between align-items-center">
                                     <small class="text-muted">
-                                        <i class="bi bi-person me-1"></i>{{ $tache->employe->prenom }} {{ $tache->employe->nom }}
+                                        {{-- CORRIGÉ : utiliser name au lieu de prenom/nom --}}
+                                        <i class="bi bi-person me-1"></i>{{ $tache->employe->name }}
                                     </small>
                                     @if($tache->date_echeance)
                                         <small class="text-danger">
@@ -159,7 +161,8 @@
                                 @endif
                                 <div class="d-flex justify-content-between align-items-center">
                                     <small class="text-muted">
-                                        <i class="bi bi-person me-1"></i>{{ $tache->employe->prenom }} {{ $tache->employe->nom }}
+                                        {{-- CORRIGÉ : utiliser name au lieu de prenom/nom --}}
+                                        <i class="bi bi-person me-1"></i>{{ $tache->employe->name }}
                                     </small>
                                     @if($tache->date_completion)
                                         <small class="text-success">
@@ -203,11 +206,12 @@
                         <textarea class="form-control" name="description" rows="3"></textarea>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Employé <span class="text-danger">*</span></label>
+                        <label class="form-label">Utilisateur <span class="text-danger">*</span></label>
                         <select class="form-select" name="employe_id" required>
-                            <option value="">Sélectionner un employé</option>
+                            <option value="">Sélectionner un utilisateur</option>
                             @foreach($employes as $employe)
-                                <option value="{{ $employe->id }}">{{ $employe->prenom }} {{ $employe->nom }} - {{ $employe->poste }}</option>
+                                {{-- CORRIGÉ : utiliser name et email au lieu de prenom/nom/poste --}}
+                                <option value="{{ $employe->id }}">{{ $employe->name }} - {{ $employe->email }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -320,6 +324,9 @@ $(document).ready(function() {
         e.preventDefault();
         creerTache();
     });
+
+    // Au chargement initial
+    refreshEmptyStates();
 });
 
 function initDragAndDrop() {
@@ -327,10 +334,6 @@ function initDragAndDrop() {
     $('.tache-card').each(function() {
         this.addEventListener('dragstart', handleDragStart);
         this.addEventListener('dragend', handleDragEnd);
-        
-        // Ajouter la classe de priorité
-        const tacheId = $(this).data('tache-id');
-        // Cette logique devrait être adaptée selon vos données
     });
 
     // Configuration des zones de drop
@@ -378,6 +381,7 @@ function handleDrop(e) {
     if (tacheElement) {
         // Déplacer visuellement la tâche
         this.appendChild(tacheElement);
+        refreshEmptyStates(); // Important pour l'état vide
         
         // Mettre à jour le statut via AJAX
         mettreAJourStatut(tacheId, nouveauStatut);
@@ -431,6 +435,7 @@ function mettreAJourInterfaceApresChangement(tacheId, nouveauStatut, tacheData) 
     
     // 3. Réinitialiser le drag & drop pour les nouvelles positions
     initDragAndDrop();
+    refreshEmptyStates(); // Important
 }
 
 /**
@@ -543,8 +548,8 @@ function voirTache(tacheId) {
                 
                 <div class="row mt-3">
                     <div class="col-md-6">
-                        <h6><i class="bi bi-person me-2"></i>Employé</h6>
-                        <p>${tache.employe.prenom} ${tache.employe.nom}</p>
+                        <h6><i class="bi bi-person me-2"></i>Utilisateur</h6>
+                        <p>${tache.employe.name}</p>
                     </div>
                     <div class="col-md-6">
                         <h6><i class="bi bi-info-circle me-2"></i>Statut</h6>
@@ -613,7 +618,9 @@ function supprimerTache(tacheId) {
             },
             success: function(response) {
                 if (response.success) {
-                    $(`[data-tache-id="${tacheId}"]`).remove();
+                    const $card = $(`[data-tache-id="${tacheId}"]`);
+                    $card.remove();
+                    refreshEmptyStates(); // Important
                     showAlert('success', response.message);
                 } else {
                     showAlert('error', response.message);
@@ -625,6 +632,13 @@ function supprimerTache(tacheId) {
             }
         });
     }
+}
+
+function refreshEmptyStates() {
+    $('.kanban-col').each(function () {
+        const isEmpty = $(this).find('.tache-card').length === 0;
+        $(this).toggleClass('is-empty', isEmpty);
+    });
 }
 
 // Fonctions utilitaires
@@ -684,77 +698,6 @@ function showAlert(type, message) {
     setTimeout(() => {
         $('.alert').fadeOut();
     }, 5000);
-}
-
-function refreshEmptyStates() {
-  $('.kanban-col').each(function () {
-    const isEmpty = $(this).find('.tache-card').length === 0;
-    $(this).toggleClass('is-empty', isEmpty);
-  });
-}
-
-$(document).ready(function () {
-  initDragAndDrop();
-  $('#formNouvelleTache').on('submit', function (e) {
-    e.preventDefault();
-    creerTache();
-  });
-
-  // Au chargement initial
-  refreshEmptyStates();
-});
-
-// Après un drop, on met à jour l’état “empty”
-function handleDrop(e) {
-  e.preventDefault();
-  this.classList.remove('dragover');
-
-  const tacheId = e.dataTransfer.getData('text/plain');
-  const nouveauStatut = this.dataset.statut;
-  const tacheElement = document.querySelector(`[data-tache-id="${tacheId}"]`);
-
-  if (tacheElement) {
-    this.appendChild(tacheElement);
-    refreshEmptyStates(); // <<< important
-    mettreAJourStatut(tacheId, nouveauStatut);
-  }
-  return false;
-}
-
-// Quand on supprime une tâche, rafraîchir aussi
-function supprimerTache(tacheId) {
-  if (confirm('Êtes-vous sûr de vouloir supprimer cette tâche ?')) {
-    $.ajax({
-      url: `/agenda/taches/${tacheId}`,
-      method: 'DELETE',
-      headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-      success: function (response) {
-        if (response.success) {
-          const $card = $(`[data-tache-id="${tacheId}"]`);
-          $card.remove();
-          refreshEmptyStates(); // <<< important
-          showAlert('success', response.message);
-        } else {
-          showAlert('error', response.message);
-        }
-      },
-      error: function (xhr) {
-        console.error('Erreur suppression:', xhr);
-        showAlert('error', 'Erreur lors de la suppression');
-      }
-    });
-  }
-}
-
-// Et après MAJ statut (tu as déjà cette fonction), on ajoute :
-function mettreAJourInterfaceApresChangement(tacheId, nouveauStatut, tacheData) {
-  mettreAJourCompteurs();
-  const $tacheCard = $(`.tache-card[data-tache-id="${tacheId}"]`);
-  if ($tacheCard.length > 0 && tacheData) {
-    mettreAJourCarteTache($tacheCard, tacheData, nouveauStatut);
-  }
-  initDragAndDrop();
-  refreshEmptyStates(); // <<< important
 }
 
 </script>

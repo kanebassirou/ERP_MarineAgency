@@ -30,6 +30,9 @@ use App\Http\Controllers\ObservationController;
 use App\Http\Controllers\FactureAvoirController;
 use App\Http\Controllers\PourboireController;
 use App\Http\Controllers\AccountingController;
+use App\Http\Controllers\FactureAchatController;
+
+
 
 use App\Http\Controllers\RhPaieController;
 
@@ -256,8 +259,7 @@ Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
         Route::get('/{serviceAchat}/edit', [ServicesAchatController::class, 'edit'])->name('edit');
         Route::put('/{serviceAchat}', [ServicesAchatController::class, 'update'])->name('update');
         Route::delete('/{serviceAchat}', [ServicesAchatController::class, 'destroy'])->name('destroy');
-        Route::post('/achats/{achat}/creer-facture', [AchatController::class, 'creerFacture'])->name('achats.creer-facture');
-        Route::get('/{achat}/voir-facture', [AchatController::class, 'voirFacture'])->name('voir-facture');
+        
     });
 
 
@@ -277,7 +279,7 @@ Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
         Route::get('/{achat}/edit', [AchatController::class, 'edit'])->name('edit');
         Route::put('/{achat}', [AchatController::class, 'update'])->name('update');
         Route::delete('/{achat}', [AchatController::class, 'destroy'])->name('destroy');
-
+        Route::get('/{achat}/voir-facture', [AchatController::class, 'voirFacture'])->name('voir-facture');
         // Routes d'actions spécifiques
         Route::post('/achats/{achat}/valider', [AchatController::class, 'validerAchat'])->name('achats.valider');
 
@@ -292,6 +294,18 @@ Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
         Route::get('/reports/generate', [AchatController::class, 'report'])->name('report');
     });
 
+    // Routes pour les factures d'achat
+Route::prefix('factures-achats')->name('factures-achats.')->group(function () {
+    Route::get('/', [FactureAchatController::class, 'index'])->name('index');
+    Route::get('/{factureAchat}', [FactureAchatController::class, 'show'])->name('show');
+    Route::get('/{factureAchat}/edit', [FactureAchatController::class, 'edit'])->name('edit');
+    Route::put('/{factureAchat}', [FactureAchatController::class, 'update'])->name('update');
+    Route::delete('/{factureAchat}', [FactureAchatController::class, 'destroy'])->name('destroy');
+    Route::get('/{factureAchat}/telecharger', [FactureAchatController::class, 'telecharger'])->name('telecharger');
+});
+
+// Route pour créer une facture à partir d'un achat
+Route::post('/achats/{achat}/creer-facture', [FactureAchatController::class, 'createFromAchat'])->name('achats.creer-facture');
 
     // Routes pour le module Achats
     // Route::resource('achats', AchatController::class);

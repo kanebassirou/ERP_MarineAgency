@@ -48,9 +48,9 @@
                                             <th>N° Devis</th>
                                             <th>Fournisseur</th>
                                             <th>Produits/Services</th>
-                                            <th>Total</th>
+                                            <th>Montant total</th>
                                             <th>Date</th>
-                                            <th>Tel</th>
+                                            <th>Numero Tel</th>
                                             <th>Contact</th>
                                             <th>Statut</th>
                                             <th>Actions</th>
@@ -110,37 +110,36 @@
                                                     @endif
                                                 </td>
                                                 <td>
-    <div class="btn-group" role="group">
-        <a href="{{ route('achats.show', $achat) }}" class="btn btn-sm btn-outline-primary" title="Voir">
-            <i class="bi bi-eye"></i>
-        </a>
-        <a href="{{ route('achats.edit', $achat) }}" class="btn btn-sm btn-outline-warning" title="Modifier">
-            <i class="bi bi-pencil"></i>
-        </a>
-        
-       @if($achat->statut === 'Validé')
-    @if($achat->facture)
-        {{-- Si une facture existe, permettre de la voir --}}
-        <a href="{{ route('services-achat.voir-facture', $achat) }}" class="btn btn-sm btn-outline-success" title="Voir la Facture">
-            <i class="bi bi-receipt"></i>
-        </a>
-    @else
-        {{-- Si pas de facture, permettre de la voir (sera créée automatiquement) --}}
-        <a href="{{ route('services-achat.voir-facture', $achat) }}" class="btn btn-sm btn-outline-info" title="Voir la Facture">
-            <i class="bi bi-receipt"></i>
-        </a>
-    @endif
-@endif
-        
-        <form action="{{ route('achats.destroy', $achat) }}" method="POST" class="d-inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet achat ?{{ $achat->facture ? ' Cela supprimera aussi la facture liée.' : '' }}')">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
-                <i class="bi bi-trash"></i>
-            </button>
-        </form>
-    </div>
-</td>
+                                                    <div class="btn-group" role="group">
+                                                        <a href="{{ route('achats.show', $achat) }}" class="btn btn-sm btn-outline-primary" title="Voir détails">
+                                                            <i class="bi bi-eye"></i>
+                                                        </a>
+                                                        <a href="{{ route('achats.edit', $achat) }}" class="btn btn-sm btn-outline-warning" title="Modifier">
+                                                            <i class="bi bi-pencil"></i>
+                                                        </a>
+                                                        @if($achat->statut === 'Validé')
+                                                            @if($achat->factureAchat)
+                                                                <a href="{{ route('factures-achats.show', $achat->factureAchat) }}" class="btn btn-sm btn-outline-info" title="Voir Facture">
+                                                                    <i class="bi bi-receipt"></i>
+                                                                </a>
+                                                            @else
+                                                                <form action="{{ route('achats.creer-facture', $achat) }}" method="POST" class="d-inline">
+                                                                    @csrf
+                                                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Créer Facture">
+                                                                        <i class="bi bi-plus-circle"></i>
+                                                                    </button>
+                                                                </form>
+                                                            @endif
+                                                        @endif
+                                                        <form action="{{ route('achats.destroy', $achat) }}" method="POST" class="d-inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet achat ?')">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </td>
                                             </tr>
                                         @empty
                                             <tr>
@@ -163,12 +162,16 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h5>Facturation fournisseurs</h5>
+                                <a href="{{ route('factures-achats.index') }}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-list"></i> Toutes les factures
+                                </a>
                             </div>
                             <div class="table-responsive">
                                 <table class="table table-hover">
                                     <thead class="table-light">
                                         <tr>
                                             <th>N° Facture</th>
+                                            <th>N° Devis</th>
                                             <th>Fournisseur</th>
                                             <th>Achat</th>
                                             <th>Montant TTC</th>
@@ -180,29 +183,30 @@
                                     <tbody>
                                         @forelse($factures ?? [] as $facture)
                                             <tr>
-                                                <td><strong>{{ $facture->numero_facture }}</strong></td>
-                                                <td>{{ $facture->fournisseur->nom ?? 'N/A' }}</td>
-                                                <td>{{ $facture->achat->numero_demande ?? $facture->achat->numero ?? 'N/A' }}</td>
-                                                <td><span class="badge bg-light text-dark">{{ number_format($facture->montant_ttc, 0, ',', ' ') }} FCFA</span></td>
+                                                <td><strong class="text-primary">{{ $facture->numero_facture }}</strong></td>
+                                                <td><span class="badge bg-info">{{ $facture->numero_devis }}</span></td>
+                                                <td>{{ $facture->achat->fournisseur->nom ?? 'N/A' }}</td>
+                                                <td><span class="badge bg-secondary">{{ $facture->achat->numero ?? 'N/A' }}</span></td>
+                                                <td><span class="badge bg-success fs-6">{{ number_format($facture->montant_ttc, 0, ',', ' ') }} {{ $facture->devise }}</span></td>
                                                 <td>{{ $facture->date_facture->format('d/m/Y') }}</td>
                                                 <td>
-                                                    @if($facture->statut_paiement === 'En attente')
-                                                        <span class="badge bg-warning text-dark">En attente</span>
-                                                    @elseif($facture->statut_paiement === 'Payé')
-                                                        <span class="badge bg-success">Payé</span>
+                                                    @if($facture->statut === 'Validé')
+                                                        <span class="badge bg-success">Validé</span>
+                                                    @elseif($facture->statut === 'En cours')
+                                                        <span class="badge bg-warning text-dark">En cours</span>
                                                     @else
-                                                        <span class="badge bg-danger">En retard</span>
+                                                        <span class="badge bg-primary">Payé</span>
                                                     @endif
                                                 </td>
                                                 <td>
                                                     <div class="btn-group" role="group">
-                                                        <a href="{{ route('factures.show', $facture) }}" class="btn btn-sm btn-outline-primary" title="Voir">
+                                                        <a href="{{ route('factures-achats.show', $facture) }}" class="btn btn-sm btn-outline-primary" title="Voir">
                                                             <i class="bi bi-eye"></i>
                                                         </a>
-                                                        <a href="{{ route('factures.edit', $facture) }}" class="btn btn-sm btn-outline-warning" title="Modifier">
+                                                        <a href="{{ route('factures-achats.edit', $facture) }}" class="btn btn-sm btn-outline-warning" title="Modifier">
                                                             <i class="bi bi-pencil"></i>
                                                         </a>
-                                                        <a href="{{ route('factures.telecharger', $facture) }}" class="btn btn-sm btn-outline-info" title="Télécharger">
+                                                        <a href="{{ route('factures-achats.telecharger', $facture) }}" class="btn btn-sm btn-outline-info" title="Télécharger">
                                                             <i class="bi bi-download"></i>
                                                         </a>
                                                     </div>
@@ -210,7 +214,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="7" class="text-center text-muted py-4">
+                                                <td colspan="8" class="text-center text-muted py-4">
                                                     <i class="bi bi-receipt display-4 d-block mb-3"></i>
                                                     <p class="mb-0">Aucune facture trouvée</p>
                                                 </td>
@@ -238,7 +242,6 @@
                                     <thead class="table-light">
                                         <tr>
                                             <th>Produit/Service</th>
-                                            <th>Fournisseur</th>
                                             <th>Prix unitaire</th>
                                             <th>Quantité</th>
                                             <th>TVA</th>
@@ -247,7 +250,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @forelse($services ?? [] as $service)
+                                        @forelse($servicesAchat ?? [] as $service)
                                             <tr>
                                                 <td>
                                                     <strong>{{ $service->produit_service }}</strong>
@@ -255,7 +258,6 @@
                                                         <br><small class="text-muted">{{ Str::limit($service->description, 50) }}</small>
                                                     @endif
                                                 </td>
-                                                <td>{{ $service->fournisseur->nom ?? 'N/A' }}</td>
                                                 <td><span class="badge bg-light text-dark">{{ number_format($service->prix_unitaire, 0, ',', ' ') }} FCFA</span></td>
                                                 <td>{{ $service->quantite }}</td>
                                                 <td>{{ $service->tva }}%</td>
@@ -280,7 +282,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="7" class="text-center text-muted py-4">
+                                                <td colspan="6" class="text-center text-muted py-4">
                                                     <i class="bi bi-box-seam display-4 d-block mb-3"></i>
                                                     <p class="mb-0">Aucun service trouvé</p>
                                                 </td>

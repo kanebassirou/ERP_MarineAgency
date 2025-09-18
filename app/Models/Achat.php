@@ -2,95 +2,116 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Achat extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
-        'fournisseur_id',
         'numero',
+        'fournisseur_id',
         'statut',
-        'particulier_entreprise',
-        'entreprise_site_url',
-        'entreprise_reference',
-        'entreprise_numero_tva',
         'date_validite',
+        'date_demande',
+        'notes'
     ];
 
     protected $casts = [
         'date_validite' => 'date',
+        'date_demande' => 'date'
     ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | Relations
-    |--------------------------------------------------------------------------
-    */
-    public function fournisseur()
+    /**
+     * Relation avec le fournisseur
+     */
+    public function fournisseur(): BelongsTo
     {
         return $this->belongsTo(Fournisseur::class);
     }
 
-    public function servicesAchat()
+    /**
+     * Relation avec les services d'achat (many-to-many)
+     * CORRIGÉ: utilisation du bon nom de table pivot 'achat_service'
+     */
+    public function servicesAchat(): BelongsToMany
     {
         return $this->belongsToMany(ServiceAchat::class, 'achat_service')
-            ->withPivot('quantite', 'prix_unitaire', 'total_ht', 'tva', 'total_ttc')
-            ->withTimestamps();
+                    ->withPivot(['quantite', 'prix_unitaire', 'total_ht', 'tva', 'total_ttc'])
+                    ->withTimestamps();
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Utilitaires
-    |--------------------------------------------------------------------------
-    */
-    public function generateNumero()
+    /**
+     * Relation avec la facture (one-to-one)
+     */
+    public function facture(): HasOne
     {
-        $year = date('Y');
-        $month = date('m');
-        $lastAchat = static::whereYear('created_at', $year)
-                          ->whereMonth('created_at', $month)
-                          ->latest('id')
-                          ->first();
-        
-        $number = $lastAchat ? (int) substr($lastAchat->numero, -3) + 1 : 1;
-        
-        return sprintf('ACH%s%s%03d', $year, $month, $number);
+        return $this->hasOne(Facture::class);
     }
 
-    public function isExpired()
-    {
-        return $this->date_validite && $this->date_validite < Carbon::now();
-    }
-
-    public function canBeValidated()
-    {
-        return $this->statut === 'En attente' && !$this->isExpired();
-    }
-
-    public function canBeCanceled()
-    {
-        return in_array($this->statut, ['En attente', 'Validé']);
-    }
-
-    public function getMontantTotal()
-    {
-        return $this->servicesAchat->sum(function ($service) {
-            return $service->pivot->total_ttc;
-        });
-    }
-
+    /**
+     * Générer automatiquement un numéro unique
+     */
     protected static function boot()
     {
         parent::boot();
 
         static::creating(function ($achat) {
-            if (empty($achat->numero)) {
-                $achat->numero = $achat->generateNumero();
+            if (!$achat->numero) {
+                $achat->numero = 'ACH-' . date('Y') . '-' . str_pad(static::count() + 1, 4, '0', STR_PAD_LEFT);
             }
         });
+    }
+
+    /**
+     * Calculer le montant total de l'achat
+     */
+    public function getMontantTotal()
+    {
+        return $this->servicesAchat->sum('pivot.total_ttc');
+    }
+
+    /**
+     * Calculer le montant HT total
+     */
+    public function getMontantHT()
+    {
+        return $this->servicesAchat->sum('pivot.total_ht');
+    }
+
+    /**
+     * Calculer la TVA totale
+     */
+    public function getMontantTVA()
+    {
+        return $this->servicesAchat->sum('pivot.tva');
+    }
+
+    /**
+     * Vérifier si l'achat peut être facturé
+     */
+    public function peutEtreFacture(): bool
+    {
+        return $this->statut === 'Validé' && !$this->facture;
+    }
+
+    /**
+     * Scopes utiles
+     */
+    public function scopeValide($query)
+    {
+        return $query->where('statut', 'Validé');
+    }
+
+
+    public function scopeEnAttente($query)
+    {
+        return $query->where('statut', 'En attente');
+    }
+
+    public function scopeSansFacture($query)
+    {
+        return $query->doesntHave('facture');
     }
 }

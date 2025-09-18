@@ -257,6 +257,8 @@ Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
         Route::get('/{serviceAchat}/edit', [ServicesAchatController::class, 'edit'])->name('edit');
         Route::put('/{serviceAchat}', [ServicesAchatController::class, 'update'])->name('update');
         Route::delete('/{serviceAchat}', [ServicesAchatController::class, 'destroy'])->name('destroy');
+        Route::post('/achats/{achat}/creer-facture', [AchatController::class, 'creerFacture'])->name('achats.creer-facture');
+        Route::get('/{achat}/voir-facture', [AchatController::class, 'voirFacture'])->name('voir-facture');
     });
 
 

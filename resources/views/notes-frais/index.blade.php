@@ -188,14 +188,30 @@
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <div class="card card-hover stats-card-4">
-                        <div class="card-body text-center">
-                            <span class="fs-1 mb-2">FCFA</span>
-                            <h3>{{ number_format($notesFrais->where('statut', 'remboursee')->sum('montant_ttc'), 0, ',', ' ') }}FCFA</h3>
-                            <p class="mb-0">Remboursé</p>
-                        </div>
-                    </div>
-                </div>
+    <div class="card card-hover stats-card-4">
+        <div class="card-body text-center">
+            <i class="bi bi-currency-exchange fs-1 mb-2"></i>
+            <h3 id="montant-total-display">
+                @php
+                    $montantTotal = 0;
+                    // Calculate total from depenses relationship instead of non-existent montant_total column
+                    $toutesLesNotes = \App\Models\NoteFrais::with('depenses.typeDepense')->get();
+                    foreach($toutesLesNotes as $note) {
+                        foreach($note->depenses as $depense) {
+                            if($depense->typeDepense && $depense->typeDepense->plafond_montant) {
+                                $tauxTVA = $depense->typeDepense->taux_tva_defaut ?? 0;
+                                $montantTTC = $depense->typeDepense->plafond_montant + ($depense->typeDepense->plafond_montant * $tauxTVA / 100);
+                                $montantTotal += $montantTTC;
+                            }
+                        }
+                    }
+                    echo number_format($montantTotal, 2, ',', ' ') . ' FCFA';
+                @endphp
+            </h3>
+            <p class="mb-0">Montant Total</p>
+        </div>
+    </div>
+</div>
             </div>
 
             <!-- Onglets -->
@@ -1306,5 +1322,60 @@ document.querySelectorAll('.type-depense').forEach(select => {
 
 </script>
 
+<script>
+document.querySelectorAll('.type-depense').forEach(select => {
+    select.addEventListener('change', function() {
+        const index = this.dataset.index;
+        const option = this.options[this.selectedIndex];
+
+        const ht = parseFloat(option.dataset.plafond) || 0;
+        const tva = parseFloat(option.dataset.tva) || 0;
+
+        const ttc = ht + (ht * tva / 100);
+
+        // Afficher le TTC pour l'utilisateur
+        document.getElementById('montant_ttc_' + index).value = ttc.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        // Remplir le champ caché HT pour le backend
+        document.getElementById('montant_ht_' + index).value = ht;
+    });
+});
+
+// Calculate total dynamically from depenses relationship
+document.addEventListener('DOMContentLoaded', function() {
+    calculerEtAfficherTotal();
+});
+
+function calculerEtAfficherTotal() {
+    // Calculate total from existing notes by summing up their depenses
+    @php
+        $montantTotal = 0;
+        $toutesLesNotes = \App\Models\NoteFrais::with('depenses.typeDepense')->get();
+        foreach($toutesLesNotes as $note) {
+            foreach($note->depenses as $depense) {
+                if($depense->typeDepense && $depense->typeDepense->plafond_montant) {
+                    $tauxTVA = $depense->typeDepense->taux_tva_defaut ?? 0;
+                    $montantTTC = $depense->typeDepense->plafond_montant + ($depense->typeDepense->plafond_montant * $tauxTVA / 100);
+                    $montantTotal += $montantTTC;
+                }
+            }
+        }
+    @endphp
+    
+    const total = {{ $montantTotal }};
+    
+    document.getElementById('montant-total-display').innerHTML = 
+        new Intl.NumberFormat('fr-FR', { 
+            minimumFractionDigits: 2, 
+            maximumFractionDigits: 2 
+        }).format(total) + ' FCFA';
+}
+
+// Fonction appelée après ajout/modification/suppression d'une note
+function actualiserTotal() {
+    // Recharger les données ou faire un appel AJAX
+    location.reload(); // Simple mais pas optimal
+}
+</script>
 </body>
 </html>

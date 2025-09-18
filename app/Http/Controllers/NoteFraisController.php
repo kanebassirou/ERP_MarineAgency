@@ -4,9 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\NoteFrais;
-use App\Models\Depense;
-use App\Models\Employee;
-use App\Models\TypeDepense;
+use App\Models\Depense; 
+use App\Models\TypeDepense; 
 use App\Models\User;
 use App\Models\NotificationNoteFrais;
 use Illuminate\Support\Facades\DB;
@@ -23,9 +22,8 @@ class NoteFraisController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
-        // CORRECTION: Récupération des employés actifs
-        // Utiliser seulement la colonne 'statut' qui existe dans la table
-        $employes = Employee::where('statut', true)->get(); // ou ->where('statut', 1)
+        // CORRECTION: Utilisation de User au lieu d'Employee
+        $employes = User::where('statut', true)->get();
         
         $typesDepenses = TypeDepense::where('actif', true)->paginate(10);
 
@@ -122,8 +120,8 @@ class NoteFraisController extends Controller
 
         $noteFrais->load(['employe', 'depenses.typeDepense']);
         
-        // CORRECTION: Même correction ici
-        $employes = Employee::where('statut', true)->get();
+        // CORRECTION: Utilisation de User au lieu d'Employee
+        $employes = User::where('statut', true)->get();
         $typesDepenses = TypeDepense::where('actif', true)->get();
 
         return view('notes-frais.edit', compact('noteFrais', 'employes', 'typesDepenses'));
@@ -407,10 +405,10 @@ class NoteFraisController extends Controller
         ]);
     }
 
-    private function validateNoteRequest(Request $request)
+       private function validateNoteRequest(Request $request)
     {
         $rules = [
-            'employe_id' => 'required|exists:employees,id',
+            'employe_id' => 'required|exists:users,id', // Changé de employees à users
             'date' => 'required|date',
             'objet' => 'nullable|string|max:1000',
             'depenses' => 'required|array|min:1',
@@ -431,6 +429,7 @@ class NoteFraisController extends Controller
 
         return $request->validate($rules, [
             'employe_id.required' => 'Veuillez sélectionner un employé.',
+            'employe_id.exists' => 'L\'employé sélectionné n\'existe pas.',
             'date.required' => 'La date est obligatoire.',
             'depenses.required' => 'Au moins une dépense est requise.',
             'depenses.*.type_depense_id.required' => 'Le type de dépense est obligatoire.',
@@ -440,6 +439,7 @@ class NoteFraisController extends Controller
             'depenses.*.justificatif.max' => 'Le fichier justificatif ne peut pas dépasser 5MB.',
         ]);
     }
+
 
     private function genererNumero()
     {
@@ -482,13 +482,8 @@ class NoteFraisController extends Controller
 
     private function creerNotificationEmploye(NoteFrais $noteFrais, string $type)
     {
-        // Trouver l'utilisateur correspondant à l'employé (adapter selon votre logique)
-        $user = User::where('employe_id', $noteFrais->employe_id)->first();
-        
-        if (!$user) {
-            // Si pas de liaison directe, essayer par email ou autre champ
-            $user = User::where('email', $noteFrais->employe->email)->first();
-        }
+        // L'employé est maintenant directement un User
+        $user = User::find($noteFrais->employe_id);
 
         if ($user) {
             $messages = [

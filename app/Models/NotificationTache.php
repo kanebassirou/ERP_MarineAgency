@@ -24,10 +24,10 @@ class NotificationTache extends Model
         'lu_le' => 'datetime',
     ];
 
-    // Relations
+    // Relations - CORRIGÉ : utiliser User au lieu d'Employee
     public function destinataire()
     {
-        return $this->belongsTo(Employee::class, 'destinataire_id');
+        return $this->belongsTo(User::class, 'destinataire_id'); // Changé Employee -> User
     }
 
     public function tache()
@@ -41,9 +41,9 @@ class NotificationTache extends Model
         return $query->where('lu', false);
     }
 
-    public function scopeParDestinataire($query, $employeId)
+    public function scopeParDestinataire($query, $userId)
     {
-        return $query->where('destinataire_id', $employeId);
+        return $query->where('destinataire_id', $userId); // Changé $employeId -> $userId
     }
 
     // Méthodes

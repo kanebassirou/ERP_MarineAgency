@@ -1,5 +1,4 @@
 <?php
-// app/Models/Tache.php (Version corrigée)
 
 namespace App\Models;
 
@@ -31,10 +30,10 @@ class Tache extends Model
         'date_completion' => 'datetime',
     ];
 
-    // Relations
+    // Relations - CORRIGÉ : utiliser User au lieu d'Employee
     public function employe()
     {
-        return $this->belongsTo(Employee::class);
+        return $this->belongsTo(User::class, 'employe_id'); // Changé Employee -> User
     }
 
     public function assigneur()
@@ -42,7 +41,6 @@ class Tache extends Model
         return $this->belongsTo(User::class, 'assigneur_id');
     }
 
-    // CORRECTION: Utiliser NotificationTache (pas Notification)
     public function notifications()
     {
         return $this->hasMany(NotificationTache::class, 'tache_id');

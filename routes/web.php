@@ -114,9 +114,6 @@ Route::get('/billetterie', function () {
 })->middleware(['auth', 'verified'])->name('billetterie');
 
 
-Route::get('/avance-sur-salaire', [AdvancesController::class, 'index'])->name('advances.salary.index');
-Route::get('/demande-de-congé', [LeavesController::class, 'index'])->name('request.leave.index');
-Route::get('/demande', [LeavesController::class, 'create'])->name('request.leave.create');
 
 
 
@@ -472,13 +469,6 @@ Route::prefix('navires')->name('navires.')->group(function () {
     })->name('daily-status.destroy');
 });
 
-require __DIR__ . '/auth.php';
-
-
-
-
-
-
 Route::prefix('rh-paie')->group(function () {
     Route::get('/employee', [EmployeeController::class, 'index'])->name('employees.index');
     Route::get('/employee/create', [EmployeeController::class, 'create'])->name('employees.create');
@@ -508,13 +498,32 @@ Route::prefix('rh-paie')->group(function () {
 
 Route::prefix('chequier')->group(function () {
     Route::get('/', [ChequierController::class, 'index'])->name('check.index');
-
     Route::get('/cheque', [ChequierController::class, 'create'])->name('check.create');
     Route::post('/cheque', [ChequierController::class, 'store'])->name('check.store');
     Route::get('/cheque/{check}/edit', [ChequierController::class, 'edit'])->name('check.edit');
     Route::put('/cheque/{check}', [ChequierController::class, 'update'])->name('check.update');
     Route::delete('/cheque/{check}', [ChequierController::class, 'destroy'])->name('check.destroy');
 });
+
+Route::prefix('demande')->group(function () {
+    Route::get('/avance', [AdvancesController::class, 'index'])->name('advance.index');
+    Route::get('/avance-sur-salaire', [AdvancesController::class, 'create'])->name('advance.create');
+    Route::post('/avance-sur-salaire', [AdvancesController::class, 'store'])->name('advance.store');
+    Route::get('/avance-sur-salaire/{advance}/edit', [AdvancesController::class, 'edit'])->name('advance.edit');
+    Route::put('/avance-sur-salaire/{advance}', [AdvancesController::class, 'update'])->name('advance.update');
+    Route::delete('/avance-sur-salaire/{advance}', [AdvancesController::class, 'destroy'])->name('advance.destroy');
+});
+
+
+
+require __DIR__ . '/auth.php';
+
+
+
+
+
+
+
 
 
 

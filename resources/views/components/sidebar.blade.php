@@ -25,13 +25,6 @@
         <a href="{{ route('check.index') }}" class="nav-link text-dark {{ request()->routeIs('chequier.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-receipt me-2"></i> Chequier
         </a>
-
-
-
-
-
-
-
         <li class="nav-item">
             <a class="nav-link d-flex justify-content-between align-items-center text-dark
         {{ request()->routeIs('rh-paie.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}"
@@ -66,14 +59,34 @@
                 </ul>
             </div>
         </li>
+        <li class="nav-item">
+            <a class="nav-link d-flex justify-content-between align-items-center text-dark
+        {{ request()->routeIs('rh-paie.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}"
+               data-bs-toggle="collapse" href="#monCompte" role="button" aria-expanded="{{ request()->routeIs('rh-paie.*') ? 'true' : 'false' }}" aria-controls="rhPaieMenu">
 
+        <span>
+            <i class="bi bi-briefcase me-2"></i> Mes demandes
+        </span>
+                <i class="bi bi-chevron-down small"></i>
+            </a>
 
-
-
-
-
-
-
+            <div class="collapse {{ request()->routeIs('demande.*') ? 'show' : '' }}" id="monCompte">
+                <ul class="nav flex-column ms-4">
+                    <li class="nav-item">
+                        <a href=""
+                           class="nav-link text-dark {{ request()->routeIs('employees.*') ? 'active' : '' }}">
+                            <i class="bi bi-people me-2"></i> Congés
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('advance.index') }}"
+                           class="nav-link text-dark {{ request()->routeIs('demande.*') ? 'active' : '' }}">
+                            <i class="bi bi-file-text me-2"></i> Avances sur salaires
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </li>
         <a href="#" class="nav-link text-dark {{ request()->routeIs('notes-frais') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-receipt-cutoff me-2"></i> Notes de frais
         </a>
@@ -89,22 +102,14 @@
         <a href="{{ route('factures.index') }}" class="nav-link text-dark {{ request()->routeIs('factures.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-file-earmark-text me-2"></i> Facturation
         </a>
-            <a href="{{ route('facture_avoirs.index') }}" class="nav-link text-dark {{ request()->routeIs('facture_avoirs.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
-                <i class="bi bi-cash-coin me-2"></i> Factures Avoir
-            </a>
-            <a href="{{ route('pourboires.index') }}" class="nav-link text-dark {{ request()->routeIs('pourboires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
-                <i class="bi bi-cash-stack me-2"></i> Pourboires
-            </a>
-            <a href="{{ route('advances.salary.index') }}" class="nav-link text-dark {{ request()->routeIs('pourboires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
-                <i class="bi bi-cash-stack me-2"></i> Demande sur salaire
-            </a>
-            <a href="{{ route('request.leave.index') }}" class="nav-link text-dark {{ request()->routeIs('pourboires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
-                <i class="bi bi-cash-stack me-2"></i> Demande de congés
-            </a>
+        <a href="{{ route('facture_avoirs.index') }}" class="nav-link text-dark {{ request()->routeIs('facture_avoirs.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-cash-coin me-2"></i> Factures Avoir
+        </a>
+        <a href="{{ route('pourboires.index') }}" class="nav-link text-dark {{ request()->routeIs('pourboires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-cash-stack me-2"></i> Pourboires
+        </a>
     </nav>
-
     <hr class="mx-3">
-
     <!-- Déconnexion -->
     <form method="POST" action="{{ route('logout') }}" class="px-3">
         @csrf
@@ -112,35 +117,4 @@
             <i class="bi bi-box-arrow-right me-2"></i> Déconnexion
         </button>
     </form>
-
-
-
-    <li class="nav-item">
-        <a class="nav-link d-flex justify-content-between align-items-center text-dark
-        {{ request()->routeIs('rh-paie.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}"
-           data-bs-toggle="collapse" href="#monCompte" role="button" aria-expanded="{{ request()->routeIs('rh-paie.*') ? 'true' : 'false' }}" aria-controls="rhPaieMenu">
-
-        <span>
-            <i class="bi bi-briefcase me-2"></i> Mon compte
-        </span>
-            <i class="bi bi-chevron-down small"></i>
-        </a>
-
-        <div class="collapse {{ request()->routeIs('rh-paie.*') ? 'show' : '' }}" id="monCompte">
-            <ul class="nav flex-column ms-4">
-                <li class="nav-item">
-                    <a href=""
-                       class="nav-link text-dark {{ request()->routeIs('employees.*') ? 'active' : '' }}">
-                        <i class="bi bi-people me-2"></i> Demandes de congé
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href=""
-                       class="nav-link text-dark {{ request()->routeIs('contracts.*') ? 'active' : '' }}">
-                        <i class="bi bi-file-text me-2"></i> Avances sur salaire
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </li>
 </div>

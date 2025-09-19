@@ -202,6 +202,16 @@ class Navire extends Model
         return $this->hasMany(Observation::class);
     }
 
+    /**
+     * Relationship with daily status reports.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function dailyStatusReports()
+    {
+        return $this->hasMany(DailyStatusReport::class);
+    }
+
     // public function dailyStatuses()
     // {
     //     return $this->hasMany(NavireDailyStatus::class);

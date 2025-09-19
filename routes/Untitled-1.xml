@@ -1,0 +1,126 @@
+<svg width="1000" height="950" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+      <style>
+      .title { font-family: 'Arial', sans-serif; font-size: 18px; font-weight: bold; fill: #2c3e50; }
+      .subtitle { font-family: 'Arial', sans-serif; font-size: 12px; fill: #7f8c8d; }
+      .folder-text { font-family: 'Consolas', 'Courier New', monospace; font-size: 14px; fill: #27ae60; font-weight: bold; }
+      .file-text { font-family: 'Consolas', 'Courier New', monospace; font-size: 14px; fill: #3498db; }
+      .icon { font-family: 'Arial', sans-serif; font-size: 16px; }
+      .line { stroke: #bdc3c7; stroke-width: 1.5; }
+      .background { fill: #f8f9fa; }
+      .header-bg { fill: #ecf0f1; }
+      </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1000" height="950" class="background"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1000" height="60" class="header-bg"/>
+  <text x="20" y="25" class="title">📁 File Tree: migrations</text>
+          <text x="20" y="45" class="subtitle">Generated: 8/21/2025, 11:27:42 PM | FileTree Pro Extension</text>
+
+  <!-- Tree Structure -->
+    <line x1="15" y1="80" x2="25" y2="80" class="line"/>
+    <text x="30" y="85" class="icon">🐘</text>
+    <text x="55" y="85" class="file-text">2014_10_12_000000_create_users_table.php</text>
+    <line x1="15" y1="90" x2="25" y2="90" class="line"/>
+    <text x="30" y="95" class="icon">🐘</text>
+    <text x="55" y="95" class="file-text">2014_10_12_100000_create_password_reset_tokens_table.php</text>
+    <line x1="15" y1="100" x2="25" y2="100" class="line"/>
+    <text x="30" y="105" class="icon">🐘</text>
+    <text x="55" y="105" class="file-text">2019_08_19_000000_create_failed_jobs_table.php</text>
+    <line x1="15" y1="110" x2="25" y2="110" class="line"/>
+    <text x="30" y="115" class="icon">🐘</text>
+    <text x="55" y="115" class="file-text">2019_12_14_000001_create_personal_access_tokens_table.php</text>
+    <line x1="15" y1="120" x2="25" y2="120" class="line"/>
+    <text x="30" y="125" class="icon">🐘</text>
+    <text x="55" y="125" class="file-text">2025_01_15_000001_create_fournisseurs_table.php</text>
+    <line x1="15" y1="130" x2="25" y2="130" class="line"/>
+    <text x="30" y="135" class="icon">🐘</text>
+    <text x="55" y="135" class="file-text">2025_08_13_211053_create_devis_table.php</text>
+    <line x1="15" y1="140" x2="25" y2="140" class="line"/>
+    <text x="30" y="145" class="icon">🐘</text>
+    <text x="55" y="145" class="file-text">2025_08_14_231316_create_achats_table.php</text>
+    <line x1="15" y1="150" x2="25" y2="150" class="line"/>
+    <text x="30" y="155" class="icon">🐘</text>
+    <text x="55" y="155" class="file-text">2025_08_15_062913_add_columns_to_achats_table.php</text>
+    <line x1="15" y1="160" x2="25" y2="160" class="line"/>
+    <text x="30" y="165" class="icon">🐘</text>
+    <text x="55" y="165" class="file-text">2025_08_15_062942_create_factures_table.php</text>
+    <line x1="15" y1="170" x2="25" y2="170" class="line"/>
+    <text x="30" y="175" class="icon">🐘</text>
+    <text x="55" y="175" class="file-text">2025_08_15_065238_add_missing_columns_to_achats.php</text>
+    <line x1="15" y1="180" x2="25" y2="180" class="line"/>
+    <text x="30" y="185" class="icon">🐘</text>
+    <text x="55" y="185" class="file-text">2025_08_15_175044_create_stocks_table.php</text>
+    <line x1="15" y1="190" x2="25" y2="190" class="line"/>
+    <text x="30" y="195" class="icon">🐘</text>
+    <text x="55" y="195" class="file-text">2025_08_16_000000_create_mouvements_table.php</text>
+    <line x1="15" y1="200" x2="25" y2="200" class="line"/>
+    <text x="30" y="205" class="icon">🐘</text>
+    <text x="55" y="205" class="file-text">2025_08_16_100000_create_bons_de_commande_table.php</text>
+    <line x1="15" y1="210" x2="25" y2="210" class="line"/>
+    <text x="30" y="215" class="icon">🐘</text>
+    <text x="55" y="215" class="file-text">2025_08_18_000001_add_fields_to_devis_table.php</text>
+    <line x1="15" y1="220" x2="25" y2="220" class="line"/>
+    <text x="30" y="225" class="icon">🐘</text>
+    <text x="55" y="225" class="file-text">2025_08_18_000002_add_entreprise_fields_to_devis_table.php</text>
+    <line x1="15" y1="230" x2="25" y2="230" class="line"/>
+    <text x="30" y="235" class="icon">🐘</text>
+    <text x="55" y="235" class="file-text">2025_08_18_000003_add_adress_to_devis_table.php</text>
+    <line x1="15" y1="240" x2="25" y2="240" class="line"/>
+    <text x="30" y="245" class="icon">🐘</text>
+    <text x="55" y="245" class="file-text">2025_08_19_133405_create_services_table.php</text>
+    <line x1="15" y1="250" x2="25" y2="250" class="line"/>
+    <text x="30" y="255" class="icon">🐘</text>
+    <text x="55" y="255" class="file-text">2025_08_19_145142_add_statut_to_services_table.php</text>
+    <line x1="15" y1="260" x2="25" y2="260" class="line"/>
+    <text x="30" y="265" class="icon">🐘</text>
+    <text x="55" y="265" class="file-text">2025_08_19_150418_add_service_id_to_devis_table.php</text>
+    <line x1="15" y1="270" x2="25" y2="270" class="line"/>
+    <text x="30" y="275" class="icon">🐘</text>
+    <text x="55" y="275" class="file-text">2025_08_19_175106_create_devis_service_table.php</text>
+    <line x1="15" y1="280" x2="25" y2="280" class="line"/>
+    <text x="30" y="285" class="icon">🐘</text>
+    <text x="55" y="285" class="file-text">2025_08_19_222144_add_billing_fields_to_factures_table.php</text>
+    <line x1="15" y1="290" x2="25" y2="290" class="line"/>
+    <text x="30" y="295" class="icon">🐘</text>
+    <text x="55" y="295" class="file-text">2025_08_19_223850_add_facture_id_to_devis_table.php</text>
+    <line x1="15" y1="300" x2="25" y2="300" class="line"/>
+    <text x="30" y="305" class="icon">🐘</text>
+    <text x="55" y="305" class="file-text">2025_08_19_224011_add_facture_id_to_devis_table.php</text>
+    <line x1="15" y1="310" x2="25" y2="310" class="line"/>
+    <text x="30" y="315" class="icon">🐘</text>
+    <text x="55" y="315" class="file-text">2025_08_19_225122_add_tva_fields_to_devis_table.php</text>
+    <line x1="15" y1="320" x2="25" y2="320" class="line"/>
+    <text x="30" y="325" class="icon">🐘</text>
+    <text x="55" y="325" class="file-text">2025_08_19_225602_add_description_to_factures_table.php</text>
+    <line x1="15" y1="330" x2="25" y2="330" class="line"/>
+    <text x="30" y="335" class="icon">🐘</text>
+    <text x="55" y="335" class="file-text">2025_08_19_225921_modify_factures_table_for_devis_support.php</text>
+    <line x1="15" y1="340" x2="25" y2="340" class="line"/>
+    <text x="30" y="345" class="icon">🐘</text>
+    <text x="55" y="345" class="file-text">2025_08_20_011439_add_workflow_fields_to_factures_table.php</text>
+    <line x1="15" y1="350" x2="25" y2="350" class="line"/>
+    <text x="30" y="355" class="icon">🐘</text>
+    <text x="55" y="355" class="file-text">2025_08_20_011532_create_facture_status_histories_table.php</text>
+    <line x1="15" y1="360" x2="25" y2="360" class="line"/>
+    <text x="30" y="365" class="icon">🐘</text>
+    <text x="55" y="365" class="file-text">2025_08_20_011630_create_payments_table.php</text>
+    <line x1="15" y1="370" x2="25" y2="370" class="line"/>
+    <text x="30" y="375" class="icon">🐘</text>
+    <text x="55" y="375" class="file-text">2025_08_20_105525_add_advanced_billing_workflow_to_factures_table.php</text>
+    <line x1="15" y1="380" x2="25" y2="380" class="line"/>
+    <text x="30" y="385" class="icon">🐘</text>
+    <text x="55" y="385" class="file-text">2025_08_20_105558_create_facture_status_history_table.php</text>
+    <line x1="15" y1="390" x2="25" y2="390" class="line"/>
+    <text x="30" y="395" class="icon">🐘</text>
+    <text x="55" y="395" class="file-text">2025_08_20_214314_update_existing_factures_for_workflow.php</text>
+    <line x1="15" y1="400" x2="25" y2="400" class="line"/>
+    <text x="30" y="405" class="icon">🐘</text>
+    <text x="55" y="405" class="file-text">2025_08_21_224202_add_service_id_in_factures.php</text>
+    <line x1="15" y1="410" x2="25" y2="410" class="line"/>
+    <text x="30" y="415" class="icon">🐘</text>
+    <text x="55" y="415" class="file-text">2025_08_25_176931_remove_montant_from_devis_table.php</text>
+</svg>

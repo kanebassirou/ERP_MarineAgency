@@ -13,7 +13,8 @@ return new class extends Migration
             $table->id();
             $table->string('numero')->unique();
             $table->date('date');
-            $table->foreignId('employe_id')->constrained('employees')->onDelete('cascade');
+            // CORRECTION: référence vers la table users au lieu d'employees
+            $table->foreignId('employe_id')->constrained('users')->onDelete('cascade');
             $table->text('objet')->nullable(); // Objet général de la note
             $table->text('description')->nullable();
         

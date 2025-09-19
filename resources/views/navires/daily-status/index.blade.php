@@ -27,58 +27,159 @@
     <!-- Filter Section -->
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-3">
-                    <label for="filterShip" class="form-label fw-medium">Navire</label>
-                    <select class="form-select" id="filterShip">
-                        <option value="">Tous les navires</option>
-                        <option value="atlantic-explorer">Atlantic Explorer</option>
-                        <option value="sahel-maritime">Sahel Maritime</option>
-                        <option value="ocean-spirit">Ocean Spirit</option>
-                        <option value="west-africa-cargo">West Africa Cargo</option>
-                        <option value="dakar-express">Dakar Express</option>
-                        <option value="mauritania-star">Mauritania Star</option>
-                    </select>
+            <form method="GET" action="{{ route('navires.daily-status.index') }}">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label for="filterShip" class="form-label fw-medium">Navire</label>
+                        <select class="form-select" id="filterShip" name="navire_id">
+                            <option value="">Tous les navires</option>
+                            @foreach($navires as $navire)
+                                <option value="{{ $navire->id }}" {{ (request('navire_id') == $navire->id) ? 'selected' : '' }}>
+                                    {{ $navire->nom }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="filterDateFrom" class="form-label fw-medium">Date de début</label>
+                        <input type="date" class="form-control" id="filterDateFrom" name="date_from" value="{{ request('date_from') }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="filterDateTo" class="form-label fw-medium">Date de fin</label>
+                        <input type="date" class="form-control" id="filterDateTo" name="date_to" value="{{ request('date_to') }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-medium d-block">&nbsp;</label>
+                        <button type="submit" class="btn btn-outline-primary me-2">
+                            <i class="bi bi-funnel me-1"></i>Filtrer
+                        </button>
+                        <a href="{{ route('navires.daily-status.index') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1"></i>Effacer
+                        </a>
+                    </div>
                 </div>
-                <div class="col-md-3">
-                    <label for="filterDateFrom" class="form-label fw-medium">Date de début</label>
-                    <input type="date" class="form-control" id="filterDateFrom">
-                </div>
-                <div class="col-md-3">
-                    <label for="filterDateTo" class="form-label fw-medium">Date de fin</label>
-                    <input type="date" class="form-control" id="filterDateTo">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label fw-medium d-block">&nbsp;</label>
-                    <button class="btn btn-outline-primary me-2" onclick="applyFilters()">
-                        <i class="bi bi-funnel me-1"></i>Filtrer
-                    </button>
-                    <button class="btn btn-outline-secondary" onclick="clearFilters()">
-                        <i class="bi bi-x-circle me-1"></i>Effacer
-                    </button>
-                </div>
-            </div>
+            </form>
         </div>
     </div>
 
     <!-- Reports List -->
     <div class="row" id="reportsList">
-        <!-- Reports will be populated here -->
+        @forelse($reports as $report)
+            <div class="col-lg-6 col-xl-4 mb-4">
+                <div class="card border-0 shadow-sm h-100 report-card">
+                    <div class="card-header bg-primary bg-opacity-10 border-0 py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1 fw-bold text-primary">
+                                    {{ $report->navire->nom }}
+                                </h6>
+                                <small class="text-muted">
+                                    {{ \Carbon\Carbon::parse($report->report_date)->format('d/m/Y') }}
+                                </small>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    Actions
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ route('navires.daily-status.show', $report) }}">
+                                        <i class="bi bi-eye me-2"></i>Voir détails
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ route('navires.daily-status.edit', $report) }}">
+                                        <i class="bi bi-pencil me-2"></i>Modifier
+                                    </a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><button class="dropdown-item text-danger" onclick="confirmDelete({{ $report->id }})">
+                                        <i class="bi bi-trash me-2"></i>Supprimer
+                                    </button></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Discharged Last 24h -->
+                        <div class="mb-3">
+                            <h6 class="text-success fw-semibold mb-2">
+                                <i class="bi bi-arrow-down-circle me-1"></i>Déchargé (24h)
+                            </h6>
+                            <div class="small text-muted">
+                                @foreach($report->dischargedDetails->groupBy('bag_type') as $bagType => $details)
+                                    @php
+                                        $totalSacks = $details->sum('sacks_count');
+                                        $totalWeight = $details->sum('total_weight');
+                                    @endphp
+                                    <div>• {{ $bagType }} kg: {{ number_format($totalSacks) }} sacs ({{ number_format($totalWeight, 3) }} MT)</div>
+                                @endforeach
+                                <strong class="text-success">Total: {{ number_format($report->total_discharged_sacks) }} sacs ({{ number_format($report->total_discharged_weight, 3) }} MT)</strong>
+                            </div>
+                        </div>
+                        
+                        <!-- Cumulative -->
+                        <div class="mb-3">
+                            <h6 class="text-info fw-semibold mb-2">
+                                <i class="bi bi-bar-chart-line me-1"></i>Cumul total
+                            </h6>
+                            <div class="small text-muted">
+                                <div>Précédent: {{ number_format($report->previous_cumulative_sacks) }} sacs ({{ number_format($report->previous_cumulative_weight, 3) }} MT)</div>
+                                <strong class="text-info">Nouveau: {{ number_format($report->new_cumulative_sacks) }} sacs ({{ number_format($report->new_cumulative_weight, 3) }} MT)</strong>
+                            </div>
+                        </div>
+                        
+                        <!-- Remaining on Board -->
+                        <div class="mb-0">
+                            <h6 class="text-warning fw-semibold mb-2">
+                                <i class="bi bi-box-seam me-1"></i>Restant à bord (ROB)
+                            </h6>
+                            <div class="small text-muted">
+                                @foreach($report->remainingDetails->groupBy('bag_type') as $bagType => $details)
+                                    @php
+                                        $totalSacks = $details->sum('sacks_count');
+                                        $totalWeight = $details->sum('total_weight');
+                                    @endphp
+                                    <div>• {{ $bagType }} kg: {{ number_format($totalSacks) }} sacs ({{ number_format($totalWeight, 3) }} MT)</div>
+                                @endforeach
+                                <strong class="text-warning">Total: {{ number_format($report->total_remaining_sacks) }} sacs ({{ number_format($report->total_remaining_weight, 3) }} MT)</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pt-0">
+                        <small class="text-muted">
+                            <i class="bi bi-clock me-1"></i>Créé le {{ $report->created_at->format('d/m/Y H:i') }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        @empty
+            <!-- Empty State -->
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <div class="card border-0">
+                        <div class="card-body py-5">
+                            <i class="bi bi-clipboard-data display-1 text-muted mb-4"></i>
+                            <h4 class="text-muted mb-3">Aucun rapport trouvé</h4>
+                            <p class="text-muted mb-4">
+                                @if(request()->hasAny(['navire_id', 'date_from', 'date_to', 'q']))
+                                    Aucun rapport ne correspond aux critères de recherche.
+                                @else
+                                    Créez votre premier rapport journalier de statut de cargaison.
+                                @endif
+                            </p>
+                            <a href="{{ route('navires.daily-status.create') }}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle me-2"></i>Créer un nouveau rapport
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endforelse
     </div>
 
-    <!-- Empty State -->
-    <div id="emptyState" class="text-center py-5" style="display: none;">
-        <div class="card border-0">
-            <div class="card-body py-5">
-                <i class="bi bi-clipboard-data display-1 text-muted mb-4"></i>
-                <h4 class="text-muted mb-3">Aucun rapport trouvé</h4>
-                <p class="text-muted mb-4">Créez votre premier rapport journalier de statut de cargaison</p>
-                <a href="{{ route('navires.daily-status.create') }}" class="btn btn-primary">
-                    <i class="bi bi-plus-circle me-2"></i>Créer un nouveau rapport
-                </a>
-            </div>
+    <!-- Pagination -->
+    @if($reports->hasPages())
+        <div class="d-flex justify-content-center">
+            {{ $reports->links() }}
         </div>
-    </div>
+    @endif
 </div>
 
 <!-- Delete Confirmation Modal -->
@@ -121,8 +222,24 @@
 </div>
 
 <script>
-// Sample data for demonstration
-const sampleReports = [
+function confirmDelete(id) {
+    const deleteForm = document.getElementById('deleteForm');
+    deleteForm.action = `{{ route('navires.daily-status.destroy', '') }}/${id}`;
+    
+    const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    modal.show();
+}
+</script>
+
+<style>
+.report-card {
+    transition: all 0.3s ease;
+}
+
+.report-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+}
     {
         id: 1,
         ship_id: 'atlantic-explorer',

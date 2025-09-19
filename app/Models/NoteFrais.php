@@ -63,7 +63,8 @@ class NoteFrais extends Model
     // Relations
     public function employe()
     {
-        return $this->belongsTo(Employee::class, 'employe_id');
+        // CORRECTION: Relation avec User au lieu d'Employee
+        return $this->belongsTo(User::class, 'employe_id');
     }
 
     public function depenses()
@@ -201,7 +202,7 @@ class NoteFrais extends Model
         return $this->estBrouillon() && $this->depenses()->count() > 0;
     }
 
-        public function peutEtreValidee()
+    public function peutEtreValidee()
     {
         return $this->estSoumise();
     }
@@ -218,7 +219,7 @@ class NoteFrais extends Model
 
     public function peutEtreSupprimee()
     {
-        return $this->estBrouillon(); // Tu peux ajouter d'autres conditions selon tes règles métier
+        return $this->estBrouillon();
     }
 
     public function soumettre()
@@ -272,4 +273,4 @@ class NoteFrais extends Model
             'remboursee_par' => $userId,
         ]);
     }
- }
+}

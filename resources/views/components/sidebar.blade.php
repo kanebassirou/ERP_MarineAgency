@@ -35,14 +35,7 @@
                     <span class="badge bg-danger">{{ $notificationsNonLues }}</span>
                 @endif
             </div>
-
-
-
-
-
-
-
-
+        </a>
         <li class="nav-item">
             <a class="nav-link d-flex justify-content-between align-items-center text-dark
         {{ request()->routeIs('rh-paie.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}"

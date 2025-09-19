@@ -42,6 +42,12 @@ class Achat extends Model
             ->withTimestamps();
     }
 
+    // Nouvelle relation avec FactureAchat
+    public function factureAchat()
+    {
+        return $this->hasOne(FactureAchat::class);
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Utilitaires
@@ -55,9 +61,9 @@ class Achat extends Model
                           ->whereMonth('created_at', $month)
                           ->latest('id')
                           ->first();
-        
+
         $number = $lastAchat ? (int) substr($lastAchat->numero, -3) + 1 : 1;
-        
+
         return sprintf('ACH%s%s%03d', $year, $month, $number);
     }
 
@@ -81,6 +87,18 @@ class Achat extends Model
         return $this->servicesAchat->sum(function ($service) {
             return $service->pivot->total_ttc;
         });
+    }
+
+    // Nouvelle méthode pour vérifier si une facture existe
+    public function hasFacture()
+    {
+        return $this->factureAchat()->exists();
+    }
+
+    // Nouvelle méthode pour vérifier si on peut créer une facture
+    public function canCreateFacture()
+    {
+        return $this->statut === 'Validé' && !$this->hasFacture();
     }
 
     protected static function boot()

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdvancesController;
+use App\Http\Controllers\ChequierController;
 use App\Http\Controllers\ContractController;
 use App\Http\Controllers\ContractTypeController;
 use App\Http\Controllers\EmployeeController;
@@ -504,6 +505,18 @@ Route::prefix('rh-paie')->group(function () {
     Route::put('/contrat/{contrat}', [ContractController::class, 'update'])->name('contrat.update');
     Route::delete('/contrat/{contrat}', [ContractController::class, 'destroy'])->name('contrat.destroy');
 });
+
+Route::prefix('chequier')->group(function () {
+    Route::get('/', [ChequierController::class, 'index'])->name('check.index');
+
+    Route::get('/cheque', [ChequierController::class, 'create'])->name('check.create');
+    Route::post('/cheque', [ChequierController::class, 'store'])->name('check.store');
+    Route::get('/cheque/{check}/edit', [ChequierController::class, 'edit'])->name('check.edit');
+    Route::put('/cheque/{check}', [ChequierController::class, 'update'])->name('check.update');
+    Route::delete('/cheque/{check}', [ChequierController::class, 'destroy'])->name('check.destroy');
+});
+
+
 
 
 

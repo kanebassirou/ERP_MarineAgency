@@ -39,9 +39,9 @@
                     <div class="row">
                         <div class="col-md-6">
                             <label for="ship_id" class="form-label fw-medium">Sélectionner un navire <span class="text-danger">*</span></label>
-                            <select class="form-select @error('ship_id') is-invalid @enderror" 
-                                    id="ship_id" 
-                                    name="ship_id" 
+                            <select class="form-select @error('ship_id') is-invalid @enderror"
+                                    id="ship_id"
+                                    name="ship_id"
                                     required>
                                 <option value="">-- Choisir un navire --</option>
                                 <option value="atlantic-explorer" {{ old('ship_id') == 'atlantic-explorer' ? 'selected' : '' }}>Atlantic Explorer</option>
@@ -57,10 +57,10 @@
                         </div>
                         <div class="col-md-6">
                             <label for="entry_date" class="form-label fw-medium">Date <span class="text-danger">*</span></label>
-                            <input type="date" 
-                                   class="form-control @error('entry_date') is-invalid @enderror" 
-                                   id="entry_date" 
-                                   name="entry_date" 
+                            <input type="date"
+                                   class="form-control @error('entry_date') is-invalid @enderror"
+                                   id="entry_date"
+                                   name="entry_date"
                                    value="{{ old('entry_date', date('Y-m-d')) }}"
                                    required>
                             @error('entry_date')
@@ -81,12 +81,12 @@
                             <i class="bi bi-plus-circle me-1"></i>Ajouter une observation
                         </button>
                     </div>
-                    
+
                     <!-- Observations Container -->
                     <div id="observationsContainer">
                         <!-- Dynamic observation fields will be added here -->
                     </div>
-                    
+
                     <!-- Empty State for Observations -->
                     <div id="observationsEmptyState" class="text-center py-4 border rounded-3 bg-light">
                         <i class="bi bi-eye display-4 text-muted"></i>
@@ -109,12 +109,12 @@
                             <i class="bi bi-plus-circle me-1"></i>Ajouter une remarque
                         </button>
                     </div>
-                    
+
                     <!-- Remarks Container -->
                     <div id="remarksContainer">
                         <!-- Dynamic remark fields will be added here -->
                     </div>
-                    
+
                     <!-- Empty State for Remarks -->
                     <div id="remarksEmptyState" class="text-center py-4 border rounded-3 bg-light">
                         <i class="bi bi-exclamation-triangle display-4 text-muted"></i>
@@ -164,12 +164,12 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-medium">Titre de l'observation</label>
-                        <input type="text" class="form-control" name="observations[INDEX][title]" 
+                        <input type="text" class="form-control" name="observations[INDEX][title]"
                                placeholder="Ex: Inspection de routine" required>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-medium">Description détaillée</label>
-                        <textarea class="form-control" name="observations[INDEX][description]" rows="3" 
+                        <textarea class="form-control" name="observations[INDEX][description]" rows="3"
                                   placeholder="Décrire l'observation en détail..." required></textarea>
                     </div>
                 </div>
@@ -200,12 +200,12 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-medium">Titre de la remarque</label>
-                        <input type="text" class="form-control" name="remarks[INDEX][title]" 
+                        <input type="text" class="form-control" name="remarks[INDEX][title]"
                                placeholder="Ex: Grue N2 indisponible" required>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-medium">Description détaillée</label>
-                        <textarea class="form-control" name="remarks[INDEX][description]" rows="3" 
+                        <textarea class="form-control" name="remarks[INDEX][description]" rows="3"
                                   placeholder="Ex: Grue N2 indisponible: câble cassé depuis 02:05..." required></textarea>
                     </div>
                 </div>
@@ -221,23 +221,23 @@ let remarkCounter = 0;
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize empty states
     updateEmptyStates();
-    
+
     // Form submission handling
     const form = document.getElementById('observationsForm');
     form.addEventListener('submit', function(e) {
         e.preventDefault();
-        
+
         if (validateForm()) {
             // Collect form data
             const formData = collectFormData();
-            
+
             // Log to console for testing (replace with actual submission later)
             console.log('Form Data to Submit:', formData);
             console.log('JSON Format:', JSON.stringify(formData, null, 2));
-            
+
             // Show success message
             alert('Données sauvegardées avec succès! Vérifiez la console pour voir les données.');
-            
+
             // In real implementation, submit the form:
             // this.submit();
         }
@@ -249,28 +249,28 @@ function addObservation() {
     const container = document.getElementById('observationsContainer');
     const template = document.getElementById('observationTemplate');
     const clone = template.content.cloneNode(true);
-    
+
     // Replace INDEX with actual counter
     const html = clone.querySelector('.observation-entry').outerHTML.replace(/INDEX/g, observationCounter);
-    
+
     // Create temporary container
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = html;
-    
+
     // Update observation number
     const numberSpan = tempDiv.querySelector('.observation-number');
     numberSpan.textContent = observationCounter + 1;
-    
+
     container.appendChild(tempDiv.firstElementChild);
-    
+
     observationCounter++;
     updateEmptyStates();
-    
+
     // Scroll to new entry
     setTimeout(() => {
         const newEntry = container.lastElementChild;
         newEntry.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        
+
         // Focus on time input
         const timeInput = newEntry.querySelector('input[type="time"]');
         if (timeInput) {
@@ -284,28 +284,28 @@ function addRemark() {
     const container = document.getElementById('remarksContainer');
     const template = document.getElementById('remarkTemplate');
     const clone = template.content.cloneNode(true);
-    
+
     // Replace INDEX with actual counter
     const html = clone.querySelector('.remark-entry').outerHTML.replace(/INDEX/g, remarkCounter);
-    
+
     // Create temporary container
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = html;
-    
+
     // Update remark number
     const numberSpan = tempDiv.querySelector('.remark-number');
     numberSpan.textContent = remarkCounter + 1;
-    
+
     container.appendChild(tempDiv.firstElementChild);
-    
+
     remarkCounter++;
     updateEmptyStates();
-    
+
     // Scroll to new entry
     setTimeout(() => {
         const newEntry = container.lastElementChild;
         newEntry.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        
+
         // Focus on time input
         const timeInput = newEntry.querySelector('input[type="time"]');
         if (timeInput) {
@@ -317,12 +317,12 @@ function addRemark() {
 // Remove entry (observation or remark)
 function removeEntry(button) {
     const entry = button.closest('.observation-entry, .remark-entry');
-    
+
     // Add fade out animation
     entry.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
     entry.style.opacity = '0';
     entry.style.transform = 'translateY(-20px)';
-    
+
     setTimeout(() => {
         entry.remove();
         reindexEntries();
@@ -336,14 +336,14 @@ function updateEmptyStates() {
     const observationsEmptyState = document.getElementById('observationsEmptyState');
     const remarksContainer = document.getElementById('remarksContainer');
     const remarksEmptyState = document.getElementById('remarksEmptyState');
-    
+
     // Observations empty state
     if (observationsContainer.children.length === 0) {
         observationsEmptyState.style.display = 'block';
     } else {
         observationsEmptyState.style.display = 'none';
     }
-    
+
     // Remarks empty state
     if (remarksContainer.children.length === 0) {
         remarksEmptyState.style.display = 'block';
@@ -364,14 +364,14 @@ function reindexEntries() {
                 input.name = input.name.replace(/observations\[\d+\]/, `observations[${index}]`);
             }
         });
-        
+
         // Update display number
         const numberSpan = entry.querySelector('.observation-number');
         if (numberSpan) {
             numberSpan.textContent = index + 1;
         }
     });
-    
+
     // Reindex remarks
     const remarks = document.querySelectorAll('.remark-entry');
     remarks.forEach((entry, index) => {
@@ -382,7 +382,7 @@ function reindexEntries() {
                 input.name = input.name.replace(/remarks\[\d+\]/, `remarks[${index}]`);
             }
         });
-        
+
         // Update display number
         const numberSpan = entry.querySelector('.remark-number');
         if (numberSpan) {
@@ -397,53 +397,53 @@ function validateForm() {
     const dateInput = document.getElementById('entry_date');
     const observations = document.querySelectorAll('.observation-entry');
     const remarks = document.querySelectorAll('.remark-entry');
-    
-    // Check ship selection
+
+    // check ship selection
     if (!shipSelect.value) {
         alert('Veuillez sélectionner un navire.');
         shipSelect.focus();
         return false;
     }
-    
-    // Check date
+
+    // check date
     if (!dateInput.value) {
         alert('Veuillez sélectionner une date.');
         dateInput.focus();
         return false;
     }
-    
-    // Check that at least one observation or remark is added
+
+    // check that at least one observation or remark is added
     if (observations.length === 0 && remarks.length === 0) {
         alert('Veuillez ajouter au moins une observation ou une remarque.');
         return false;
     }
-    
+
     // Validate observations
     for (let i = 0; i < observations.length; i++) {
         const entry = observations[i];
         const time = entry.querySelector('input[type="time"]').value;
         const title = entry.querySelector('input[type="text"]').value.trim();
         const description = entry.querySelector('textarea').value.trim();
-        
+
         if (!time || !title || !description) {
             alert(`Veuillez remplir tous les champs de l'observation ${i + 1}.`);
             return false;
         }
     }
-    
+
     // Validate remarks
     for (let i = 0; i < remarks.length; i++) {
         const entry = remarks[i];
         const time = entry.querySelector('input[type="time"]').value;
         const title = entry.querySelector('input[type="text"]').value.trim();
         const description = entry.querySelector('textarea').value.trim();
-        
+
         if (!time || !title || !description) {
             alert(`Veuillez remplir tous les champs de la remarque ${i + 1}.`);
             return false;
         }
     }
-    
+
     return true;
 }
 
@@ -451,36 +451,36 @@ function validateForm() {
 function collectFormData() {
     const shipId = document.getElementById('ship_id').value;
     const entryDate = document.getElementById('entry_date').value;
-    
+
     const observations = [];
     const remarks = [];
-    
+
     // Collect observations
     document.querySelectorAll('.observation-entry').forEach((entry, index) => {
         const time = entry.querySelector('input[type="time"]').value;
         const title = entry.querySelector('input[type="text"]').value;
         const description = entry.querySelector('textarea').value;
-        
+
         observations.push({
             time: time,
             title: title,
             description: description
         });
     });
-    
+
     // Collect remarks
     document.querySelectorAll('.remark-entry').forEach((entry, index) => {
         const time = entry.querySelector('input[type="time"]').value;
         const title = entry.querySelector('input[type="text"]').value;
         const description = entry.querySelector('textarea').value;
-        
+
         remarks.push({
             time: time,
             title: title,
             description: description
         });
     });
-    
+
     return {
         ship_id: shipId,
         entry_date: entryDate,
@@ -552,7 +552,7 @@ function collectFormData() {
     .d-flex.flex-column.flex-md-row {
         flex-direction: column;
     }
-    
+
     .d-flex.flex-column.flex-md-row .btn {
         width: 100%;
     }

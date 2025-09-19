@@ -30,8 +30,8 @@
             <div class="row g-3">
                 <div class="col-md-3">
                     <label for="dateRange" class="form-label fw-medium">Période</label>
-                    <input type="date" 
-                           class="form-control" 
+                    <input type="date"
+                           class="form-control"
                            id="dateRange"
                            value="{{ date('Y-m-d') }}">
                 </div>
@@ -103,8 +103,8 @@
                                             </div>
                                         </div>
                                         <div class="timeline-description text-muted">
-                                            Arrivée du navire Atlantic Explorer en provenance de Casablanca. 
-                                            Pilote embarqué à 05:45. Mouillage au poste 3. 
+                                            Arrivée du navire Atlantic Explorer en provenance de Casablanca.
+                                            Pilote embarqué à 05:45. Mouillage au poste 3.
                                             Conditions météo: mer calme, vent faible NE 5 kt.
                                         </div>
                                     </div>
@@ -128,8 +128,8 @@
                                             </div>
                                         </div>
                                         <div class="timeline-description text-muted">
-                                            Visite douanière et contrôle sanitaire effectués. 
-                                            Manifeste cargo vérifié - 2500T de marchandises diverses. 
+                                            Visite douanière et contrôle sanitaire effectués.
+                                            Manifeste cargo vérifié - 2500T de marchandises diverses.
                                             Autorisation de déchargement accordée.
                                         </div>
                                     </div>
@@ -153,8 +153,8 @@
                                             </div>
                                         </div>
                                         <div class="timeline-description text-muted">
-                                            Démarrage opérations de déchargement avec grues mobiles 1 et 2. 
-                                            Équipe de 12 dockers mobilisée. Objectif: 300T déchargées avant 18h00. 
+                                            Démarrage opérations de déchargement avec grues mobiles 1 et 2.
+                                            Équipe de 12 dockers mobilisée. Objectif: 300T déchargées avant 18h00.
                                             Priorité: conteneurs réfrigérés.
                                         </div>
                                     </div>
@@ -178,8 +178,8 @@
                                             </div>
                                         </div>
                                         <div class="timeline-description text-muted">
-                                            Intervention technique sur grue 2 - problème hydraulique. 
-                                            Opérations poursuivies avec grue 1 uniquement. 
+                                            Intervention technique sur grue 2 - problème hydraulique.
+                                            Opérations poursuivies avec grue 1 uniquement.
                                             Temps d'arrêt estimé: 45 minutes. Technicien sur place.
                                         </div>
                                     </div>
@@ -203,8 +203,8 @@
                                             </div>
                                         </div>
                                         <div class="timeline-description text-muted">
-                                            Objectif atteint: 320T déchargées. Progression: 13% du cargo total. 
-                                            Marchandises stockées en zone 7-A. 
+                                            Objectif atteint: 320T déchargées. Progression: 13% du cargo total.
+                                            Marchandises stockées en zone 7-A.
                                             Reprise prévue demain 08:00. Sécurisation du navire pour la nuit.
                                         </div>
                                     </div>
@@ -246,8 +246,8 @@
                                             </div>
                                         </div>
                                         <div class="timeline-description text-muted">
-                                            Arrivée prévue du pétrolier Sahel Maritime. 
-                                            Cargo: 4200T de fuel oil destiné aux réservoirs portuaires. 
+                                            Arrivée prévue du pétrolier Sahel Maritime.
+                                            Cargo: 4200T de fuel oil destiné aux réservoirs portuaires.
                                             Poste d'accostage: Terminal pétrolier B.
                                         </div>
                                     </div>
@@ -271,8 +271,8 @@
                                             </div>
                                         </div>
                                         <div class="timeline-description text-muted">
-                                            Reprise des opérations après maintenance nocturne. 
-                                            Grues 1, 2 et 3 opérationnelles. Équipe renforcée: 18 dockers. 
+                                            Reprise des opérations après maintenance nocturne.
+                                            Grues 1, 2 et 3 opérationnelles. Équipe renforcée: 18 dockers.
                                             Objectif journalier: 500T.
                                         </div>
                                     </div>
@@ -296,8 +296,8 @@
                                             </div>
                                         </div>
                                         <div class="timeline-description text-muted">
-                                            Début des opérations de pompage du fuel oil. 
-                                            Débit: 200T/h. Durée estimée: 21 heures. 
+                                            Début des opérations de pompage du fuel oil.
+                                            Débit: 200T/h. Durée estimée: 21 heures.
                                             Contrôle qualité effectué - conformité OK.
                                         </div>
                                     </div>
@@ -321,8 +321,8 @@
                                             </div>
                                         </div>
                                         <div class="timeline-description text-muted">
-                                            Départ prévu après déchargement complet (2180T déchargées). 
-                                            Destination: Abidjan. Pilote embarqué à 19:15. 
+                                            Départ prévu après déchargement complet (2180T déchargées).
+                                            Destination: Abidjan. Pilote embarqué à 19:15.
                                             Conditions météo favorables pour l'appareillage.
                                         </div>
                                     </div>
@@ -364,8 +364,8 @@
                                             </div>
                                         </div>
                                         <div class="timeline-description text-muted">
-                                            Arrivée du porte-conteneurs Ocean Spirit en provenance de Hambourg. 
-                                            450 EVP à décharger, 280 EVP à charger. Accostage poste conteneurs Sud. 
+                                            Arrivée du porte-conteneurs Ocean Spirit en provenance de Hambourg.
+                                            450 EVP à décharger, 280 EVP à charger. Accostage poste conteneurs Sud.
                                             Pilotage effectué sans incident.
                                         </div>
                                     </div>
@@ -389,8 +389,8 @@
                                             </div>
                                         </div>
                                         <div class="timeline-description text-muted">
-                                            Achèvement du déchargement de fuel oil - 4200T transférées vers les réservoirs. 
-                                            Contrôle qualité final validé. Nettoyage des conduites en cours. 
+                                            Achèvement du déchargement de fuel oil - 4200T transférées vers les réservoirs.
+                                            Contrôle qualité final validé. Nettoyage des conduites en cours.
                                             Préparation départ pour 15h00.
                                         </div>
                                     </div>
@@ -414,8 +414,8 @@
                                             </div>
                                         </div>
                                         <div class="timeline-description text-muted">
-                                            Début déchargement conteneurs avec portiques sur rails 1 et 2. 
-                                            Cadence: 25 mouvements/heure. Priorité aux conteneurs frigorifiques 
+                                            Début déchargement conteneurs avec portiques sur rails 1 et 2.
+                                            Cadence: 25 mouvements/heure. Priorité aux conteneurs frigorifiques
                                             et marchandises périssables. 8 grutiers mobilisés.
                                         </div>
                                     </div>
@@ -439,8 +439,8 @@
                                             </div>
                                         </div>
                                         <div class="timeline-description text-muted">
-                                            Arrivée pour escale technique et avitaillement. Pas de cargo à manipuler. 
-                                            Embarquement de 650T de fuel, 120T d'eau douce, vivres pour 15 jours. 
+                                            Arrivée pour escale technique et avitaillement. Pas de cargo à manipuler.
+                                            Embarquement de 650T de fuel, 120T d'eau douce, vivres pour 15 jours.
                                             Réparation mineure de l'hélice de queue prévue.
                                         </div>
                                     </div>
@@ -464,8 +464,8 @@
                                             </div>
                                         </div>
                                         <div class="timeline-description text-muted">
-                                            Appareillage du pétrolier vers Lomé après déchargement complet. 
-                                            Pilote larguage à la bouée 4. Prochaine escale prévue dans 18h. 
+                                            Appareillage du pétrolier vers Lomé après déchargement complet.
+                                            Pilote larguage à la bouée 4. Prochaine escale prévue dans 18h.
                                             Route maritime dégagée, conditions optimales.
                                         </div>
                                     </div>
@@ -489,8 +489,8 @@
                                             </div>
                                         </div>
                                         <div class="timeline-description text-muted">
-                                            Démarrage chargement conteneurs export: cacao, café, coton vers l'Europe. 
-                                            280 EVP prévus, dont 45 conteneurs frigorifiques. 
+                                            Démarrage chargement conteneurs export: cacao, café, coton vers l'Europe.
+                                            280 EVP prévus, dont 45 conteneurs frigorifiques.
                                             Contrôles phytosanitaires effectués. Fin prévue 22h00.
                                         </div>
                                     </div>
@@ -512,33 +512,33 @@ function initializeFilters() {
     const dateFilter = document.getElementById('dateRange');
     const vesselFilter = document.getElementById('vesselFilter');
     const operationFilter = document.getElementById('operationFilter');
-    
+
     function filterTimeline() {
         const selectedDate = dateFilter.value;
         const selectedVessel = vesselFilter.value;
         const selectedOperation = operationFilter.value;
-        
+
         // Get all timeline days and items
         const dayTimelines = document.querySelectorAll('.day-timeline');
         const timelineItems = document.querySelectorAll('.timeline-item');
-        
+
         dayTimelines.forEach(day => {
             let hasVisibleItems = false;
             const dayDate = day.dataset.date;
-            
-            // Check if day matches date filter
+
+            // check if day matches date filter
             const dayMatches = !selectedDate || dayDate >= selectedDate;
-            
+
             if (dayMatches) {
                 // Filter items within this day
                 const dayItems = day.querySelectorAll('.timeline-item');
                 dayItems.forEach(item => {
                     const vessel = item.dataset.vessel;
                     const operation = item.dataset.operation;
-                    
+
                     const vesselMatches = !selectedVessel || vessel === selectedVessel;
                     const operationMatches = !selectedOperation || operation === selectedOperation;
-                    
+
                     if (vesselMatches && operationMatches) {
                         item.style.display = 'flex';
                         hasVisibleItems = true;
@@ -547,7 +547,7 @@ function initializeFilters() {
                     }
                 });
             }
-            
+
             // Show/hide entire day based on visible items
             if (hasVisibleItems && dayMatches) {
                 day.style.display = 'block';
@@ -559,8 +559,8 @@ function initializeFilters() {
                 day.style.display = 'none';
             }
         });
-        
-        // Check if any days are visible
+
+        // check if any days are visible
         const visibleDays = document.querySelectorAll('.day-timeline:not([style*="display: none"])');
         if (visibleDays.length === 0) {
             showNoResults();
@@ -568,7 +568,7 @@ function initializeFilters() {
             hideNoResults();
         }
     }
-    
+
     function showNoResults() {
         let noResultsDiv = document.getElementById('noResults');
         if (!noResultsDiv) {
@@ -589,14 +589,14 @@ function initializeFilters() {
         }
         noResultsDiv.style.display = 'block';
     }
-    
+
     function hideNoResults() {
         const noResultsDiv = document.getElementById('noResults');
         if (noResultsDiv) {
             noResultsDiv.style.display = 'none';
         }
     }
-    
+
     // Event listeners
     dateFilter.addEventListener('change', filterTimeline);
     vesselFilter.addEventListener('change', filterTimeline);
@@ -607,7 +607,7 @@ function clearFilters() {
     document.getElementById('dateRange').value = '';
     document.getElementById('vesselFilter').value = '';
     document.getElementById('operationFilter').value = '';
-    
+
     // Show all items
     document.querySelectorAll('.day-timeline').forEach(day => {
         day.style.display = 'block';
@@ -615,11 +615,11 @@ function clearFilters() {
         const badge = day.querySelector('.badge');
         badge.textContent = `${totalItems} événement${totalItems > 1 ? 's' : ''}`;
     });
-    
+
     document.querySelectorAll('.timeline-item').forEach(item => {
         item.style.display = 'flex';
     });
-    
+
     // Hide no results message
     const noResultsDiv = document.getElementById('noResults');
     if (noResultsDiv) {
@@ -746,21 +746,21 @@ function clearFilters() {
     .timeline {
         padding-left: 1.5rem;
     }
-    
+
     .timeline-item::before {
         left: -2rem;
     }
-    
+
     .timeline-item {
         flex-direction: column;
     }
-    
+
     .timeline-time {
         margin-right: 0;
         margin-bottom: 1rem;
         min-width: auto;
     }
-    
+
     .timeline-content {
         padding: 1rem;
     }

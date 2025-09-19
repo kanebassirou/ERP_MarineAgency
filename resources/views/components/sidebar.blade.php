@@ -22,6 +22,9 @@
         <a href="{{ route('achats.index') }}" class="nav-link text-dark {{ request()->routeIs('achats.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-receipt me-2"></i> Achats
         </a>
+        <a href="{{ route('check.index') }}" class="nav-link text-dark {{ request()->routeIs('chequier.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-receipt me-2"></i> Chequier
+        </a>
 
 
 
@@ -71,7 +74,6 @@
 
 
 
-
         <a href="#" class="nav-link text-dark {{ request()->routeIs('notes-frais') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-receipt-cutoff me-2"></i> Notes de frais
         </a>
@@ -110,4 +112,35 @@
             <i class="bi bi-box-arrow-right me-2"></i> Déconnexion
         </button>
     </form>
+
+
+
+    <li class="nav-item">
+        <a class="nav-link d-flex justify-content-between align-items-center text-dark
+        {{ request()->routeIs('rh-paie.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}"
+           data-bs-toggle="collapse" href="#monCompte" role="button" aria-expanded="{{ request()->routeIs('rh-paie.*') ? 'true' : 'false' }}" aria-controls="rhPaieMenu">
+
+        <span>
+            <i class="bi bi-briefcase me-2"></i> Mon compte
+        </span>
+            <i class="bi bi-chevron-down small"></i>
+        </a>
+
+        <div class="collapse {{ request()->routeIs('rh-paie.*') ? 'show' : '' }}" id="monCompte">
+            <ul class="nav flex-column ms-4">
+                <li class="nav-item">
+                    <a href=""
+                       class="nav-link text-dark {{ request()->routeIs('employees.*') ? 'active' : '' }}">
+                        <i class="bi bi-people me-2"></i> Demandes de congé
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href=""
+                       class="nav-link text-dark {{ request()->routeIs('contracts.*') ? 'active' : '' }}">
+                        <i class="bi bi-file-text me-2"></i> Avances sur salaire
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </li>
 </div>

@@ -99,11 +99,7 @@
                                                         <i class="fas fa-edit"></i>
                                                     </a>
 
-                                                    <button class="btn btn-sm btn-info" title="Voir détails"
-                                                            data-bs-toggle="modal"
-                                                            data-bs-target="#employeeModal{{ $item->id }}">
-                                                        <i class="fas fa-eye"></i>
-                                                    </button>
+
 
                                                     <button type="button" class="btn btn-sm btn-danger" title="Supprimer"
                                                             data-bs-toggle="modal"
@@ -114,7 +110,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="7" class="text-center text-muted">
+                                                <td colspan="8" class="text-center text-muted">
                                                     Vous n'avez fait aucune demande d'avance sur salaire.
                                                 </td>
                                             </tr>

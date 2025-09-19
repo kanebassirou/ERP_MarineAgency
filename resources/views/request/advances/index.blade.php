@@ -70,7 +70,12 @@
                                                 <td>{{ number_format($item->montant_rembourse, 0, ',', ' ') }} FCFA</td>
 
                                                 <!-- Pourcentage -->
-                                                <td>{{ $pourcentage }} %</td>
+                                                <td>
+                                                    <div class="progress text-black">
+                                                        <div class="progress-bar" role="progressbar" style="width: {{ $pourcentage }}%;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">{{ $pourcentage }} %</div>
+                                                    </div>
+
+                                                </td>
 
                                                 <!-- Etat remboursement -->
                                                 <td>
@@ -88,25 +93,28 @@
                                                         <span class="badge bg-warning">En Attente</span>
                                                     @elseif($item->statut == 1)
                                                         <span class="badge bg-success">Accepté</span>
-                                                    @elseif($item->statut == 3)
+                                                    @elseif($item->statut == 2)
                                                         <span class="badge bg-danger">Rejeté</span>
                                                     @endif
                                                 </td>
 
                                                 <!-- Actions -->
+
                                                 <td>
+                                                    @if($item->statut != 1)
                                                     <a href="{{ route('advance.edit', $item->id) }}" class="btn btn-sm btn-primary" title="Modifier">
                                                         <i class="fas fa-edit"></i>
                                                     </a>
-
-
-
                                                     <button type="button" class="btn btn-sm btn-danger" title="Supprimer"
                                                             data-bs-toggle="modal"
                                                             data-bs-target="#deleteEmployeeModal{{ $item->id }}">
                                                         <i class="fas fa-trash"></i>
                                                     </button>
+                                                    @else
+                                                    <span class="badge bg-info">Plus d'action possible</span>
+                                                    @endif
                                                 </td>
+
                                             </tr>
                                         @empty
                                             <tr>

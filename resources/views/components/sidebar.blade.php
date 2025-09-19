@@ -56,6 +56,12 @@
                             <i class="bi bi-card-list me-2"></i> Types de contrat
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('advances.admin.index') }}"
+                           class="nav-link text-dark {{ request()->routeIs('advances.admin.*') ? 'active' : '' }}">
+                            <i class="bi bi-card-list me-2"></i> Demande sur salaire
+                        </a>
+                    </li>
                 </ul>
             </div>
         </li>

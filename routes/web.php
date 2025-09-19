@@ -479,6 +479,15 @@ Route::prefix('rh-paie')->group(function () {
 });
 
 Route::prefix('rh-paie')->group(function () {
+    Route::get('/salaire', [AdvancesController::class, 'indexAdmin'])->name('advances.admin.index');
+    Route::put('/salaire/confirm/{id}', [AdvancesController::class, 'confirmAdmin'])->name('advances.admin.confirm');
+    Route::put('/salaire/reject/{id}', [AdvancesController::class, 'rejectAdmin'])->name('advances.admin.reject');
+    Route::put('/salaire/refund/{id}', [AdvancesController::class, 'refund'])->name('advances.refund');
+
+
+});
+
+Route::prefix('rh-paie')->group(function () {
     Route::get('/type-contrat', [ContractTypeController::class, 'index'])->name('type.contrat.index');
     Route::get('/type-contrat/create', [ContractTypeController::class, 'create'])->name('type.contrat.create');
     Route::post('/type-contrat', [ContractTypeController::class, 'store'])->name('type.contrat.store');

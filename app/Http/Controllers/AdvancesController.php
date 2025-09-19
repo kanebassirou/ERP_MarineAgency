@@ -89,6 +89,50 @@ class AdvancesController extends Controller
             ->with('success', "La demande d'avance a été supprimée avec succès.");
     }
 
+    public function indexAdmin(){
+        $advances = SalaryAdvance::with('employee')->orderBy('id', 'desc')->get();
+        return view('rh-paie.salary-request.index', compact('advances'));
+    }
+
+    public function confirmAdmin($id)
+    {
+        $advance = SalaryAdvance::findOrFail($id);
+        $advance->statut = 1;
+        $advance->save();
+
+        return redirect()->back()->with('success', 'Demande confirmée avec succès.');
+    }
+
+
+    public function rejectAdmin($id){
+        $advance = SalaryAdvance::findOrFail($id);
+        $advance->statut = 2;
+        $advance->save();
+
+        return redirect()->back()->with('success', 'Demande rejectée avec succès.');
+    }
+
+    public function refund(Request $request, $id)
+    {
+        $advance = SalaryAdvance::findOrFail($id);
+
+        $request->validate([
+            'montant_rembourse' => 'required|numeric|min:0|max:' . $advance->montant,
+        ]);
+
+        $advance->montant_rembourse = $request->montant_rembourse;
+
+        // Si le remboursement est complet, on peut mettre à jour le statut
+        if ($advance->montant_rembourse >= $advance->montant) {
+            $advance->rembourse = 1;
+        }
+
+        $advance->save();
+
+        return redirect()->back()->with('success', 'Montant remboursé avec succès.');
+    }
+
+
 
 
 }

@@ -82,6 +82,29 @@ class LeavesController extends Controller
         return redirect()->route('leave.index')->with('success', 'Demande de congé supprimée avec succès.');
     }
 
+    public function indexAdmin(){
+        $leaves = Leave::with('employee')->orderBy('id', 'desc')->get();
+        return view('rh-paie.leave-request.index', compact('leaves'));
+    }
+
+    public function confirmAdmin($id)
+    {
+        $advance = Leave::findOrFail($id);
+        $advance->statut = 'approuve';
+        $advance->save();
+
+        return redirect()->back()->with('success', 'Demande confirmée avec succès.');
+    }
+
+
+    public function rejectAdmin($id){
+        $advance = Leave::findOrFail($id);
+        $advance->statut = 'refuse';
+        $advance->save();
+
+        return redirect()->back()->with('success', 'Demande rejectée avec succès.');
+    }
+
 
 
 }

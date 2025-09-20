@@ -62,6 +62,12 @@
                             <i class="bi bi-card-list me-2"></i> Demande sur salaire
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('leave.admin.index') }}"
+                           class="nav-link text-dark {{ request()->routeIs('leave.admin.*') ? 'active' : '' }}">
+                            <i class="bi bi-card-list me-2"></i> Demande de congé
+                        </a>
+                    </li>
                 </ul>
             </div>
         </li>

@@ -122,7 +122,6 @@ class AdvancesController extends Controller
 
         $advance->montant_rembourse = $request->montant_rembourse;
 
-        // Si le remboursement est complet, on peut mettre à jour le statut
         if ($advance->montant_rembourse >= $advance->montant) {
             $advance->rembourse = 1;
         }

@@ -483,8 +483,12 @@ Route::prefix('rh-paie')->group(function () {
     Route::put('/salaire/confirm/{id}', [AdvancesController::class, 'confirmAdmin'])->name('advances.admin.confirm');
     Route::put('/salaire/reject/{id}', [AdvancesController::class, 'rejectAdmin'])->name('advances.admin.reject');
     Route::put('/salaire/refund/{id}', [AdvancesController::class, 'refund'])->name('advances.refund');
+});
 
-
+Route::prefix('rh-paie')->group(function () {
+    Route::get('/congé', [LeavesController::class, 'indexAdmin'])->name('leave.admin.index');
+    Route::put('/congé/confirm/{id}', [LeavesController::class, 'confirmAdmin'])->name('leave.admin.confirm');
+    Route::put('/congé/reject/{id}', [LeavesController::class, 'rejectAdmin'])->name('leave.admin.reject');
 });
 
 Route::prefix('rh-paie')->group(function () {

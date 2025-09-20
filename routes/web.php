@@ -331,6 +331,9 @@ Route::get('/gestion-navires', function () {
 Route::prefix('navires')->name('navires.')->group(function () {
     // Routes pour les fiches navires (CRUD complet)
     Route::resource('fiches', NavireController::class)->parameters(['fiches' => 'navire']);
+    
+    // PDF Export route for navire
+    Route::get('fiches/{navire}/export-pdf', [NavireController::class, 'exportPdf'])->name('fiches.export-pdf');
 
     // Routes pour les horaires (CRUD complet)
     Route::resource('horaires', HoraireController::class);

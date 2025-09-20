@@ -16,6 +16,13 @@
                     <p class="text-muted mb-0">Consultation des informations détaillées du navire</p>
                 </div>
                 <div class="d-flex gap-2">
+                    <a href="{{ route('navires.fiches.export-pdf', $navire) }}" 
+                       class="btn btn-success" 
+                       target="_blank"
+                       data-bs-toggle="tooltip" 
+                       title="Exporter toutes les données en PDF">
+                        <i class="bi bi-file-earmark-pdf me-2"></i>Exporter PDF
+                    </a>
                     <a href="{{ route('navires.fiches.edit', $navire) }}" class="btn btn-outline-primary">
                         <i class="bi bi-pencil me-2"></i>Modifier
                     </a>

@@ -8,6 +8,8 @@ use Illuminate\Database\Seeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Carbon\Carbon;
 
+
+
 class HoraireSeeder extends Seeder
 {
     use WithoutModelEvents;
@@ -17,290 +19,184 @@ class HoraireSeeder extends Seeder
      */
     public function run(): void
     {
-        // Ensure we have navires to work with
-        if (Navire::count() == 0) {
-            $this->command->warn('No navires found. Please run NavireSeeder first.');
-            return;
-        }
-
-        // Clear existing horaires to avoid duplicates
-        $this->command->info('Clearing existing schedule data...');
-        Horaire::truncate();
-
         $navires = Navire::all();
 
-        $this->command->info('Creating realistic ship schedules...');
-
-        // Create schedules for each navire
-        foreach ($navires as $navire) {
-            $this->createSchedulesForNavire($navire);
-        }
-
-        // Create specific scenario schedules
-        $this->createScenarioSchedules();
-
-        $this->command->info('Created ' . Horaire::count() . ' ship schedules successfully!');
-    }
-
-    /**
-     * Create realistic schedules for a specific navire.
-     *
-     * @param Navire $navire
-     */
-    private function createSchedulesForNavire(Navire $navire): void
-    {
-        // Create a realistic shipping cycle for this navire
-        $usedDateTimes = []; // Track used combinations to avoid duplicates
-        
-        // Past completed operations (2-3 weeks ago)
-        for ($i = 0; $i < rand(5, 10); $i++) {
-            $scheduleDate = Carbon::now()->subDays(rand(1, 20));
-            
-            // Create varied schedule entries to avoid conflicts
-            $baseTime = rand(6, 22); // Random hour between 6 AM and 10 PM
-            $minutes = [0, 15, 30, 45][rand(0, 3)]; // Random quarter hour
-            $time = sprintf('%02d:%02d', $baseTime, $minutes);
-            
-            $types = ['arrivee', 'depart', 'chargement', 'dechargement', 'maintenance', 'douane', 'pilotage'];
-            $type = $types[array_rand($types)];
-            
-            // Create unique key to avoid duplicates
-            $uniqueKey = $navire->id . '-' . $scheduleDate->format('Y-m-d') . '-' . $time . '-' . $type;
-            
-            if (!in_array($uniqueKey, $usedDateTimes)) {
-                $usedDateTimes[] = $uniqueKey;
-                
-                Horaire::create([
-                    'navire_id' => $navire->id,
-                    'date' => $scheduleDate->format('Y-m-d'),
-                    'time' => $time,
-                    'type' => $type,
-                    'description' => $this->getDescriptionForType($type),
-                    'status' => 'completed',
-                    'estimated_duration' => rand(1, 8),
-                    'location' => $this->getRandomLocation(),
-                ]);
-            }
-        }
-
-        // Current/upcoming operations (next 2 months)
-        for ($i = 0; $i < rand(10, 20); $i++) {
-            $scheduleDate = Carbon::now()->addDays(rand(0, 60));
-            
-            $baseTime = rand(6, 22);
-            $minutes = [0, 15, 30, 45][rand(0, 3)];
-            $time = sprintf('%02d:%02d', $baseTime, $minutes);
-            
-            $types = ['arrivee', 'depart', 'chargement', 'dechargement', 'maintenance', 'douane', 'pilotage'];
-            $type = $types[array_rand($types)];
-            
-            $uniqueKey = $navire->id . '-' . $scheduleDate->format('Y-m-d') . '-' . $time . '-' . $type;
-            
-            if (!in_array($uniqueKey, $usedDateTimes)) {
-                $usedDateTimes[] = $uniqueKey;
-                
-                Horaire::create([
-                    'navire_id' => $navire->id,
-                    'date' => $scheduleDate->format('Y-m-d'),
-                    'time' => $time,
-                    'type' => $type,
-                    'description' => $this->getDescriptionForType($type),
-                    'status' => rand(1, 10) > 2 ? 'planned' : 'in_progress',
-                    'estimated_duration' => rand(1, 8),
-                    'location' => $this->getRandomLocation(),
-                ]);
-            }
-        }
-    }
-
-    /**
-     * Get a random location.
-     *
-     * @return string|null
-     */
-    private function getRandomLocation(): ?string
-    {
-        $locations = [
-            'Quai n°' . rand(1, 15),
-            'Port autonome de Dakar',
-            'Terminal à containers',
-            'Zone d\'ancrage',
-            'Bassin de radoub',
-            'Terminal pétrolier',
-            'Quai de pêche',
-            null // Sometimes no specific location
-        ];
-
-        return $locations[array_rand($locations)];
-    }
-
-    /**
-     * Get description based on operation type.
-     *
-     * @param string $type
-     * @return string
-     */
-    private function getDescriptionForType(string $type): string
-    {
-        $descriptions = [
-            'arrivee' => [
-                'Arrivée prévue au port de Dakar',
-                'Entrée dans le port avec pilote maritime',
-                'Accostage au quai n°' . rand(1, 15),
-                'Arrivée après traversée',
-            ],
-            'depart' => [
-                'Départ prévu vers Nouakchott',
-                'Sortie du port avec pilote maritime',
-                'Appareillage après completion des formalités',
-                'Départ vers destination finale',
-            ],
-            'chargement' => [
-                'Chargement de containers sur le pont principal',
-                'Chargement de ' . rand(100, 2000) . ' tonnes de marchandises',
-                'Chargement de produits pétroliers',
-                'Embarquement de véhicules et équipements',
-            ],
-            'dechargement' => [
-                'Déchargement de la cargaison en cale',
-                'Déchargement de ' . rand(50, 1500) . ' tonnes',
-                'Débarquement de containers frigorifiques',
-                'Vidange des citernes',
-            ],
-            'maintenance' => [
-                'Maintenance préventive des moteurs principaux',
-                'Révision du système de navigation',
-                'Entretien de l\'hélice et safran',
-                'Contrôle des équipements de sécurité',
-            ],
-            'douane' => [
-                'Visite douanière des marchandises',
-                'Contrôle des documents de bord',
-                'Inspection des soutes et cargaison',
-                'Formalités douanières de sortie',
-            ],
-            'pilotage' => [
-                'Prise de pilote à l\'entrée du port',
-                'Escorte par pilote maritime',
-                'Pilotage pour manœuvres d\'accostage',
-                'Largage du pilote en rade',
-            ],
-        ];
-
-        return $descriptions[$type][array_rand($descriptions[$type])];
-    }
-
-    /**
-     * Get realistic daily operations for a ship.
-     *
-     * @return array
-     */
-    private function getDailyOperations(): array
-    {
-        $operationSets = [
-            // Arrival day operations
-            [
-                ['time' => '08:00', 'type' => 'arrivee', 'description' => 'Arrivée au port de Dakar', 'duration' => 1.5],
-                ['time' => '09:30', 'type' => 'douane', 'description' => 'Visite douanière et contrôle des documents', 'duration' => 2.0],
-                ['time' => '14:00', 'type' => 'dechargement', 'description' => 'Début du déchargement de la cargaison', 'duration' => 6.0],
-            ],
-            // Loading day operations
-            [
-                ['time' => '07:00', 'type' => 'maintenance', 'description' => 'Vérification des équipements de chargement', 'duration' => 1.0],
-                ['time' => '09:00', 'type' => 'chargement', 'description' => 'Chargement de containers export', 'duration' => 8.0],
-                ['time' => '18:00', 'type' => 'pilotage', 'description' => 'Préparation pour changement de poste', 'duration' => 1.0],
-            ],
-            // Departure day operations
-            [
-                ['time' => '06:00', 'type' => 'maintenance', 'description' => 'Contrôle final des moteurs', 'duration' => 2.0],
-                ['time' => '10:00', 'type' => 'douane', 'description' => 'Formalités douanières de sortie', 'duration' => 1.5],
-                ['time' => '15:00', 'type' => 'depart', 'description' => 'Départ vers Nouakchott', 'duration' => 2.0],
-            ],
-            // Maintenance day operations
-            [
-                ['time' => '08:00', 'type' => 'maintenance', 'description' => 'Révision du système de navigation', 'duration' => 4.0],
-                ['time' => '14:00', 'type' => 'maintenance', 'description' => 'Entretien de la coque et peinture', 'duration' => 5.0],
-            ],
-        ];
-
-        return $operationSets[array_rand($operationSets)];
-    }
-
-    /**
-     * Create specific scenario schedules for testing purposes.
-     */
-    private function createScenarioSchedules(): void
-    {
-        $testNavire = Navire::first();
-        
-        if (!$testNavire) {
+        if ($navires->isEmpty()) {
+            $this->command->error('Aucun navire trouvé. Veuillez d\'abord exécuter NavireSeeder.');
             return;
         }
 
-        // Today's schedules
-        $today = Carbon::today();
-        
-        Horaire::create([
-            'navire_id' => $testNavire->id,
-            'date' => $today->format('Y-m-d'),
-            'time' => '08:00',
-            'type' => 'arrivee',
-            'description' => 'Arrivée prévue ce matin',
-            'status' => 'in_progress',
-            'location' => 'Quai n°5',
-        ]);
+        $ports = [
+            'Port de Lomé (Togo)',
+            'Port Autonome de Dakar (Sénégal)',
+            'Port d\'Abidjan (Côte d\'Ivoire)',
+            'Port de Nouakchott (Mauritanie)',
+            'Port de Tema (Ghana)',
+            'Port de Conakry (Guinée)',
+            'Port de Bissau (Guinée-Bissau)',
+            'Port de Banjul (Gambie)',
+        ];
 
-        Horaire::create([
-            'navire_id' => $testNavire->id,
-            'date' => $today->format('Y-m-d'),
-            'time' => '14:00',
-            'type' => 'chargement',
-            'description' => 'Chargement de containers frigorifiques',
-            'status' => 'planned',
-            'location' => 'Terminal à containers',
-            'estimated_duration' => 4.5,
-        ]);
+        $operationTypes = array_keys(Horaire::getOperationTypes());
+        $statuses = array_keys(Horaire::getStatuses());
 
-        // Tomorrow's schedules
-        $tomorrow = Carbon::tomorrow();
-        
-        Horaire::create([
-            'navire_id' => $testNavire->id,
-            'date' => $tomorrow->format('Y-m-d'),
-            'time' => '10:00',
-            'type' => 'depart',
-            'description' => 'Départ vers Casablanca',
-            'status' => 'planned',
-            'estimated_duration' => 2.0,
-        ]);
-
-        // Create schedules with various statuses for testing
-        $statuses = ['planned', 'in_progress', 'completed', 'cancelled'];
-        
-        foreach ($statuses as $index => $status) {
-            Horaire::create([
-                'navire_id' => $testNavire->id,
-                'date' => Carbon::now()->addDays($index + 3)->format('Y-m-d'),
-                'time' => sprintf('%02d:00', 9 + $index),
-                'type' => ['maintenance', 'douane', 'pilotage', 'chargement'][$index],
-                'description' => "Test schedule with status: {$status}",
-                'status' => $status,
-                'remarks' => "Test schedule with status: {$status}",
-            ]);
+        foreach ($navires as $navire) {
+            $this->createHorairesForNavire($navire, $ports, $operationTypes, $statuses);
         }
 
-        // Create schedules for different operation types
-        $types = ['arrivee', 'depart', 'chargement', 'dechargement', 'maintenance', 'douane', 'pilotage'];
-        
-        foreach ($types as $index => $type) {
-            Horaire::create([
-                'navire_id' => $testNavire->id,
-                'date' => Carbon::now()->addDays($index + 10)->format('Y-m-d'),
-                'time' => sprintf('%02d:30', 8 + $index),
-                'type' => $type,
-                'description' => "Test operation: {$type}",
-                'status' => 'planned',
-            ]);
+        $this->command->info('Horaires créés avec succès pour tous les navires.');
+    }
+
+    private function createHorairesForNavire($navire, $ports, $operationTypes, $statuses)
+    {
+        // Create comprehensive schedule for each ship over 30 days
+        $baseDate = Carbon::now()->subDays(15);
+
+        // Define realistic operation sequences based on ship type
+        $sequences = $this->getOperationSequences($navire->type);
+
+        foreach ($sequences as $sequence) {
+            $currentDate = $baseDate->copy()->addDays(rand(0, 25));
+            $port = $ports[array_rand($ports)];
+
+            foreach ($sequence['operations'] as $operation) {
+                Horaire::create([
+                    'navire_id' => $navire->id,
+                    'date' => $currentDate->format('Y-m-d'),
+                    'time' => $operation['time'],
+                    'type' => $operation['type'],
+                    'description' => $operation['description'],
+                    'location' => $port,
+                    'remarks' => $operation['remarks'] ?? null,
+                    'status' => $this->getRealisticStatus($currentDate),
+                    'estimated_duration' => $operation['duration'] ?? null,
+                ]);
+
+                // Add some time between operations
+                if (isset($operation['add_days'])) {
+                    $currentDate->addDays($operation['add_days']);
+                }
+            }
+        }
+    }
+
+    private function getOperationSequences($shipType)
+    {
+        switch ($shipType) {
+            case 'Vraquier':
+                return [
+                    [
+                        'name' => 'Bulk Cargo Operations',
+                        'operations' => [
+                            ['time' => '06:00', 'type' => 'arrivee', 'description' => 'Arrivée au mouillage', 'duration' => 1.0],
+                            ['time' => '07:30', 'type' => 'pilotage', 'description' => 'Prise en charge par le pilote portuaire', 'duration' => 1.5],
+                            ['time' => '09:00', 'type' => 'douane', 'description' => 'Inspection douanière et sanitaire'],
+                            ['time' => '11:00', 'type' => 'dechargement', 'description' => 'Début déchargement cale n°1 - riz en vrac', 'duration' => 8.0, 'add_days' => 1],
+                            ['time' => '07:00', 'type' => 'dechargement', 'description' => 'Poursuite déchargement cales n°2 et 3', 'duration' => 10.0],
+                            ['time' => '19:00', 'type' => 'maintenance', 'description' => 'Maintenance grues et équipements de manutention', 'duration' => 2.0, 'add_days' => 1],
+                            ['time' => '08:00', 'type' => 'dechargement', 'description' => 'Finalisation déchargement cale n°4', 'duration' => 6.0],
+                            ['time' => '16:00', 'type' => 'maintenance', 'description' => 'Nettoyage des cales et inspection'],
+                            ['time' => '20:00', 'type' => 'depart', 'description' => 'Préparation au départ - largage des amarres'],
+                        ]
+                    ],
+                    [
+                        'name' => 'Loading Operations',
+                        'operations' => [
+                            ['time' => '05:30', 'type' => 'arrivee', 'description' => 'Arrivée pour chargement de céréales'],
+                            ['time' => '08:00', 'type' => 'chargement', 'description' => 'Début chargement blé en vrac - cale n°1', 'duration' => 12.0, 'add_days' => 2],
+                            ['time' => '10:00', 'type' => 'chargement', 'description' => 'Chargement simultané cales n°2-3-4', 'duration' => 8.0],
+                            ['time' => '22:00', 'type' => 'depart', 'description' => 'Départ vers port de destination'],
+                        ]
+                    ]
+                ];
+
+            case 'Porte-conteneurs':
+                return [
+                    [
+                        'name' => 'Container Operations',
+                        'operations' => [
+                            ['time' => '04:00', 'type' => 'arrivee', 'description' => 'Arrivée terminal à conteneurs'],
+                            ['time' => '06:00', 'type' => 'pilotage', 'description' => 'Assistance pilote pour accostage'],
+                            ['time' => '07:00', 'type' => 'dechargement', 'description' => 'Déchargement conteneurs 20\' et 40\'', 'duration' => 6.0],
+                            ['time' => '14:00', 'type' => 'chargement', 'description' => 'Chargement conteneurs export', 'duration' => 8.0, 'add_days' => 1],
+                            ['time' => '08:00', 'type' => 'maintenance', 'description' => 'Vérification spreaders et twist locks'],
+                            ['time' => '11:00', 'type' => 'chargement', 'description' => 'Finalisation chargement conteneurs réfrigérés'],
+                            ['time' => '18:00', 'type' => 'depart', 'description' => 'Départ vers prochaine escale'],
+                        ]
+                    ]
+                ];
+
+            case 'Pétrolier':
+                return [
+                    [
+                        'name' => 'Oil Transfer Operations',
+                        'operations' => [
+                            ['time' => '02:00', 'type' => 'arrivee', 'description' => 'Arrivée terminal pétrolier'],
+                            ['time' => '04:00', 'type' => 'pilotage', 'description' => 'Pilotage obligatoire zone à risque'],
+                            ['time' => '06:00', 'type' => 'douane', 'description' => 'Contrôle douanier et sécurité renforcé'],
+                            ['time' => '09:00', 'type' => 'dechargement', 'description' => 'Début transfert pétrole brut - citerne n°1', 'duration' => 18.0, 'add_days' => 2],
+                            ['time' => '12:00', 'type' => 'dechargement', 'description' => 'Transfert simultané citernes n°2-3-4', 'duration' => 14.0],
+                            ['time' => '08:00', 'type' => 'maintenance', 'description' => 'Nettoyage lignes et inspection étanchéité'],
+                            ['time' => '14:00', 'type' => 'depart', 'description' => 'Départ terminal pétrolier'],
+                        ]
+                    ]
+                ];
+
+            case 'Cargo':
+                return [
+                    [
+                        'name' => 'General Cargo Operations',
+                        'operations' => [
+                            ['time' => '07:00', 'type' => 'arrivee', 'description' => 'Arrivée quai marchandises générales'],
+                            ['time' => '08:30', 'type' => 'douane', 'description' => 'Inspection douanière cargaison mixte'],
+                            ['time' => '10:00', 'type' => 'dechargement', 'description' => 'Déchargement palettes et colis', 'duration' => 5.0],
+                            ['time' => '16:00', 'type' => 'chargement', 'description' => 'Chargement marchandises export', 'duration' => 4.0, 'add_days' => 1],
+                            ['time' => '09:00', 'type' => 'maintenance', 'description' => 'Maintenance grues de bord'],
+                            ['time' => '13:00', 'type' => 'depart', 'description' => 'Appareillage vers prochaine escale'],
+                        ]
+                    ]
+                ];
+
+            case 'Passagers':
+                return [
+                    [
+                        'name' => 'Passenger Operations',
+                        'operations' => [
+                            ['time' => '05:00', 'type' => 'arrivee', 'description' => 'Arrivée terminal passagers'],
+                            ['time' => '06:00', 'type' => 'douane', 'description' => 'Contrôle police et immigration'],
+                            ['time' => '07:00', 'type' => 'dechargement', 'description' => 'Débarquement passagers et véhicules', 'duration' => 3.0],
+                            ['time' => '11:00', 'type' => 'maintenance', 'description' => 'Nettoyage et avitaillement navire'],
+                            ['time' => '14:00', 'type' => 'chargement', 'description' => 'Embarquement nouveaux passagers', 'duration' => 2.0],
+                            ['time' => '17:00', 'type' => 'depart', 'description' => 'Départ ligne régulière'],
+                        ]
+                    ]
+                ];
+
+            default:
+                return [
+                    [
+                        'name' => 'Standard Operations',
+                        'operations' => [
+                            ['time' => '08:00', 'type' => 'arrivee', 'description' => 'Arrivée au port'],
+                            ['time' => '10:00', 'type' => 'douane', 'description' => 'Formalités douanières'],
+                            ['time' => '12:00', 'type' => 'dechargement', 'description' => 'Opérations de déchargement'],
+                            ['time' => '18:00', 'type' => 'depart', 'description' => 'Départ du port'],
+                        ]
+                    ]
+                ];
+        }
+    }
+
+    private function getRealisticStatus($date)
+    {
+        $now = Carbon::now();
+
+        if ($date->lt($now->subDays(2))) {
+            return 'completed';
+        } elseif ($date->lt($now)) {
+            return rand(0, 1) ? 'completed' : 'in_progress';
+        } else {
+            return 'planned';
         }
     }
 }

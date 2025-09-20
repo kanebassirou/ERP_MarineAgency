@@ -13,9 +13,15 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            FournisseurSeeder::class,
-            AchatSeeder::class,
-            DailyStatusSeeder::class,
+            // FournisseurSeeder::class,
+            // AchatSeeder::class,
+            // DailyStatusSeeder::class,
+            
+            // Marine operations seeders - in dependency order
+            NavireSeeder::class,           // Create ships first
+            HoraireSeeder::class,          // Then create schedules for ships
+            ObservationSeeder::class,      // Then create observations for ships
+            DailyStatusReportSeeder::class, // Finally create status reports with details
         ]);
     }
 }

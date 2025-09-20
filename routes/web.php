@@ -523,6 +523,14 @@ Route::prefix('demande')->group(function () {
     Route::delete('/avance-sur-salaire/{advance}', [AdvancesController::class, 'destroy'])->name('advance.destroy');
 });
 
+Route::prefix('congé')->group(function () {
+    Route::get('/congé', [LeavesController::class, 'index'])->name('leave.index');
+    Route::get('/demande-de-congé', [LeavesController::class, 'create'])->name('leave.create');
+    Route::post('/demande-de-congé', [LeavesController::class, 'store'])->name('leave.store');
+    Route::get('/demande-de-congé/{leave}/edit', [LeavesController::class, 'edit'])->name('leave.edit');
+    Route::put('/demande-de-congé/{leave}', [LeavesController::class, 'update'])->name('leave.update');
+    Route::delete('/demande-de-congé/{leave}', [LeavesController::class, 'destroy'])->name('leave.destroy');
+});
 
 
 require __DIR__ . '/auth.php';

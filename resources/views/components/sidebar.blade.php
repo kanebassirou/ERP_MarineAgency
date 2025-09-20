@@ -79,7 +79,7 @@
             <div class="collapse {{ request()->routeIs('demande.*') ? 'show' : '' }}" id="monCompte">
                 <ul class="nav flex-column ms-4">
                     <li class="nav-item">
-                        <a href=""
+                        <a href="{{ route('leave.index') }}"
                            class="nav-link text-dark {{ request()->routeIs('employees.*') ? 'active' : '' }}">
                             <i class="bi bi-people me-2"></i> Congés
                         </a>

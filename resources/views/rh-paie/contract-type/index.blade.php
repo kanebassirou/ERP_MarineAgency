@@ -58,7 +58,7 @@
                                             </button>
                                             <!-- Modal Confirmation -->
 
-                                            
+
                                             <div class="modal fade" id="deleteModal{{ $type->id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ $type->id }}" aria-hidden="true">
                                                 <div class="modal-dialog modal-dialog-centered">
                                                     <div class="modal-content">

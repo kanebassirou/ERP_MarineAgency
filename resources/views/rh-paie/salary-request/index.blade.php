@@ -97,54 +97,59 @@
 
                                                 <!-- Actions -->
                                                 <td>
-                                                    <button type="button" class="btn btn-sm btn-info text-white" title="Rembourser"
-                                                            data-bs-toggle="modal"
-                                                            data-bs-target="#refundModal{{ $item->id }}">
-                                                        <i class="fa-solid fa-money-check"></i>
-                                                    </button>
+                                                    <div class="d-flex align-items-center">
+                                                        <!-- Bouton Rembourser -->
+                                                        <button type="button" class="btn btn-sm btn-info text-white me-1" title="Rembourser"
+                                                                data-bs-toggle="modal" data-bs-target="#refundModal{{ $item->id }}">
+                                                            <i class="fa-solid fa-money-check"></i>
+                                                        </button>
 
-                                                    <div class="modal fade" id="refundModal{{ $item->id }}" tabindex="-1" aria-labelledby="refundModalLabel{{ $item->id }}" aria-hidden="true">
-                                                        <div class="modal-dialog">
-                                                            <div class="modal-content">
-                                                                <form action="{{ route('advances.refund', $item->id) }}" method="POST">
-                                                                    @csrf
-                                                                    @method('PUT')
-                                                                    <div class="modal-header">
-                                                                        <h5 class="modal-title" id="refundModalLabel{{ $item->id }}">Rembourser l'avance</h5>
-                                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                                                        <!-- Bouton Confirmer -->
+                                                        <form action="{{ route('advances.admin.confirm', $item->id) }}" method="POST" class="me-1">
+                                                            @csrf
+                                                            @method('PUT')
+                                                            <button type="submit" class="btn btn-sm btn-primary text-white">
+                                                                <i class="fa-solid fa-check"></i>
+                                                            </button>
+                                                        </form>
+
+                                                        <!-- Bouton Rejeter -->
+                                                        <form action="{{ route('advances.admin.reject', $item->id) }}" method="POST">
+                                                            @csrf
+                                                            @method('PUT')
+                                                            <button type="submit" class="btn btn-sm btn-danger text-white">
+                                                                <i class="fa-solid fa-xmark"></i>
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </td>
+
+                                                <div class="modal fade" id="refundModal{{ $item->id }}" tabindex="-1" aria-labelledby="refundModalLabel{{ $item->id }}" aria-hidden="true">
+                                                    <div class="modal-dialog">
+                                                        <div class="modal-content">
+                                                            <form action="{{ route('advances.refund', $item->id) }}" method="POST">
+                                                                @csrf
+                                                                @method('PUT')
+                                                                <div class="modal-header">
+                                                                    <h5 class="modal-title" id="refundModalLabel{{ $item->id }}">Rembourser l'avance</h5>
+                                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                                                                </div>
+                                                                <div class="modal-body">
+                                                                    <div class="mb-3">
+                                                                        <label for="montant_rembourse_{{ $item->id }}" class="form-label">Montant à rembourser (FCFA)</label>
+                                                                        <input type="number" step="0.01" name="montant_rembourse" id="montant_rembourse_{{ $item->id }}"
+                                                                               class="form-control" value="{{ $item->montant_rembourse ?? 0 }}" required>
                                                                     </div>
-                                                                    <div class="modal-body">
-                                                                        <div class="mb-3">
-                                                                            <label for="montant_rembourse_{{ $item->id }}" class="form-label">Montant à rembourser (FCFA)</label>
-                                                                            <input type="number" step="0.01" name="montant_rembourse" id="montant_rembourse_{{ $item->id }}"
-                                                                                   class="form-control" value="{{ $item->montant_rembourse ?? 0 }}" required>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="modal-footer">
-                                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                                                                        <button type="submit" class="btn btn-primary">Rembourser</button>
-                                                                    </div>
-                                                                </form>
-                                                            </div>
+                                                                </div>
+                                                                <div class="modal-footer">
+                                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                                                    <button type="submit" class="btn btn-primary">Rembourser</button>
+                                                                </div>
+                                                            </form>
                                                         </div>
                                                     </div>
+                                                </div>
 
-
-                                                    <form action="{{ route('advances.admin.confirm', $item->id) }}" method="POST">
-                                                        @csrf
-                                                        @method('PUT')
-                                                        <button type="submit" class="btn btn-sm btn-primary text-white">
-                                                            <i class="fa-solid fa-check"></i>
-                                                        </button>
-                                                    </form>
-                                                    <form action="{{ route('advances.admin.reject', $item->id) }}" method="POST">
-                                                        @csrf
-                                                        @method('PUT')
-                                                        <button type="submit" class="btn btn-sm btn-danger text-white">
-                                                            <i class="fa-solid fa-xmark"></i>
-                                                        </button>
-                                                    </form>
-                                                </td>
                                             </tr>
                                         @empty
                                             <tr>

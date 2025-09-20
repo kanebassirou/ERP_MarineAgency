@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdvancesController;
 use App\Http\Controllers\ChequierController;
 use App\Http\Controllers\ContractController;
@@ -534,6 +535,13 @@ Route::prefix('congé')->group(function () {
     Route::get('/demande-de-congé/{leave}/edit', [LeavesController::class, 'edit'])->name('leave.edit');
     Route::put('/demande-de-congé/{leave}', [LeavesController::class, 'update'])->name('leave.update');
     Route::delete('/demande-de-congé/{leave}', [LeavesController::class, 'destroy'])->name('leave.destroy');
+});
+
+Route::prefix('account')->group(function () {
+    Route::get('/mot-de-passe', [AccountController::class, 'index'])->name('account.index');
+    Route::put('/update-password', [AccountController::class, 'updatePassword'])->name('account.update-password');
+
+
 });
 
 

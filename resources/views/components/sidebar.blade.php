@@ -120,6 +120,9 @@
         <a href="{{ route('pourboires.index') }}" class="nav-link text-dark {{ request()->routeIs('pourboires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-cash-stack me-2"></i> Pourboires
         </a>
+        <a href="{{ route('account.index') }}" class="nav-link text-dark {{ request()->routeIs('account.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-cash-stack me-2"></i> Mon Compte
+        </a>
     </nav>
     <hr class="mx-3">
     <!-- Déconnexion -->

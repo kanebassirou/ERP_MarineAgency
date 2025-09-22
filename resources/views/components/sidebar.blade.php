@@ -22,9 +22,6 @@
         <a href="{{ route('achats.index') }}" class="nav-link text-dark {{ request()->routeIs('achats.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-receipt me-2"></i> Achats
         </a>
-
-
-
         <!-- Notes de frais avec badge notifications -->
         <a href="{{ route('notes-frais.index') }}" class="nav-link text-dark {{ request()->routeIs('notes-frais.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}">
             <div class="d-flex justify-content-between align-items-center">
@@ -36,6 +33,40 @@
                 @endif
             </div>
         </a>
+
+        <li class="nav-item">
+            <a class="nav-link d-flex justify-content-between align-items-center text-dark
+        {{ request()->routeIs('admnistrateur.*') || request()->routeIs('courriers-entrants.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}"
+               data-bs-toggle="collapse" href="#adminMenu" role="button" 
+               aria-expanded="{{ request()->routeIs('admnistrateur.*') || request()->routeIs('courriers-entrants.*') ? 'true' : 'false' }}" 
+               aria-controls="adminMenu">
+                <span>
+                    <i class="bi bi-shield-check me-2"></i> Administrateur
+                </span>
+                <i class="bi bi-chevron-down small"></i>
+            </a>
+
+            <div class="collapse {{ request()->routeIs('admnistrateur.*') || request()->routeIs('courriers-entrants.*') ? 'show' : '' }}" id="adminMenu">
+                <ul class="nav flex-column ms-4">
+                    <li class="nav-item">
+                        <a href="{{ route('administrateur.index') }}"
+                           class="nav-link text-dark {{ request()->routeIs('administrateur.index') ? 'active' : '' }}">
+                            <i class="bi bi-speedometer2 me-2"></i> Tableau de bord
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('courriers-entrants.index') }}"
+                           class="nav-link text-dark {{ request()->routeIs('courriers-entrants.*') ? 'active' : '' }}">
+                            <i class="bi bi-envelope-open me-2"></i> Courriers entrants
+                            @if(isset($courriersNonTraites) && $courriersNonTraites > 0)
+                                <span class="badge bg-warning ms-auto">{{ $courriersNonTraites }}</span>
+                            @endif
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </li>
+
         <li class="nav-item">
             <a class="nav-link d-flex justify-content-between align-items-center text-dark
         {{ request()->routeIs('rh-paie.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}"

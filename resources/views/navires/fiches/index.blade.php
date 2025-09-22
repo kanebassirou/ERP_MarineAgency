@@ -283,6 +283,13 @@
                                            title="Modifier">
                                             <i class="bi bi-pencil"></i>
                                         </a>
+                                        <a href="{{ route('navires.fiches.export-pdf', $navire->id) }}" 
+                                           class="btn btn-outline-success btn-sm" 
+                                           data-bs-toggle="tooltip" 
+                                           title="Exporter en PDF" 
+                                           target="_blank">
+                                            <i class="bi bi-file-earmark-pdf"></i>
+                                        </a>
                                         <button type="button" 
                                                 class="btn btn-outline-danger btn-sm" 
                                                 data-bs-toggle="tooltip" 

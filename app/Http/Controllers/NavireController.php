@@ -3,10 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Navire;
+use App\Models\DailyStatusReport;
+use App\Models\Horaire;
+use App\Models\Observation;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Illuminate\Validation\Rule;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 
 /**
  * Class NavireController
@@ -18,6 +23,30 @@ use Illuminate\Validation\Rule;
  */
 class NavireController extends Controller
 {
+    /**
+     * Display the main navires dashboard with statistics.
+     *
+     * @return View
+     */
+    public function dashboard(): View
+    {
+        $today = Carbon::today();
+        
+        // Calculate statistics
+        $stats = [
+            'navires_actifs' => Navire::count(),
+            'arrivees_aujourdhui' => Horaire::where('date', $today)
+                                          ->where('type', 'arrivee')
+                                          ->count(),
+            'operations_en_cours' => Horaire::where('date', $today)
+                                          ->whereIn('status', ['planned', 'in_progress'])
+                                          ->count(),
+            'rapports_aujourdhui' => DailyStatusReport::where('report_date', $today)->count()
+        ];
+        
+        return view('navires.index', compact('stats'));
+    }
+
     /**
      * Display a listing of ships.
      *
@@ -33,11 +62,11 @@ class NavireController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('nom', 'like', "%{$search}%")
-                  ->orWhere('nom_capitaine', 'like', "%{$search}%")
-                  ->orWhere('numero_omi', 'like', "%{$search}%")
-                  ->orWhere('mmsi', 'like', "%{$search}%")
-                  ->orWhere('indicatif_appel', 'like', "%{$search}%")
-                  ->orWhere('numero_officiel', 'like', "%{$search}%");
+                    ->orWhere('nom_capitaine', 'like', "%{$search}%")
+                    ->orWhere('numero_omi', 'like', "%{$search}%")
+                    ->orWhere('mmsi', 'like', "%{$search}%")
+                    ->orWhere('indicatif_appel', 'like', "%{$search}%")
+                    ->orWhere('numero_officiel', 'like', "%{$search}%");
             });
         }
 
@@ -54,15 +83,15 @@ class NavireController extends Controller
         // Apply sorting
         $sortBy = $request->get('sort_by', 'nom');
         $sortOrder = $request->get('sort_order', 'asc');
-        
+
         // Validate sort parameters
         $allowedSortFields = ['nom', 'type', 'pavillon', 'created_at', 'loa', 'nom_capitaine'];
         $allowedSortOrders = ['asc', 'desc'];
-        
+
         if (!in_array($sortBy, $allowedSortFields)) {
             $sortBy = 'nom';
         }
-        
+
         if (!in_array($sortOrder, $allowedSortOrders)) {
             $sortOrder = 'asc';
         }
@@ -72,13 +101,13 @@ class NavireController extends Controller
         // Apply pagination
         $perPage = $request->get('per_page', 15);
         $allowedPerPage = [5, 10, 15, 25, 50];
-        
+
         if (!in_array($perPage, $allowedPerPage)) {
             $perPage = 15;
         }
 
         $navires = $query->paginate($perPage);
-        
+
         // Preserve query parameters in pagination links
         $navires->appends($request->query());
 
@@ -190,6 +219,57 @@ class NavireController extends Controller
                 ->back()
                 ->with('error', 'Une erreur s\'est produite lors de la suppression du navire. Veuillez réessayer.');
         }
+    }
+
+    /**
+     * Export navire data as PDF.
+     *
+     * @param Navire $navire
+     * @return \Illuminate\Http\Response
+     */
+    public function exportPdf(Navire $navire)
+    {
+        // Load all related data
+        $navire->load([
+            'horaires' => function ($query) {
+                $query->orderBy('date', 'asc');
+            },
+            'observations' => function ($query) {
+                $query->orderBy('entry_date', 'asc');
+            },
+            'dailyStatusReports' => function ($query) {
+                $query->with(['dischargedDetails', 'remainingDetails'])
+                    ->orderBy('report_date', 'asc');
+            }
+        ]);
+
+        // Prepare data for PDF
+        $data = [
+            'navire' => $navire,
+            'horaires' => $navire->horaires,
+            'observations' => $navire->observations,
+            'dailyStatusReports' => $navire->dailyStatusReports,
+            'exportDate' => now()->format('d/m/Y H:i'),
+            'companyName' => 'Marine Intelligence Gestion',
+            'totalHoraires' => $navire->horaires->count(),
+            'totalObservations' => $navire->observations->count(),
+            'totalDailyReports' => $navire->dailyStatusReports->count(),
+        ];
+
+        // Generate PDF
+        $pdf = Pdf::loadView('navires.pdf.navire-complete', $data)
+            ->setPaper('a4', 'portrait')
+            ->setOptions([
+                'defaultFont' => 'sans-serif',
+                'isHtml5ParserEnabled' => true,
+                'isPhpEnabled' => true,
+                'defaultMediaType' => 'print',
+                'isFontSubsettingEnabled' => true,
+            ]);
+
+        $filename = 'Navire_' . str_replace(' ', '_', $navire->nom) . '_' . now()->format('Y-m-d') . '.pdf';
+
+        return $pdf->download($filename);
     }
 
     /**

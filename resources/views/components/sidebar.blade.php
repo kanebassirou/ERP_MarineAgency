@@ -99,7 +99,7 @@
             <i class="bi bi-boxes me-2"></i> Gestion Produits
         </a>
         <a href="{{ route('gestion-navires') }}" class="nav-link text-dark {{ request()->routeIs('gestion-navires') || request()->routeIs('navires.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
-            <i class="bi bi-ship me-2"></i> Gestion des Navires
+            <i class="bi bi-tsunami me-2"></i> Gestion des Navires
         </a>
         <a href="#" class="nav-link text-dark {{ request()->routeIs('parametres') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-gear me-2"></i> Paramètres

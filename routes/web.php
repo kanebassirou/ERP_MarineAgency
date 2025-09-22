@@ -452,14 +452,15 @@ Route::prefix('achats')->name('achats.')->group(function() {
 
 
 // Routes pour la gestion des navires
-Route::get('/gestion-navires', function () {
-    return view('navires.index');
-})->name('gestion-navires');
+Route::get('/gestion-navires', [NavireController::class, 'dashboard'])->name('gestion-navires');
 
 // Routes pour les sous-modules des navires
 Route::prefix('navires')->name('navires.')->group(function () {
     // Routes pour les fiches navires (CRUD complet)
     Route::resource('fiches', NavireController::class)->parameters(['fiches' => 'navire']);
+    
+    // PDF Export route for navire
+    Route::get('fiches/{navire}/export-pdf', [NavireController::class, 'exportPdf'])->name('fiches.export-pdf');
 
     // Routes pour les horaires (CRUD complet)
     Route::resource('horaires', HoraireController::class);

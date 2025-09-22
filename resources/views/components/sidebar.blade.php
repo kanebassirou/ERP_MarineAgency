@@ -138,6 +138,9 @@
         <a href="{{ route('factures.index') }}" class="nav-link text-dark {{ request()->routeIs('factures.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-file-earmark-text me-2"></i> Facturation
         </a>
+        <a href="{{ route('transferts.index') }}" class="nav-link text-dark {{ request()->routeIs('transferts.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-arrow-left-right me-2"></i> Transferts
+        </a>
 
         <!-- Comptabilité avec sous-menu -->
         <div class="nav-item">

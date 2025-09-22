@@ -34,6 +34,7 @@ use App\Http\Controllers\FactureAvoirController;
 use App\Http\Controllers\PourboireController;
 use App\Http\Controllers\AccountingController;
 use App\Http\Controllers\FactureAchatController;
+use App\Http\Controllers\TransfertController;
 
 
 
@@ -262,7 +263,7 @@ Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
         Route::get('/{serviceAchat}/edit', [ServicesAchatController::class, 'edit'])->name('edit');
         Route::put('/{serviceAchat}', [ServicesAchatController::class, 'update'])->name('update');
         Route::delete('/{serviceAchat}', [ServicesAchatController::class, 'destroy'])->name('destroy');
-        
+
     });
 
 
@@ -436,6 +437,16 @@ Route::prefix('achats')->name('achats.')->group(function() {
     Route::resource('pourboires', PourboireController::class)->only(['index','create','store','show','destroy']);
 
 // Routes pour les courriers entrants - À ajouter dans web.php
+    // Routes pour les transferts (Envoies, Retraits, Apports)
+    Route::prefix('transferts')->name('transferts.')->group(function () {
+        Route::get('/', [TransfertController::class, 'index'])->name('index');
+        Route::post('/', [TransfertController::class, 'store'])->name('store');
+        Route::put('/{transfert}', [TransfertController::class, 'update'])->name('update');
+        Route::delete('/{transfert}', [TransfertController::class, 'destroy'])->name('destroy');
+        Route::get('/imprimer', [TransfertController::class, 'print'])->name('print');
+        Route::get('/pdf', [TransfertController::class, 'pdf'])->name('pdf');
+    });
+
 
 
     
@@ -497,7 +508,7 @@ Route::prefix('navires')->name('navires.')->group(function () {
 
     // Routes pour les rapports de statut journalier (CRUD complet)
     Route::resource('daily-status', DailyStatusController::class, ['parameters' => ['daily-status' => 'dailyStatusReport']]);
-    
+
     // Additional AJAX routes for daily status
     Route::get('/daily-status/navire/{navire}', [DailyStatusController::class, 'getByNavire'])->name('daily-status.by_navire');
     Route::get('/daily-status/date-range', [DailyStatusController::class, 'getByDateRange'])->name('daily-status.by_date_range');

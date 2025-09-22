@@ -16,11 +16,12 @@ class UserSeeder extends Seeder
     {
         //
         User::create([
+            'matricule' => 'EMP-12345-GHUY',
             'name' => 'Admin',
             'prenom' => 'User',
             'phone' => '1234567890',
             'address' => '123 Admin St',
-            'email' => 'admin@marineintelligence.com',
+            'email' => 'admin@gmail.com',
             'password' => Hash::make('password123'),
             'email_verified_at' => now(),
         ]);

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Achat;
 use App\Models\Fournisseur;
 use App\Models\ServiceAchat;
+use App\Models\FactureAchat;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -12,38 +13,45 @@ class AchatController extends Controller
 {
     public function index()
     {
-        $achats = Achat::with(['fournisseur', 'servicesAchat'])
+        $achats = Achat::with(['fournisseur', 'servicesAchat', 'factureAchat'])
                       ->latest()
                       ->paginate(15);
         $services = ServiceAchat::latest()->take(10)->get();
-        return view('achats.index', compact('achats' , 'services'));
+        return view('achats.index', compact('achats', 'services'));
     }
 
     public function module()
-    {
-        $achats = Achat::with(['fournisseur', 'servicesAchat'])
-                      ->latest()
-                      ->get();
+{
+    // Récupérer tous les achats avec leurs relations
+    $achats = Achat::with(['fournisseur', 'servicesAchat', 'factureAchat'])
+                  ->latest()
+                  ->get();
 
-        // CORRECTION: Suppression de la relation 'fournisseur' qui n'existe plus
-        $servicesAchat = ServiceAchat::latest()
-                                   ->take(10)
-                                   ->get();
+    // Récupérer TOUS les services d'achat (pas seulement 10)
+    $servicesAchat = ServiceAchat::latest()->get();
 
-        $stats = [
-            'total_achats' => $achats->count(),
-            'achats_en_attente' => $achats->where('statut', 'En attente')->count(),
-            'achats_valides' => $achats->where('statut', 'Validé')->count(),
-            'montant_total' => $achats->sum(fn($a) => $a->getMontantTotal()),
-        ];
+    // Récupérer les factures d'achat pour l'onglet facturation
+    $factures = FactureAchat::with(['achat.fournisseur'])
+                           ->latest('date_facture')
+                           ->take(20)
+                           ->get();
 
-        return view('achats.module', compact('achats', 'servicesAchat', 'stats'));
-    }
+    // Statistiques
+    $stats = [
+        'total_achats' => $achats->count(),
+        'achats_en_attente' => $achats->where('statut', 'En attente')->count(),
+        'achats_valides' => $achats->where('statut', 'Validé')->count(),
+        'montant_total' => $achats->sum(function($achat) {
+            return $achat->getMontantTotal();
+        }),
+    ];
+
+    return view('achats.module', compact('achats', 'servicesAchat', 'stats', 'factures'));
+}
 
     public function create()
     {
         $fournisseurs = Fournisseur::orderBy('nom')->get();
-        // CORRECTION: Suppression de la relation 'fournisseur' qui n'existe plus
         $servicesAchat = ServiceAchat::orderBy('produit_service')->get();
 
         return view('achats.create', compact('fournisseurs', 'servicesAchat'));
@@ -93,7 +101,7 @@ class AchatController extends Controller
 
     public function show(Achat $achat)
     {
-        $achat->load(['fournisseur', 'servicesAchat']);
+        $achat->load(['fournisseur', 'servicesAchat', 'factureAchat']);
 
         return view('achats.show', compact('achat'));
     }
@@ -101,7 +109,6 @@ class AchatController extends Controller
     public function edit(Achat $achat)
     {
         $fournisseurs = Fournisseur::orderBy('nom')->get();
-        // CORRECTION: Suppression de la relation 'fournisseur' qui n'existe plus
         $servicesAchat = ServiceAchat::orderBy('produit_service')->get();
 
         return view('achats.edit', compact('achat', 'fournisseurs', 'servicesAchat'));

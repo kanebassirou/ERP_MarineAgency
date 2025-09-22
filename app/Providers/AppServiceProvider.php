@@ -1,10 +1,13 @@
 <?php
 
+// Dans votre fichier app/Providers/AppServiceProvider.php
+
 namespace App\Providers;
 
-use Illuminate\Support\Facades\Schema;
-
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\View;
+use App\Http\View\Composers\NotificationComposer;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
 
 class AppServiceProvider extends ServiceProvider

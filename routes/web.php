@@ -27,6 +27,8 @@ use App\Http\Controllers\NavireController;
 use App\Http\Controllers\HoraireController;
 use App\Http\Controllers\ObservationController;
 use App\Http\Controllers\DailyStatusController;
+use App\Http\Controllers\CourrierEntrantController;
+use App\Http\Controllers\AdministrateurController;
 
 use App\Http\Controllers\FactureAvoirController;
 use App\Http\Controllers\PourboireController;
@@ -434,6 +436,7 @@ Route::prefix('achats')->name('achats.')->group(function() {
     // Routes pour les pourboires (entité indépendante liée aux factures)
     Route::resource('pourboires', PourboireController::class)->only(['index','create','store','show','destroy']);
 
+// Routes pour les courriers entrants - À ajouter dans web.php
     // Routes pour les transferts (Envoies, Retraits, Apports)
     Route::prefix('transferts')->name('transferts.')->group(function () {
         Route::get('/', [TransfertController::class, 'index'])->name('index');
@@ -446,8 +449,35 @@ Route::prefix('achats')->name('achats.')->group(function() {
 
 
 
+    
+    // Routes CRUD pour les courriers entrants
+    Route::resource('courriers-entrants', CourrierEntrantController::class);
+     Route::get('administrateur', [AdministrateurController::class, 'index'])
+        ->name('administrateur.index');
 
+    
+    // Routes supplémentaires pour les courriers entrants
+    Route::prefix('courriers-entrants')->name('courriers-entrants.')->group(function () {
+        
+        // Télécharger une pièce jointe
+        Route::get('/{courriersEntrant}/piece-jointe/{index}/telecharger', 
+            [CourrierEntrantController::class, 'telechargerPieceJointe'])
+            ->name('piece-jointe.telecharger');
+        
+        // Supprimer une pièce jointe
+        Route::delete('/{courriersEntrant}/piece-jointe/{index}', 
+            [CourrierEntrantController::class, 'supprimerPieceJointe'])
+            ->name('piece-jointe.supprimer');
+        
+        // Changer le statut d'un courrier
+        Route::patch('/{courriersEntrant}/statut', 
+            [CourrierEntrantController::class, 'changerStatut'])
+            ->name('changer-statut');
+    });
+    
 });
+
+
 
 
 

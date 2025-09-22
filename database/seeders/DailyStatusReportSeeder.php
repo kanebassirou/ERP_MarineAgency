@@ -15,208 +15,120 @@ class DailyStatusReportSeeder extends Seeder
      */
     public function run(): void
     {
+        // Get the existing navires (ships)
         $navires = Navire::all();
         
-        if ($navires->isEmpty()) {
-            $this->command->error('Aucun navire trouvé. Veuillez d\'abord exécuter NavireSeeder.');
-            return;
-        }
-
+        // We'll create daily status reports for 7 days (today and 6 days in the past)
+        $startDate = Carbon::now()->subDays(6);
+        $endDate = Carbon::now();
+        
+        // Bag types
+        $bagTypes = array_keys(DailyStatusReport::getAvailableBagTypes());
+        
         foreach ($navires as $navire) {
-            $this->createDailyStatusReportsForNavire($navire);
-        }
-
-        $this->command->info('Rapports de statut quotidiens créés avec succès pour tous les navires.');
-    }
-
-    private function createDailyStatusReportsForNavire($navire)
-    {
-        // Create reports for the last 15 days
-        $baseDate = Carbon::now()->subDays(15);
-        
-        // Initialize cumulative values
-        $cumulativeSacks = 0;
-        $cumulativeWeight = 0.0;
-        
-        // Get realistic cargo data based on ship type
-        $cargoData = $this->getCargoDataForShipType($navire->type);
-        
-        for ($day = 0; $day < 15; $day++) {
-            $reportDate = $baseDate->copy()->addDays($day);
+            $cumulativeSacks = 0;
+            $cumulativeWeight = 0;
             
-            // Generate daily discharge data
-            $dailyDischarge = $this->generateDailyDischarge($cargoData, $day);
-            $dailyRemaining = $this->generateDailyRemaining($cargoData, $day);
-            
-            // Calculate totals
-            $dischargeTotals = $this->calculateTotals($dailyDischarge);
-            $remainingTotals = $this->calculateTotals($dailyRemaining);
-            
-            // Update cumulative
-            $newCumulativeSacks = $cumulativeSacks + $dischargeTotals['sacks'];
-            $newCumulativeWeight = $cumulativeWeight + $dischargeTotals['weight'];
-            
-            // Create main report
-            $report = DailyStatusReport::create([
-                'navire_id' => $navire->id,
-                'report_date' => $reportDate->format('Y-m-d'),
-                'previous_cumulative_sacks' => $cumulativeSacks,
-                'previous_cumulative_weight' => $cumulativeWeight,
-                'total_discharged_sacks' => $dischargeTotals['sacks'],
-                'total_discharged_weight' => $dischargeTotals['weight'],
-                'total_remaining_sacks' => $remainingTotals['sacks'],
-                'total_remaining_weight' => $remainingTotals['weight'],
-                'new_cumulative_sacks' => $newCumulativeSacks,
-                'new_cumulative_weight' => $newCumulativeWeight,
-            ]);
-            
-            // Create discharge details
-            foreach ($dailyDischarge as $detail) {
-                DailyStatusDetail::create([
-                    'daily_status_report_id' => $report->id,
-                    'category' => 'discharged',
-                    'bag_type' => $detail['bag_type'],
-                    'unit_weight' => $detail['unit_weight'],
-                    'sacks_count' => $detail['sacks_count'],
-                    'total_weight' => $detail['total_weight'],
+            for ($i = 0; $i <= 6; $i++) {
+                $currentDate = $startDate->copy()->addDays($i);
+                $formattedDate = $currentDate->format('Y-m-d');
+                
+                // Calculate daily discharge numbers based on the ship's cargo
+                $dailyDischargeSacks = rand(1000, 3000); // Number of sacks discharged today
+                $dischargeBagTypes = $bagTypes; // Copy of bag types to distribute discharged cargo
+                
+                // Calculate remaining cargo based on what's left
+                $remainingSacks = max(0, $navire->cargaison_decharger - $cumulativeSacks - $dailyDischargeSacks);
+                
+                // Create daily status report
+                $report = DailyStatusReport::create([
+                    'navire_id' => $navire->id,
+                    'report_date' => $formattedDate,
+                    'previous_cumulative_sacks' => $cumulativeSacks,
+                    'previous_cumulative_weight' => $cumulativeWeight,
+                    'total_discharged_sacks' => $dailyDischargeSacks,
+                    'total_discharged_weight' => 0, // Will be calculated from details
+                    'total_remaining_sacks' => $remainingSacks,
+                    'total_remaining_weight' => 0, // Will be calculated from details
+                    'new_cumulative_sacks' => $cumulativeSacks + $dailyDischargeSacks,
+                    'new_cumulative_weight' => 0, // Will be calculated at the end
                 ]);
-            }
-            
-            // Create remaining details
-            foreach ($dailyRemaining as $detail) {
-                DailyStatusDetail::create([
-                    'daily_status_report_id' => $report->id,
-                    'category' => 'remaining',
-                    'bag_type' => $detail['bag_type'],
-                    'unit_weight' => $detail['unit_weight'],
-                    'sacks_count' => $detail['sacks_count'],
-                    'total_weight' => $detail['total_weight'],
-                ]);
-            }
-            
-            // Update cumulative for next iteration
-            $cumulativeSacks = $newCumulativeSacks;
-            $cumulativeWeight = $newCumulativeWeight;
-        }
-    }
-
-    private function getCargoDataForShipType($shipType)
-    {
-        switch ($shipType) {
-            case 'Vraquier':
-                return [
-                    'daily_discharge_rate' => ['min' => 800, 'max' => 1500], // sacks per day
-                    'bag_types' => [
-                        ['type' => '25', 'weight' => 25.0, 'probability' => 0.3],
-                        ['type' => '50', 'weight' => 50.0, 'probability' => 0.6],
-                        ['type' => 'other', 'weight' => 45.0, 'probability' => 0.1],
-                    ],
-                    'remaining_factor' => 0.85, // 85% of initial remains after discharge
-                ];
                 
-            case 'Porte-conteneurs':
-                return [
-                    'daily_discharge_rate' => ['min' => 200, 'max' => 400],
-                    'bag_types' => [
-                        ['type' => '25', 'weight' => 25.0, 'probability' => 0.4],
-                        ['type' => '50', 'weight' => 50.0, 'probability' => 0.4],
-                        ['type' => 'other', 'weight' => 30.0, 'probability' => 0.2],
-                    ],
-                    'remaining_factor' => 0.90,
-                ];
+                // Create discharged details - divide between bag types
+                $dischargedWeight = 0;
+                $dischargeDistribution = $this->distributeRandomly($dailyDischargeSacks, count($dischargeBagTypes));
                 
-            case 'Cargo':
-                return [
-                    'daily_discharge_rate' => ['min' => 300, 'max' => 600],
-                    'bag_types' => [
-                        ['type' => '25', 'weight' => 25.0, 'probability' => 0.5],
-                        ['type' => '50', 'weight' => 50.0, 'probability' => 0.3],
-                        ['type' => 'other', 'weight' => 40.0, 'probability' => 0.2],
-                    ],
-                    'remaining_factor' => 0.88,
-                ];
-                
-            default:
-                return [
-                    'daily_discharge_rate' => ['min' => 100, 'max' => 300],
-                    'bag_types' => [
-                        ['type' => '25', 'weight' => 25.0, 'probability' => 0.4],
-                        ['type' => '50', 'weight' => 50.0, 'probability' => 0.6],
-                    ],
-                    'remaining_factor' => 0.90,
-                ];
-        }
-    }
-
-    private function generateDailyDischarge($cargoData, $day)
-    {
-        $dischargeDetails = [];
-        
-        // Calculate daily discharge amount (decreases over time as cargo is depleted)
-        $baseRate = rand($cargoData['daily_discharge_rate']['min'], $cargoData['daily_discharge_rate']['max']);
-        $dailyRate = max(50, $baseRate * (1 - ($day * 0.05))); // Reduce by 5% each day
-        
-        // Distribute among bag types
-        foreach ($cargoData['bag_types'] as $bagType) {
-            if (rand(1, 100) <= ($bagType['probability'] * 100)) {
-                $sacksForThisType = round($dailyRate * $bagType['probability']);
-                
-                if ($sacksForThisType > 0) {
-                    $totalWeight = $sacksForThisType * $bagType['weight'];
+                foreach ($dischargeBagTypes as $index => $bagType) {
+                    $sacks = $dischargeDistribution[$index];
+                    $unitWeight = ($bagType == '25') ? 25 : (($bagType == '50') ? 50 : 35); // kg
                     
-                    $dischargeDetails[] = [
-                        'bag_type' => $bagType['type'],
-                        'unit_weight' => $bagType['weight'],
-                        'sacks_count' => $sacksForThisType,
-                        'total_weight' => $totalWeight,
-                    ];
+                    $detail = DailyStatusDetail::create([
+                        'daily_status_report_id' => $report->id,
+                        'category' => 'discharged',
+                        'bag_type' => $bagType,
+                        'unit_weight' => $unitWeight,
+                        'sacks_count' => $sacks,
+                        // Total weight will be auto-calculated in the model
+                    ]);
+                    
+                    $dischargedWeight += $detail->total_weight;
                 }
-            }
-        }
-        
-        return $dischargeDetails;
-    }
-
-    private function generateDailyRemaining($cargoData, $day)
-    {
-        $remainingDetails = [];
-        
-        // Calculate remaining cargo (decreases each day)
-        $initialRemaining = 5000; // Base remaining sacks
-        $remainingFactor = $cargoData['remaining_factor'] - ($day * 0.02); // Decrease by 2% each day
-        $remainingFactor = max(0.1, $remainingFactor); // Minimum 10%
-        
-        foreach ($cargoData['bag_types'] as $bagType) {
-            $remainingForThisType = round($initialRemaining * $bagType['probability'] * $remainingFactor);
-            
-            if ($remainingForThisType > 0) {
-                $totalWeight = $remainingForThisType * $bagType['weight'];
                 
-                $remainingDetails[] = [
-                    'bag_type' => $bagType['type'],
-                    'unit_weight' => $bagType['weight'],
-                    'sacks_count' => $remainingForThisType,
-                    'total_weight' => $totalWeight,
-                ];
+                // Create remaining details - divide between bag types
+                $remainingWeight = 0;
+                $remainingDistribution = $this->distributeRandomly($remainingSacks, count($bagTypes));
+                
+                foreach ($bagTypes as $index => $bagType) {
+                    $sacks = $remainingDistribution[$index];
+                    $unitWeight = ($bagType == '25') ? 25 : (($bagType == '50') ? 50 : 35); // kg
+                    
+                    $detail = DailyStatusDetail::create([
+                        'daily_status_report_id' => $report->id,
+                        'category' => 'remaining',
+                        'bag_type' => $bagType,
+                        'unit_weight' => $unitWeight,
+                        'sacks_count' => $sacks,
+                        // Total weight will be auto-calculated in the model
+                    ]);
+                    
+                    $remainingWeight += $detail->total_weight;
+                }
+                
+                // Update the report with calculated weights
+                $report->update([
+                    'total_discharged_weight' => $dischargedWeight,
+                    'total_remaining_weight' => $remainingWeight,
+                    'new_cumulative_weight' => $cumulativeWeight + $dischargedWeight,
+                ]);
+                
+                // Update cumulative values for next day
+                $cumulativeSacks += $dailyDischargeSacks;
+                $cumulativeWeight += $dischargedWeight;
             }
         }
         
-        return $remainingDetails;
+        $this->command->info('Rapports d\'état journalier créés avec succès pour les ' . $navires->count() . ' navires sur une période de 7 jours.');
     }
-
-    private function calculateTotals($details)
+    
+    /**
+     * Helper function to distribute a total randomly across a number of buckets
+     */
+    private function distributeRandomly($total, $buckets)
     {
-        $totalSacks = 0;
-        $totalWeight = 0.0;
+        $distribution = array_fill(0, $buckets, 0);
         
-        foreach ($details as $detail) {
-            $totalSacks += $detail['sacks_count'];
-            $totalWeight += $detail['total_weight'];
+        // Simple algorithm to distribute randomly
+        $remaining = $total;
+        for ($i = 0; $i < $buckets - 1; $i++) {
+            // Take a random portion of what's remaining
+            $portion = rand(0, min($remaining, $remaining / 2 + 1));
+            $distribution[$i] = $portion;
+            $remaining -= $portion;
         }
         
-        return [
-            'sacks' => $totalSacks,
-            'weight' => $totalWeight,
-        ];
+        // Assign the rest to the last bucket
+        $distribution[$buckets - 1] = $remaining;
+        
+        return $distribution;
     }
 }

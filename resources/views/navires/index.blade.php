@@ -121,24 +121,24 @@
                     <div class="row text-center">
                         <div class="col-6 col-md-3">
                             <div class="border-end">
-                                <h4 class="fw-bold text-primary mb-1">--</h4>
+                                <h4 class="fw-bold text-primary mb-1">{{ $stats['navires_actifs'] ?? 0 }}</h4>
                                 <small class="text-muted">Navires Actifs</small>
                             </div>
                         </div>
                         <div class="col-6 col-md-3">
                             <div class="border-end">
-                                <h4 class="fw-bold text-success mb-1">--</h4>
+                                <h4 class="fw-bold text-success mb-1">{{ $stats['arrivees_aujourdhui'] ?? 0 }}</h4>
                                 <small class="text-muted">Arrivées Aujourd'hui</small>
                             </div>
                         </div>
                         <div class="col-6 col-md-3">
                             <div class="border-end">
-                                <h4 class="fw-bold text-warning mb-1">--</h4>
+                                <h4 class="fw-bold text-warning mb-1">{{ $stats['operations_en_cours'] ?? 0 }}</h4>
                                 <small class="text-muted">En Cours</small>
                             </div>
                         </div>
                         <div class="col-6 col-md-3">
-                            <h4 class="fw-bold text-info mb-1">--</h4>
+                            <h4 class="fw-bold text-info mb-1">{{ $stats['rapports_aujourdhui'] ?? 0 }}</h4>
                             <small class="text-muted">État Journalier</small>
                         </div>
                     </div>

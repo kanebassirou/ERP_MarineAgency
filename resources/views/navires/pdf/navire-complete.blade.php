@@ -386,257 +386,253 @@
     </footer>
 
     <div class="page">
-        <!-- Main Title -->
+        <!-- Main Title Section -->
         <div class="main-title">
-            <div class="title-large">CONSTATATION DES FAITS</div>
-            <div class="title-dates">
-                Du 01 / 06 / 2025 au 08 / 07 / 2025
+            <div class="title-large">
+                Constatation des Faits
             </div>
-            <div class="title-ship">Au nom de KANIS COMMODITIES</div>
+            <div class="title-dates">
+                @php
+                    $firstDate = optional($navire->horaires()->orderBy('date', 'asc')->first())->date;
+                    $lastDate = optional($navire->horaires()->orderBy('date', 'desc')->first())->date;
+                @endphp
+                @if ($firstDate && $lastDate)
+                    Du {{ \Carbon\Carbon::parse($firstDate)->format('d/m/Y') }}
+                    au {{ \Carbon\Carbon::parse($lastDate)->format('d/m/Y') }}
+                @else
+                    Dates non disponibles
+                @endif
+            </div>
+            <div class="title-ship">
+                Navire : {{ $navire->nom }}
+            </div>
         </div>
 
         <!-- Port Information -->
         <div class="port-info">
             PORT : PORT DE LOMÉ, TOGO<br />
-            BERTH No : 6 & 5<br />
-            VOYAGE N° : 613
+            BERTH No : --- <br />
+            VOYAGE N° : ---
         </div>
 
         <!-- Ship Information Section -->
         <div class="ship-info-section">
-            <div class="section-title">
-                RENSEIGNEMENTS SUR<br />LE NAVIRE :
-            </div>
-
+            <div class="section-title">Informations sur le navire</div>
             <div class="ship-details">
                 <div class="ship-left">
-                    <div class="detail-line">
-                        <span class="detail-label">NOM DU NAVIRE</span>
-                        M.V. "STARLIGHT"
+                    <div class="detail-line"><span class="detail-label">Nom :</span> {{ $navire->nom }}</div>
+                    <div class="detail-line"><span class="detail-label">Type :</span> {{ $navire->type }}</div>
+                    <div class="detail-line"><span class="detail-label">Port d'immatriculation :</span>
+                        {{ $navire->port_immatriculation }}</div>
+                    <div class="detail-line"><span class="detail-label">Pavillon :</span> {{ $navire->pavillon }}</div>
+                    <div class="detail-line"><span class="detail-label">Indicatif d'appel :</span>
+                        {{ $navire->indicatif_appel }}</div>
+                    <div class="detail-line"><span class="detail-label">Numéro OMI :</span> {{ $navire->numero_omi }}
                     </div>
-                    <div class="detail-line">
-                        <span class="detail-label">TYPE</span>
-                        Vraquier
-                    </div>
-                    <div class="detail-line">
-                        <span class="detail-label">PORT D'IMMATRICULATION</span>
-                        Monrovia
-                    </div>
-                    <div class="detail-line">
-                        <span class="detail-label">PAVILLON</span>
-                        Libéria
-                    </div>
-                    <div class="detail-line">
-                        <span class="detail-label">INDICATIF D'APPEL</span>
-                        5LMTS
-                    </div>
-                    <div class="detail-line">
-                        <span class="detail-label">NUMÉRO OMI</span>
-                        9519339
-                    </div>
-                    <div class="detail-line">
-                        <span class="detail-label">MMSI</span>
-                        636023445
-                    </div>
-                    <div class="detail-line">
-                        <span class="detail-label">NUMÉRO OFFICIEL</span>
-                        23445
-                    </div>
-                    <div class="detail-line">
-                        <span class="detail-label">L.O. A</span>
-                        189.990 m
-                    </div>
-                    <div class="detail-line">
-                        <span class="detail-label">NOM DU CAPITAINE</span>
-                        Capitaine TATSYUK Oleg
-                    </div>
-                    <div class="detail-line">
-                        <span class="detail-label">EMAIL</span>
-                        starlight@skyfile.com
-                    </div>
-                    <div class="detail-line">
-                        <span class="detail-label">TÉLÉPHONE</span>
-                        +30 211 1998368 / +47 24037223
+                    <div class="detail-line"><span class="detail-label">MMSI :</span> {{ $navire->mmsi }}</div>
+                    <div class="detail-line"><span class="detail-label">Numéro officiel :</span>
+                        {{ $navire->numero_officiel }}</div>
+                    <div class="detail-line"><span class="detail-label">Longueur (LOA) :</span> {{ $navire->loa }} m
                     </div>
                 </div>
-
                 <div class="ship-right">
-                    <div class="detail-line">
-                        <span class="detail-label">Chiffres d'arrivée</span>
+                    <div class="detail-line"><span class="detail-label">Capitaine :</span> {{ $navire->nom_capitaine }}
                     </div>
-                    <div class="detail-line">
-                        Soutes :
-                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FO
-                        : 605,84 mt
-                    </div>
-                    <div class="detail-line">
-                        Drafts :
-                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AV
-                        : 10,91 m
-                    </div>
-                    <div class="detail-line">
-                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DO
-                        : 134,78 mt
-                    </div>
-                    <div class="detail-line">
-                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AFT
-                        : 11,30 m
-                    </div>
-                    <div class="detail-line">
-                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FW
-                        : 266 mt
-                    </div>
+                    <div class="detail-line"><span class="detail-label">Email Capitaine :</span>
+                        {{ $navire->email_capitaine }}</div>
+                    <div class="detail-line"><span class="detail-label">Téléphone Capitaine :</span>
+                        {{ $navire->telephone_capitaine }}</div>
+                    <div class="detail-line"><span class="detail-label">Soutes :</span> {{ $navire->soutes }} T</div>
+                    <div class="detail-line"><span class="detail-label">FO :</span> {{ $navire->fo }} T</div>
+                    <div class="detail-line"><span class="detail-label">DO :</span> {{ $navire->do }} T</div>
+                    <div class="detail-line"><span class="detail-label">FW :</span> {{ $navire->fw }} T</div>
+                    <div class="detail-line"><span class="detail-label">Tirant d'eau AV :</span>
+                        {{ $navire->drafts_av }} m</div>
+                    <div class="detail-line"><span class="detail-label">Tirant d'eau AR :</span>
+                        {{ $navire->drafts_aft }} m</div>
                 </div>
+            </div>
+            <div class="cargo-info">
+                <span class="text-bold">Cargaison totale :</span> {{ $navire->cargaison_totale }} T &nbsp; | &nbsp;
+                <span class="text-bold">Cargaison à décharger :</span> {{ $navire->cargaison_decharger }} T
             </div>
         </div>
 
-        <!-- FICHE HORAIRE Section -->
-        <div class="schedule-section">
-            <div class="schedule-title">FICHE HORAIRE</div>
-            <div class="schedule-date">Dimanche 01 juin 2025</div>
+        {{-- Chronological Section: FICHE HORAIRE, ETAT JOURNALIER, OBSERVATION --}}
+        @php
+            // Fetch all relevant entries and merge them by date
+            $horaires = $navire->horaires()->orderedByDateTime()->get();
+            $dailyReports = $navire->dailyStatusReports()->orderBy('report_date', 'asc')->get();
+            $observations = $navire->observations()->orderByDateTime()->get();
 
-            <div class="schedule-entry">
-                <span class="time-bold">15:00</span> : EOSP
-            </div>
-            <div class="schedule-entry">
-                <span class="time-bold">16:45 HF</span> : NOR présenté à la
-                station de pilotage d'arrivée
-            </div>
-            <div class="schedule-entry">
-                <span class="time-bold">16:49</span> : Accepté
-            </div>
-            <div class="schedule-entry">
-                <span class="time-bold">01:00 à 09:10</span> : Pluie
-            </div>
-            <div class="schedule-entry">
-                <span class="time-bold">08:00</span> : Levée de l'ancre
-            </div>
-            <div class="schedule-entry">
-                <span class="time-bold">09:15</span> : Pilote à bord 09:15 :
-            </div>
-            <div class="schedule-entry">Première ligne à terre 10:30 :</div>
-            <div class="schedule-entry">
-                <span class="time-bold">10:35</span> : Passerelle gréée
-            </div>
-            <div class="schedule-entry">
-                <span class="time-bold">11:00</span> : Libre pratique
-                accordée - drapeau jaune abaissé
-            </div>
-            <div class="schedule-entry">
-                <span class="time-bold">11:00</span> : Agent à bord - NOR
-                remis à l'agent // Autorités portuaires à bord - Réunion
-                avec le capitaine du MV STARLIGHT pour les formalités
-                opérationnelles
-            </div>
-            <div class="schedule-entry">
-                Préparation de l'équipement pour la manutention de la
-                cargaison déclarée et achevée 13:25 : Ouverture partielle de
-                la cale n°5 pour inspection
-            </div>
-            <div class="schedule-entry">
-                <span class="time-bold">13:30</span> : Ouverture partielle
-                de la cale n°4 13:35
-            </div>
-            <div class="schedule-entry">
-                : Début de l'inspection dans la cale n° 5
-            </div>
+            // Prepare a flat array of all entries with type and date
+            $entries = [];
 
-            <div>
-                <div class="schedule-date">Jeudi 05 juin 2025</div>
-                <div class="schedule-entry">
-                    <span class="time-bold">00:50</span> : Déchargement en
-                    cours - cales 1, 2, 4 & 5 - grues 1 à 4 03:00 :
-                    Déchargement arrêté en raison d'une menace de pluie avec
-                    bruine 03:05-03:15 : Fermeture des cales 1, 2, 4 et 5
-                </div>
-            </div>
-        </div>
+            foreach ($horaires as $horaire) {
+                $entries[] = [
+                    'type' => 'horaire',
+                    'date' => $horaire->date,
+                    'time' => $horaire->time,
+                    'model' => $horaire,
+                ];
+            }
+            foreach ($dailyReports as $report) {
+                $entries[] = [
+                    'type' => 'daily',
+                    'date' => $report->report_date,
+                    'time' => '00:00:00',
+                    'model' => $report,
+                ];
+            }
+            foreach ($observations as $observation) {
+                $entries[] = [
+                    'type' => 'observation',
+                    'date' => $observation->entry_date,
+                    'time' => $observation->time,
+                    'model' => $observation,
+                ];
+            }
 
-        <!-- ÉTAT JOURNALIER Section -->
-        <div class="daily-status-section">
-            <div class="daily-status-title">
-                ÉTAT JOURNALIER POUR LES DERNIÈRES 24 HEURES le 05 / 06 /
-                2025 (07:00 à 07:00)
-            </div>
+            // Sort all entries by date and time
+            usort($entries, function ($a, $b) {
+                $ad = $a['date'] . ' ' . $a['time'];
+                $bd = $b['date'] . ' ' . $b['time'];
+                return strcmp($ad, $bd);
+            });
 
-            <!-- Manifest Section -->
-            <div class="manifest-section">
-                <div class="manifest-title">
-                    QUANTITÉ FAISANT L'OBJET D'UN MANIFESTAT
-                </div>
-                <div class="quantity-line">
-                    Total : 1.346.000 sacs (47.450.000 MT)
-                </div>
-                <div class="total-line">
-                    • Sacs de 25 kg : 794.000 sacs (19.850.000 MT)
-                </div>
-                <div class="total-line">
-                    • Sacs de 50 kg : 552.000 sacs (27.600.000 MT)
-                </div>
-            </div>
+            // Group by date for display
+            $grouped = [];
+            foreach ($entries as $entry) {
+                $dateKey = \Carbon\Carbon::parse($entry['date'])->format('d/m/Y');
+                $grouped[$dateKey][] = $entry;
+            }
+        @endphp
 
-            <!-- Discharged Section -->
-            <div class="section-subtitle">DÉCHARGEMENT QUOTIDIEN</div>
-            <div class="cargo-detail">
-                • Sacs de 25 kg : 46.450 sacs (1.161,250 MT)
+        @foreach ($grouped as $dateLabel => $items)
+            <div style="margin-top: 24px; margin-bottom: 8px; font-size: 15px; font-weight: bold; color: #0066cc;">
+                {{ $dateLabel }}
             </div>
-            <div class="cargo-detail">
-                • Sacs de 50 kg : 10.244 sacs (512,200 MT)
-            </div>
-            <div class="cargo-detail">
-                •
-                <span class="text-bold">Total journalier déchargé (TDD) : 56.694 sacs
-                    (1.673,450 MT)</span>
-                Décharge cumulée :
-            </div>
-            <div class="cargo-detail">
-                • Total décharge précédent : 19.173 sacs (532,950 MT)
-            </div>
-            <div class="cargo-detail">
-                •
-                <span class="text-bold">Cumul à ce jour : 75.867 sacs (2.206,400 MT)</span>
-                Reste à bord (rob)
-            </div>
-
-            <!-- Remaining Section -->
-            <div class="section-subtitle">RESTANT À BORD (ROB)</div>
-            <div class="cargo-detail">
-                • Total restant : 1.270.133 sacs (45.243.600 MT)
-            </div>
-            <div class="cargo-detail">
-                • Sacs de 25 kg : 730.522 sacs (18.263.050 MT)
-            </div>
-            <div class="cargo-detail">
-                • Sacs de 50 kg : 539.611 sacs (26.980.550 MT)
-            </div>
-        </div>
-
-        <!-- Observations Section -->
-        <div class="observations-section">
-            <div class="observations-title">
-                OBSERVATIONS/REMARQUES OPERATIONNELLES :
-            </div>
-            <div class="observation-item">
-                - &nbsp;&nbsp;&nbsp;&nbsp; Retard dû à un événement imprévu
-                : <span class="text-bold">Lorem ipsum dolor sit amet</span>
-            </div>
-            <div class="observation-item">
-                - &nbsp;&nbsp;&nbsp;&nbsp; Retard dû à un événement imprévu
-                : <span class="text-bold">Lorem ipsum dolor sit amet</span>
-            </div>
-            <div class="observation-item">
-                - &nbsp;&nbsp;&nbsp;&nbsp; Retard dû à un événement imprévu
-                : <span class="text-bold">Lorem ipsum dolor sit amet</span>
-            </div>
-            <div class="observation-item">
-                - &nbsp;&nbsp;&nbsp;&nbsp; Retard dû à un événement imprévu
-                : <span class="text-bold">Lorem ipsum dolor sit amet</span>
-            </div>
-            <div class="observation-item">
-                - &nbsp;&nbsp;&nbsp;&nbsp; Retard dû à un événement imprévu
-                : <span class="text-bold">Lorem ipsum dolor sit amet</span>
-            </div>
-        </div>
+            @foreach ($items as $entry)
+                @if ($entry['type'] === 'horaire')
+                    {{-- FICHE HORAIRE --}}
+                    <div class="schedule-section">
+                        <div class="schedule-title">FICHE HORAIRE</div>
+                        <div class="schedule-date">
+                            {{ \Carbon\Carbon::parse($entry['model']->date)->format('d/m/Y') }}
+                            @if ($entry['model']->time)
+                                à {{ $entry['model']->time }}
+                            @endif
+                        </div>
+                        <div class="schedule-entry">
+                            <span class="time-bold">{{ $entry['model']->time }}</span>
+                            : {{ $entry['model']->getFormattedTypeAttribute() }} - {{ $entry['model']->description }}
+                            @if ($entry['model']->location)
+                                <br><span style="font-size:9px;color:#555;">Lieu :
+                                    {{ $entry['model']->location }}</span>
+                            @endif
+                            @if ($entry['model']->remarks)
+                                <br><span style="font-size:9px;color:#555;">Remarques :
+                                    {{ $entry['model']->remarks }}</span>
+                            @endif
+                        </div>
+                    </div>
+                @elseif($entry['type'] === 'daily')
+                    {{-- ETAT JOURNALIER --}}
+                    <div class="daily-status-section">
+                        <div class="daily-status-title">
+                            ÉTAT JOURNALIER POUR LES DERNIÈRES 24 HEURES le
+                            {{ \Carbon\Carbon::parse($entry['model']->report_date)->format('d/m/Y') }}
+                        </div>
+                        <div class="manifest-section">
+                            <div class="manifest-title">
+                                QUANTITÉ FAISANT L'OBJET D'UN MANIFESTAT
+                            </div>
+                            <div class="quantity-line">
+                                Total : {{ number_format($entry['model']->new_cumulative_sacks, 0, '.', ' ') }} sacs
+                                ({{ number_format($entry['model']->new_cumulative_weight, 3, '.', ' ') }} MT)
+                            </div>
+                            <div class="total-line">
+                                • Sacs de 25 kg :
+                                {{ number_format($entry['model']->details->where('bag_type', '25')->sum('sacks'), 0, '.', ' ') }}
+                                sacs
+                                ({{ number_format($entry['model']->details->where('bag_type', '25')->sum('weight'), 3, '.', ' ') }}
+                                MT)
+                            </div>
+                            <div class="total-line">
+                                • Sacs de 50 kg :
+                                {{ number_format($entry['model']->details->where('bag_type', '50')->sum('sacks'), 0, '.', ' ') }}
+                                sacs
+                                ({{ number_format($entry['model']->details->where('bag_type', '50')->sum('weight'), 3, '.', ' ') }}
+                                MT)
+                            </div>
+                        </div>
+                        <div class="section-subtitle">DÉCHARGEMENT QUOTIDIEN</div>
+                        <div class="cargo-detail">
+                            • Sacs de 25 kg :
+                            {{ number_format($entry['model']->dischargedDetails->where('bag_type', '25')->sum('sacks'), 0, '.', ' ') }}
+                            sacs
+                            ({{ number_format($entry['model']->dischargedDetails->where('bag_type', '25')->sum('weight'), 3, '.', ' ') }}
+                            MT)
+                        </div>
+                        <div class="cargo-detail">
+                            • Sacs de 50 kg :
+                            {{ number_format($entry['model']->dischargedDetails->where('bag_type', '50')->sum('sacks'), 0, '.', ' ') }}
+                            sacs
+                            ({{ number_format($entry['model']->dischargedDetails->where('bag_type', '50')->sum('weight'), 3, '.', ' ') }}
+                            MT)
+                        </div>
+                        <div class="cargo-detail">
+                            • <span class="text-bold">Total journalier déchargé (TDD) :</span>
+                            {{ number_format($entry['model']->total_discharged_sacks, 0, '.', ' ') }}
+                            sacs ({{ number_format($entry['model']->total_discharged_weight, 3, '.', ' ') }} MT)
+                        </div>
+                        <div class="cargo-detail">
+                            • Total décharge précédent :
+                            {{ number_format($entry['model']->previous_cumulative_sacks, 0, '.', ' ') }}
+                            sacs ({{ number_format($entry['model']->previous_cumulative_weight, 3, '.', ' ') }} MT)
+                        </div>
+                        <div class="cargo-detail">
+                            • <span class="text-bold">Cumul à ce jour :</span>
+                            {{ number_format($entry['model']->new_cumulative_sacks, 0, '.', ' ') }}
+                            sacs ({{ number_format($entry['model']->new_cumulative_weight, 3, '.', ' ') }} MT)
+                        </div>
+                        <div class="section-subtitle">RESTANT À BORD (ROB)</div>
+                        <div class="cargo-detail">
+                            • Total restant :
+                            {{ number_format($entry['model']->total_remaining_sacks, 0, '.', ' ') }}
+                            sacs ({{ number_format($entry['model']->total_remaining_weight, 3, '.', ' ') }} MT)
+                        </div>
+                        <div class="cargo-detail">
+                            • Sacs de 25 kg :
+                            {{ number_format($entry['model']->remainingDetails->where('bag_type', '25')->sum('sacks'), 0, '.', ' ') }}
+                            sacs
+                            ({{ number_format($entry['model']->remainingDetails->where('bag_type', '25')->sum('weight'), 3, '.', ' ') }}
+                            MT)
+                        </div>
+                        <div class="cargo-detail">
+                            • Sacs de 50 kg :
+                            {{ number_format($entry['model']->remainingDetails->where('bag_type', '50')->sum('sacks'), 0, '.', ' ') }}
+                            sacs
+                            ({{ number_format($entry['model']->remainingDetails->where('bag_type', '50')->sum('weight'), 3, '.', ' ') }}
+                            MT)
+                        </div>
+                    </div>
+                @elseif($entry['type'] === 'observation')
+                    {{-- OBSERVATION --}}
+                    <div class="observations-section">
+                        <div class="observations-title">
+                            OBSERVATIONS/REMARQUES OPERATIONNELLES :
+                        </div>
+                        <div class="observation-item">
+                            - {{ $entry['model']->getFormattedDateTimeAttribute() }} :
+                            <span class="text-bold">{{ $entry['model']->title }}</span>
+                            <br>
+                            {{ $entry['model']->description }}
+                        </div>
+                    </div>
+                @endif
+            @endforeach
+        @endforeach
     </div>
 </body>
 

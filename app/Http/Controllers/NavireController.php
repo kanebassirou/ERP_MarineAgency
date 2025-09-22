@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Navire;
 use App\Models\DailyStatusReport;
+use App\Models\Horaire;
+use App\Models\Observation;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Illuminate\Validation\Rule;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 
 /**
  * Class NavireController
@@ -20,6 +23,30 @@ use Barryvdh\DomPDF\Facade\Pdf;
  */
 class NavireController extends Controller
 {
+    /**
+     * Display the main navires dashboard with statistics.
+     *
+     * @return View
+     */
+    public function dashboard(): View
+    {
+        $today = Carbon::today();
+        
+        // Calculate statistics
+        $stats = [
+            'navires_actifs' => Navire::count(),
+            'arrivees_aujourdhui' => Horaire::where('date', $today)
+                                          ->where('type', 'arrivee')
+                                          ->count(),
+            'operations_en_cours' => Horaire::where('date', $today)
+                                          ->whereIn('status', ['planned', 'in_progress'])
+                                          ->count(),
+            'rapports_aujourdhui' => DailyStatusReport::where('report_date', $today)->count()
+        ];
+        
+        return view('navires.index', compact('stats'));
+    }
+
     /**
      * Display a listing of ships.
      *

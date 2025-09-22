@@ -176,8 +176,10 @@
 
     <!-- Pagination -->
     @if($reports->hasPages())
-        <div class="d-flex justify-content-center">
-            {{ $reports->links() }}
+        <div class="row mt-4">
+            <div class="col-12">
+                {{ $reports->appends(request()->query())->links('custom.pagination') }}
+            </div>
         </div>
     @endif
 </div>

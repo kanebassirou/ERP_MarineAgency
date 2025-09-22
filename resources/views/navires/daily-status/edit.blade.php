@@ -39,14 +39,21 @@
                     </h5>
                     <div class="row">
                         <div class="col-md-6">
+
                             <label for="navire_id" class="form-label fw-medium">Navire <span class="text-danger">*</span></label>
-                            <select class="form-select @error('navire_id') is-invalid @enderror" 
-                                    id="navire_id" 
-                                    name="navire_id" 
+                            <select class="form-select @error('navire_id') is-invalid @enderror"
+                                    id="navire_id"
+                                    name="navire_id"
+
+                            <label for="ship_id" class="form-label fw-medium">Navire <span class="text-danger">*</span></label>
+                            <select class="form-select @error('ship_id') is-invalid @enderror"
+                                    id="ship_id"
+                                    name="ship_id"
+
                                     required>
                                 <option value="">-- Sélectionner un navire --</option>
                                 @foreach($navires as $navire)
-                                    <option value="{{ $navire->id }}" 
+                                    <option value="{{ $navire->id }}"
                                             {{ old('navire_id', $report->navire_id) == $navire->id ? 'selected' : '' }}>
                                         {{ $navire->nom }}
                                     </option>
@@ -58,11 +65,18 @@
                         </div>
                         <div class="col-md-6">
                             <label for="report_date" class="form-label fw-medium">Date du rapport <span class="text-danger">*</span></label>
-                            <input type="date" 
-                                   class="form-control @error('report_date') is-invalid @enderror" 
-                                   id="report_date" 
-                                   name="report_date" 
+
+                            <input type="date"
+                                   class="form-control @error('report_date') is-invalid @enderror"
+                                   id="report_date"
+                                   name="report_date"
                                    value="{{ old('report_date', $report->report_date->format('Y-m-d')) }}"
+
+                            <input type="date"
+                                   class="form-control @error('report_date') is-invalid @enderror"
+                                   id="report_date"
+                                   name="report_date"
+
                                    required>
                             @error('report_date')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -82,11 +96,11 @@
                             <i class="bi bi-plus-circle me-1"></i>Ajouter ligne
                         </button>
                     </div>
-                    
+
                     <div id="dischargedContainer">
                         <!-- Discharged rows will be added here -->
                     </div>
-                    
+
                     <!-- Discharged Total Display -->
                     <div class="mt-3 p-3 bg-success bg-opacity-10 rounded-3">
                         <h6 class="text-success fw-semibold mb-2">Total Déchargé (TDD)</h6>
@@ -102,24 +116,34 @@
                         <i class="bi bi-bar-chart me-2"></i>
                         Cumulatif à ce jour
                     </h5>
-                    
+
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label for="previous_cumulative_sacks" class="form-label fw-medium">Cumulatif précédent (sacs)</label>
-                            <input type="number" class="form-control" id="previous_cumulative_sacks" 
-                                   name="previous_cumulative_sacks" min="0" 
+
+                            <input type="number" class="form-control" id="previous_cumulative_sacks"
+                                   name="previous_cumulative_sacks" min="0"
                                    value="{{ old('previous_cumulative_sacks', $report->previous_cumulative_sacks) }}"
                                    placeholder="Ex: 550160">
                         </div>
                         <div class="col-md-6">
                             <label for="previous_cumulative_weight" class="form-label fw-medium">Cumulatif précédent (MT)</label>
-                            <input type="number" step="0.001" class="form-control" id="previous_cumulative_weight" 
-                                   name="previous_cumulative_weight" min="0" 
+                            <input type="number" step="0.001" class="form-control" id="previous_cumulative_weight"
+                                   name="previous_cumulative_weight" min="0"
                                    value="{{ old('previous_cumulative_weight', $report->previous_cumulative_weight) }}"
                                    placeholder="Ex: 20564.375">
+
+                            <input type="number" class="form-control" id="previous_cumulative_sacks"
+                                   name="previous_cumulative_sacks" min="0" placeholder="Ex: 550160">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="previous_cumulative_weight" class="form-label fw-medium">Cumulatif précédent (MT)</label>
+                            <input type="number" step="0.001" class="form-control" id="previous_cumulative_weight"
+                                   name="previous_cumulative_weight" min="0" placeholder="Ex: 20564.375">
+
                         </div>
                     </div>
-                    
+
                     <!-- Cumulative Total Display -->
                     <div class="p-3 bg-info bg-opacity-10 rounded-3">
                         <h6 class="text-info fw-semibold mb-2">Nouveau Total Cumulatif</h6>
@@ -140,11 +164,11 @@
                             <i class="bi bi-plus-circle me-1"></i>Ajouter ligne
                         </button>
                     </div>
-                    
+
                     <div id="remainingContainer">
                         <!-- Remaining rows will be added here -->
                     </div>
-                    
+
                     <!-- Remaining Total Display -->
                     <div class="mt-3 p-3 bg-warning bg-opacity-10 rounded-3">
                         <h6 class="text-warning fw-semibold mb-2">Total Restant à Bord</h6>
@@ -187,17 +211,24 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label fw-medium">Poids unitaire (kg)</label>
-                        <input type="number" class="form-control discharged-unit-weight" name="discharged[INDEX][unit_weight]" 
+                        <input type="number" class="form-control discharged-unit-weight" name="discharged[INDEX][unit_weight]"
                                min="1" step="0.1" onchange="updateTotals()" required>
                     </div>
                     <div class="col-md-3">
                         <label class="form-label fw-medium">Nombre de sacs</label>
-                        <input type="number" class="form-control discharged-sacks" name="discharged[INDEX][sacks_count]" 
+                        <input type="number" class="form-control discharged-sacks" name="discharged[INDEX][sacks_count]"
+
+                        <input type="number" class="form-control discharged-sacks" name="discharged[INDEX][sacks]"
+
                                min="0" onchange="updateTotals()" required>
                     </div>
                     <div class="col-md-2">
                         <label class="form-label fw-medium">Poids (MT)</label>
-                        <input type="number" class="form-control discharged-weight" 
+
+                        <input type="number" class="form-control discharged-weight"
+
+                        <input type="number" class="form-control discharged-weight" name="discharged[INDEX][weight]"
+
                                step="0.001" readonly>
                     </div>
                     <div class="col-md-1">
@@ -228,17 +259,22 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label fw-medium">Poids unitaire (kg)</label>
-                        <input type="number" class="form-control remaining-unit-weight" name="remaining[INDEX][unit_weight]" 
+                        <input type="number" class="form-control remaining-unit-weight" name="remaining[INDEX][unit_weight]"
                                min="1" step="0.1" onchange="updateTotals()" required>
                     </div>
                     <div class="col-md-3">
                         <label class="form-label fw-medium">Nombre de sacs</label>
-                        <input type="number" class="form-control remaining-sacks" name="remaining[INDEX][sacks_count]" 
+
+                        <input type="number" class="form-control remaining-sacks" name="remaining[INDEX][sacks_count]"
+
                                min="0" onchange="updateTotals()" required>
                     </div>
                     <div class="col-md-2">
                         <label class="form-label fw-medium">Poids (MT)</label>
-                        <input type="number" class="form-control remaining-weight" 
+
+                        <input type="number" class="form-control remaining-weight"
+
+
                                step="0.001" readonly>
                     </div>
                     <div class="col-md-1">
@@ -283,6 +319,7 @@ const existingData = {
 };
 
 document.addEventListener('DOMContentLoaded', function() {
+
     // Load existing data if in edit mode, otherwise add default rows
     if (existingData.discharged.length > 0) {
         existingData.discharged.forEach(data => {
@@ -295,7 +332,7 @@ document.addEventListener('DOMContentLoaded', function() {
     } else {
         addDischargedRow();
     }
-    
+
     if (existingData.remaining.length > 0) {
         existingData.remaining.forEach(data => {
             addRemainingRow();
@@ -307,36 +344,88 @@ document.addEventListener('DOMContentLoaded', function() {
     } else {
         addRemainingRow();
     }
-    
+
     // Initial calculation
     updateTotals();
-    
+
+
+    // Load existing data
+    loadExistingData();
+
+
     // Form submission handling
     const form = document.getElementById('dailyStatusForm');
     form.addEventListener('submit', function(e) {
+
         if (!validateForm()) {
             e.preventDefault();
             return false;
+
+        e.preventDefault();
+
+        if (validateForm()) {
+            const formData = collectFormData();
+
+            console.log('Updated Form Data:', formData);
+            console.log('JSON Format:', JSON.stringify(formData, null, 2));
+
+            alert('Rapport journalier mis à jour avec succès! Vérifiez la console pour voir les données.');
+
+            // In real implementation, submit the form:
+            // this.submit();
+
         }
         // Let the form submit normally if validation passes
     });
-    
+
     // Update cumulative totals when previous values change
     document.getElementById('previous_cumulative_sacks').addEventListener('input', updateCumulativeTotal);
     document.getElementById('previous_cumulative_weight').addEventListener('input', updateCumulativeTotal);
 });
 
+
+function loadExistingData() {
+    // Set general information
+    document.getElementById('ship_id').value = existingData.ship_id;
+    document.getElementById('report_date').value = existingData.report_date;
+    document.getElementById('previous_cumulative_sacks').value = existingData.previous_cumulative.sacks;
+    document.getElementById('previous_cumulative_weight').value = existingData.previous_cumulative.weight;
+
+    // Load discharged data
+    existingData.discharged.forEach(item => {
+        addDischargedRow();
+        const lastRow = document.querySelector('#dischargedContainer .discharged-row:last-child');
+        lastRow.querySelector('.discharged-type').value = item.type;
+        lastRow.querySelector('.discharged-unit-weight').value = item.unit_weight;
+        lastRow.querySelector('.discharged-sacks').value = item.sacks;
+        lastRow.querySelector('.discharged-weight').value = item.weight.toFixed(3);
+    });
+
+    // Load remaining data
+    existingData.remaining.forEach(item => {
+        addRemainingRow();
+        const lastRow = document.querySelector('#remainingContainer .remaining-row:last-child');
+        lastRow.querySelector('.remaining-type').value = item.type;
+        lastRow.querySelector('.remaining-unit-weight').value = item.unit_weight;
+        lastRow.querySelector('.remaining-sacks').value = item.sacks;
+        lastRow.querySelector('.remaining-weight').value = item.weight.toFixed(3);
+    });
+
+    updateTotals();
+}
+
+
 function addDischargedRow() {
     const container = document.getElementById('dischargedContainer');
     const template = document.getElementById('dischargedTemplate');
     const clone = template.content.cloneNode(true);
-    
+
     // Replace INDEX with actual counter
     const html = clone.querySelector('.discharged-row').outerHTML.replace(/INDEX/g, dischargedCounter);
-    
+
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = html;
-    
+
     // Add event listeners for type selection
     const typeSelect = tempDiv.querySelector('.discharged-type');
     typeSelect.addEventListener('change', function() {
@@ -350,7 +439,7 @@ function addDischargedRow() {
         }
         updateTotals();
     });
-    
+
     container.appendChild(tempDiv.firstElementChild);
     dischargedCounter++;
     updateTotals();
@@ -360,13 +449,13 @@ function addRemainingRow() {
     const container = document.getElementById('remainingContainer');
     const template = document.getElementById('remainingTemplate');
     const clone = template.content.cloneNode(true);
-    
+
     // Replace INDEX with actual counter
     const html = clone.querySelector('.remaining-row').outerHTML.replace(/INDEX/g, remainingCounter);
-    
+
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = html;
-    
+
     // Add event listeners for type selection
     const typeSelect = tempDiv.querySelector('.remaining-type');
     typeSelect.addEventListener('change', function() {
@@ -380,7 +469,7 @@ function addRemainingRow() {
         }
         updateTotals();
     });
-    
+
     container.appendChild(tempDiv.firstElementChild);
     remainingCounter++;
     updateTotals();
@@ -388,12 +477,12 @@ function addRemainingRow() {
 
 function removeRow(button, type) {
     const row = button.closest(`.${type}-row`);
-    
+
     // Add fade out animation
     row.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
     row.style.opacity = '0';
     row.style.transform = 'translateY(-20px)';
-    
+
     setTimeout(() => {
         row.remove();
         updateTotals();
@@ -410,19 +499,19 @@ function updateDischargedTotals() {
     const rows = document.querySelectorAll('.discharged-row');
     let totalSacks = 0;
     let totalWeight = 0;
-    
+
     rows.forEach(row => {
         const unitWeight = parseFloat(row.querySelector('.discharged-unit-weight').value) || 0;
         const sacks = parseInt(row.querySelector('.discharged-sacks').value) || 0;
         const weight = (unitWeight * sacks) / 1000; // Convert to MT
-        
+
         row.querySelector('.discharged-weight').value = weight.toFixed(3);
-        
+
         totalSacks += sacks;
         totalWeight += weight;
     });
-    
-    document.getElementById('dischargedTotalDisplay').textContent = 
+
+    document.getElementById('dischargedTotalDisplay').textContent =
         `${formatNumber(totalSacks)} sacs (${formatWeight(totalWeight)} MT)`;
 }
 
@@ -430,44 +519,44 @@ function updateRemainingTotals() {
     const rows = document.querySelectorAll('.remaining-row');
     let totalSacks = 0;
     let totalWeight = 0;
-    
+
     rows.forEach(row => {
         const unitWeight = parseFloat(row.querySelector('.remaining-unit-weight').value) || 0;
         const sacks = parseInt(row.querySelector('.remaining-sacks').value) || 0;
         const weight = (unitWeight * sacks) / 1000; // Convert to MT
-        
+
         row.querySelector('.remaining-weight').value = weight.toFixed(3);
-        
+
         totalSacks += sacks;
         totalWeight += weight;
     });
-    
-    document.getElementById('remainingTotalDisplay').textContent = 
+
+    document.getElementById('remainingTotalDisplay').textContent =
         `${formatNumber(totalSacks)} sacs (${formatWeight(totalWeight)} MT)`;
 }
 
 function updateCumulativeTotal() {
     const previousSacks = parseInt(document.getElementById('previous_cumulative_sacks').value) || 0;
     const previousWeight = parseFloat(document.getElementById('previous_cumulative_weight').value) || 0;
-    
+
     // Get discharged totals
     const dischargedRows = document.querySelectorAll('.discharged-row');
     let dischargedSacks = 0;
     let dischargedWeight = 0;
-    
+
     dischargedRows.forEach(row => {
         const unitWeight = parseFloat(row.querySelector('.discharged-unit-weight').value) || 0;
         const sacks = parseInt(row.querySelector('.discharged-sacks').value) || 0;
         const weight = (unitWeight * sacks) / 1000;
-        
+
         dischargedSacks += sacks;
         dischargedWeight += weight;
     });
-    
+
     const newTotalSacks = previousSacks + dischargedSacks;
     const newTotalWeight = previousWeight + dischargedWeight;
-    
-    document.getElementById('cumulativeTotalDisplay').textContent = 
+
+    document.getElementById('cumulativeTotalDisplay').textContent =
         `${formatNumber(newTotalSacks)} sacs (${formatWeight(newTotalWeight)} MT)`;
 }
 
@@ -476,53 +565,53 @@ function validateForm() {
     const dateInput = document.getElementById('report_date');
     const dischargedRows = document.querySelectorAll('.discharged-row');
     const remainingRows = document.querySelectorAll('.remaining-row');
-    
-    // Check ship selection
+
+    // check ship selection
     if (!shipSelect.value) {
         alert('Veuillez sélectionner un navire.');
         shipSelect.focus();
         return false;
     }
-    
-    // Check date
+
+    // check date
     if (!dateInput.value) {
         alert('Veuillez sélectionner une date.');
         dateInput.focus();
         return false;
     }
-    
-    // Check that at least one discharged or remaining row exists
+
+    // check that at least one discharged or remaining row exists
     if (dischargedRows.length === 0 && remainingRows.length === 0) {
         alert('Veuillez ajouter au moins une ligne de données.');
         return false;
     }
-    
+
     // Validate discharged rows
     for (let i = 0; i < dischargedRows.length; i++) {
         const row = dischargedRows[i];
         const type = row.querySelector('.discharged-type').value;
         const unitWeight = row.querySelector('.discharged-unit-weight').value;
         const sacks = row.querySelector('.discharged-sacks').value;
-        
+
         if (!type || !unitWeight || !sacks) {
             alert(`Veuillez remplir tous les champs de la ligne déchargée ${i + 1}.`);
             return false;
         }
     }
-    
+
     // Validate remaining rows
     for (let i = 0; i < remainingRows.length; i++) {
         const row = remainingRows[i];
         const type = row.querySelector('.remaining-type').value;
         const unitWeight = row.querySelector('.remaining-unit-weight').value;
         const sacks = row.querySelector('.remaining-sacks').value;
-        
+
         if (!type || !unitWeight || !sacks) {
             alert(`Veuillez remplir tous les champs de la ligne restante ${i + 1}.`);
             return false;
         }
     }
-    
+
     return true;
 }
 
@@ -531,17 +620,17 @@ function collectFormData() {
     const reportDate = document.getElementById('report_date').value;
     const previousSacks = parseInt(document.getElementById('previous_cumulative_sacks').value) || 0;
     const previousWeight = parseFloat(document.getElementById('previous_cumulative_weight').value) || 0;
-    
+
     const discharged = [];
     const remaining = [];
-    
+
     // Collect discharged data
     document.querySelectorAll('.discharged-row').forEach((row, index) => {
         const type = row.querySelector('.discharged-type').value;
         const unitWeight = parseFloat(row.querySelector('.discharged-unit-weight').value);
         const sacks = parseInt(row.querySelector('.discharged-sacks').value);
         const weight = parseFloat(row.querySelector('.discharged-weight').value);
-        
+
         discharged.push({
             type: type,
             unit_weight: unitWeight,
@@ -549,14 +638,14 @@ function collectFormData() {
             weight: weight
         });
     });
-    
+
     // Collect remaining data
     document.querySelectorAll('.remaining-row').forEach((row, index) => {
         const type = row.querySelector('.remaining-type').value;
         const unitWeight = parseFloat(row.querySelector('.remaining-unit-weight').value);
         const sacks = parseInt(row.querySelector('.remaining-sacks').value);
         const weight = parseFloat(row.querySelector('.remaining-weight').value);
-        
+
         remaining.push({
             type: type,
             unit_weight: unitWeight,
@@ -564,7 +653,7 @@ function collectFormData() {
             weight: weight
         });
     });
-    
+
     return {
         navire_id: shipId,
         report_date: reportDate,
@@ -592,15 +681,25 @@ function calculateTotals(items) {
     }), { sacks: 0, weight: 0 });
 }
 
+
+function confirmDelete(id) {
+    const deleteForm = document.getElementById('deleteForm');
+    deleteForm.action = `{{ route('navires.daily-status.destroy', '') }}/${id}`;
+
+    const modal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+    modal.show();
+}
+
+
 // Utility functions
 function formatNumber(num) {
     return new Intl.NumberFormat('fr-FR').format(num);
 }
 
 function formatWeight(weight) {
-    return new Intl.NumberFormat('fr-FR', { 
+    return new Intl.NumberFormat('fr-FR', {
         minimumFractionDigits: 3,
-        maximumFractionDigits: 3 
+        maximumFractionDigits: 3
     }).format(weight);
 }
 </script>
@@ -671,11 +770,22 @@ function formatWeight(weight) {
     .card-body {
         padding: 1rem;
     }
-    
+
     .row.g-3 .col-md-1 {
         text-align: center;
         margin-top: 1rem;
     }
+
+
+    .d-flex.flex-column.flex-md-row {
+        flex-direction: column;
+    }
+
+    .d-flex.flex-column.flex-md-row .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+
 }
 
 @keyframes fadeInUp {

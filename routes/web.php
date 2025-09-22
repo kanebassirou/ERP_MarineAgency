@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdvancesController;
+use App\Http\Controllers\ChequierController;
 use App\Http\Controllers\ContractController;
 use App\Http\Controllers\ContractTypeController;
 use App\Http\Controllers\EmployeeController;
@@ -133,9 +135,6 @@ Route::get('/billetterie', function () {
 })->middleware(['auth', 'verified'])->name('billetterie');
 
 
-Route::get('/avance-sur-salaire', [AdvancesController::class, 'index'])->name('advances.salary.index');
-Route::get('/demande-de-congé', [LeavesController::class, 'index'])->name('request.leave.index');
-Route::get('/demande', [LeavesController::class, 'create'])->name('request.leave.create');
 
 
 
@@ -449,32 +448,32 @@ Route::prefix('achats')->name('achats.')->group(function() {
 
 
 
-    
+
     // Routes CRUD pour les courriers entrants
     Route::resource('courriers-entrants', CourrierEntrantController::class);
      Route::get('administrateur', [AdministrateurController::class, 'index'])
         ->name('administrateur.index');
 
-    
+
     // Routes supplémentaires pour les courriers entrants
     Route::prefix('courriers-entrants')->name('courriers-entrants.')->group(function () {
-        
+
         // Télécharger une pièce jointe
-        Route::get('/{courriersEntrant}/piece-jointe/{index}/telecharger', 
+        Route::get('/{courriersEntrant}/piece-jointe/{index}/telecharger',
             [CourrierEntrantController::class, 'telechargerPieceJointe'])
             ->name('piece-jointe.telecharger');
-        
+
         // Supprimer une pièce jointe
-        Route::delete('/{courriersEntrant}/piece-jointe/{index}', 
+        Route::delete('/{courriersEntrant}/piece-jointe/{index}',
             [CourrierEntrantController::class, 'supprimerPieceJointe'])
             ->name('piece-jointe.supprimer');
-        
+
         // Changer le statut d'un courrier
-        Route::patch('/{courriersEntrant}/statut', 
+        Route::patch('/{courriersEntrant}/statut',
             [CourrierEntrantController::class, 'changerStatut'])
             ->name('changer-statut');
     });
-    
+
 });
 
 
@@ -488,7 +487,7 @@ Route::get('/gestion-navires', [NavireController::class, 'dashboard'])->name('ge
 Route::prefix('navires')->name('navires.')->group(function () {
     // Routes pour les fiches navires (CRUD complet)
     Route::resource('fiches', NavireController::class)->parameters(['fiches' => 'navire']);
-    
+
     // PDF Export route for navire
     Route::get('fiches/{navire}/export-pdf', [NavireController::class, 'exportPdf'])->name('fiches.export-pdf');
 
@@ -515,6 +514,7 @@ Route::prefix('navires')->name('navires.')->group(function () {
     Route::get('/daily-status/date-range', [DailyStatusController::class, 'getByDateRange'])->name('daily-status.by_date_range');
     Route::get('/daily-status/summary-stats', [DailyStatusController::class, 'getSummaryStats'])->name('daily-status.summary_stats');
 });
+
 
 
 
@@ -632,6 +632,8 @@ Route::middleware(['auth'])->group(function () {
 });
 
 
+
+
 Route::prefix('rh-paie')->group(function () {
     Route::get('/employee', [EmployeeController::class, 'index'])->name('employees.index');
     Route::get('/employee/create', [EmployeeController::class, 'create'])->name('employees.create');
@@ -639,6 +641,19 @@ Route::prefix('rh-paie')->group(function () {
     Route::get('/employee/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
     Route::put('/employee/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
     Route::delete('/employee/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
+});
+
+Route::prefix('rh-paie')->group(function () {
+    Route::get('/salaire', [AdvancesController::class, 'indexAdmin'])->name('advances.admin.index');
+    Route::put('/salaire/confirm/{id}', [AdvancesController::class, 'confirmAdmin'])->name('advances.admin.confirm');
+    Route::put('/salaire/reject/{id}', [AdvancesController::class, 'rejectAdmin'])->name('advances.admin.reject');
+    Route::put('/salaire/refund/{id}', [AdvancesController::class, 'refund'])->name('advances.refund');
+});
+
+Route::prefix('rh-paie')->group(function () {
+    Route::get('/congé', [LeavesController::class, 'indexAdmin'])->name('leave.admin.index');
+    Route::put('/congé/confirm/{id}', [LeavesController::class, 'confirmAdmin'])->name('leave.admin.confirm');
+    Route::put('/congé/reject/{id}', [LeavesController::class, 'rejectAdmin'])->name('leave.admin.reject');
 });
 
 Route::prefix('rh-paie')->group(function () {
@@ -658,6 +673,52 @@ Route::prefix('rh-paie')->group(function () {
     Route::put('/contrat/{contrat}', [ContractController::class, 'update'])->name('contrat.update');
     Route::delete('/contrat/{contrat}', [ContractController::class, 'destroy'])->name('contrat.destroy');
 });
+
+Route::prefix('chequier')->group(function () {
+    Route::get('/', [ChequierController::class, 'index'])->name('check.index');
+    Route::get('/cheque', [ChequierController::class, 'create'])->name('check.create');
+    Route::post('/cheque', [ChequierController::class, 'store'])->name('check.store');
+    Route::get('/cheque/{check}/edit', [ChequierController::class, 'edit'])->name('check.edit');
+    Route::put('/cheque/{check}', [ChequierController::class, 'update'])->name('check.update');
+    Route::delete('/cheque/{check}', [ChequierController::class, 'destroy'])->name('check.destroy');
+});
+
+Route::prefix('demande')->group(function () {
+    Route::get('/avance', [AdvancesController::class, 'index'])->name('advance.index');
+    Route::get('/avance-sur-salaire', [AdvancesController::class, 'create'])->name('advance.create');
+    Route::post('/avance-sur-salaire', [AdvancesController::class, 'store'])->name('advance.store');
+    Route::get('/avance-sur-salaire/{advance}/edit', [AdvancesController::class, 'edit'])->name('advance.edit');
+    Route::put('/avance-sur-salaire/{advance}', [AdvancesController::class, 'update'])->name('advance.update');
+    Route::delete('/avance-sur-salaire/{advance}', [AdvancesController::class, 'destroy'])->name('advance.destroy');
+});
+
+Route::prefix('congé')->group(function () {
+    Route::get('/congé', [LeavesController::class, 'index'])->name('leave.index');
+    Route::get('/demande-de-congé', [LeavesController::class, 'create'])->name('leave.create');
+    Route::post('/demande-de-congé', [LeavesController::class, 'store'])->name('leave.store');
+    Route::get('/demande-de-congé/{leave}/edit', [LeavesController::class, 'edit'])->name('leave.edit');
+    Route::put('/demande-de-congé/{leave}', [LeavesController::class, 'update'])->name('leave.update');
+    Route::delete('/demande-de-congé/{leave}', [LeavesController::class, 'destroy'])->name('leave.destroy');
+});
+
+Route::prefix('account')->group(function () {
+    Route::get('/mot-de-passe', [AccountController::class, 'index'])->name('account.index');
+    Route::put('/update-password', [AccountController::class, 'updatePassword'])->name('account.update-password');
+
+
+});
+
+
+require __DIR__ . '/auth.php';
+
+
+
+
+
+
+
+
+
 
 
 

@@ -34,10 +34,12 @@
                 <div class="mb-3">
                     <div class="row g-2 align-items-end">
                         <div class="col-md-6">
+
                             <label for="navire_id" class="form-label small fw-medium mb-1">Navire <span class="text-danger">*</span></label>
-                            <select class="form-select form-select-sm @error('navire_id') is-invalid @enderror" 
-                                    id="navire_id" 
-                                    name="navire_id" 
+                            <select class="form-select form-select-sm @error('navire_id') is-invalid @enderror"
+                                    id="navire_id"
+                                    name="navire_id"
+
                                     required>
                                 <option value="">-- Choisir un navire --</option>
                                 @if(isset($navires))
@@ -109,6 +111,7 @@
     </div>
 </div>
 
+
 <!-- Date Tab Template (Hidden) -->
 <template id="dateTabTemplate">
     <li class="nav-item" role="presentation">
@@ -118,6 +121,30 @@
                 <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="removeDateBlock(INDEX)" title="Supprimer cette date">
                     <i class="bi bi-trash"></i>
                 </button>
+
+<!-- Date Block Template (Hidden) -->
+<template id="dateBlockTemplate">
+    <div class="date-block mb-4">
+        <div class="card border-start border-4 border-success">
+            <div class="card-header bg-success bg-opacity-10 py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-calendar-date me-2 text-success"></i>
+                        <input type="date"
+                               class="form-control form-control-sm border-0 bg-transparent fw-semibold text-dark"
+                               name="dates[INDEX][date]"
+                               required>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-info btn-sm" onclick="addTimeSlot(this)">
+                            <i class="bi bi-clock-history me-1"></i>Ajouter un créneau
+                        </button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeDateBlock(this)">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+
             </div>
         </button>
     </li>
@@ -131,9 +158,9 @@
             <div class="row g-2 mb-2 align-items-end">
                 <div class="col-md-6">
                     <label class="form-label small fw-medium mb-1">Date <span class="text-danger">*</span></label>
-                    <input type="date" 
-                           class="form-control form-control-sm" 
-                           name="dates[INDEX][date]" 
+                    <input type="date"
+                           class="form-control form-control-sm"
+                           name="dates[INDEX][date]"
                            onchange="updateTabLabel(INDEX, this.value)"
                            required>
                 </div>
@@ -148,7 +175,7 @@
             <div class="time-slots-container" id="slots-container-INDEX">
                 <!-- Time slots will be added here -->
             </div>
-            
+
             <!-- Empty slots state -->
             <div class="empty-slots text-center py-3 bg-light rounded" id="empty-slots-INDEX">
                 <i class="bi bi-clock text-muted"></i>
@@ -166,10 +193,11 @@
     <div class="time-slot border rounded mb-2 p-2 bg-white">
         <div class="row g-2">
             <div class="col-md-2">
+
                 <label class="form-label small text-muted mb-1">Heure <span class="text-danger">*</span></label>
-                <input type="time" 
-                       class="form-control form-control-sm" 
-                       name="dates[DATE_INDEX][slots][SLOT_INDEX][time]" 
+                <input type="time"
+                       class="form-control form-control-sm"
+                       name="dates[DATE_INDEX][slots][SLOT_INDEX][time]"
                        required>
             </div>
             <div class="col-md-3">
@@ -187,11 +215,33 @@
             </div>
             <div class="col-md-6">
                 <label class="form-label small text-muted mb-1">Description <span class="text-danger">*</span></label>
-                <textarea class="form-control form-control-sm" 
-                          name="dates[DATE_INDEX][slots][SLOT_INDEX][description]" 
-                          rows="2" 
+                <textarea class="form-control form-control-sm"
+                          name="dates[DATE_INDEX][slots][SLOT_INDEX][description]"
+                          rows="2"
                           placeholder="Détails de l'opération..."
                           required></textarea>
+
+                <label class="form-label fw-medium text-muted small">Heure</label>
+                <input type="time"
+                       class="form-control"
+                       name="dates[DATE_INDEX][slots][SLOT_INDEX][time]"
+                       required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-medium text-muted small">Titre du créneau</label>
+                <input type="text"
+                       class="form-control"
+                       name="dates[DATE_INDEX][slots][SLOT_INDEX][title]"
+                       placeholder="Ex: Début déchargement"
+                       required>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label fw-medium text-muted small">Description complète</label>
+                <textarea class="form-control"
+                          name="dates[DATE_INDEX][slots][SLOT_INDEX][description]"
+                          rows="2"
+                          placeholder="Détails de l'opération, équipements utilisés, conditions météo, etc."></textarea>
+
             </div>
             <div class="col-md-1 d-flex align-items-end">
                 <button type="button" class="btn btn-outline-danger btn-sm w-100" onclick="removeTimeSlot(this)" title="Supprimer ce créneau">
@@ -205,7 +255,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     updateEmptyState();
-    
+
     // Form validation
     const form = document.getElementById('ficheHoraireForm');
     form.addEventListener('submit', function(e) {
@@ -218,39 +268,40 @@ document.addEventListener('DOMContentLoaded', function() {
 let dateBlockCounter = 0;
 
 function addDateBlock() {
+
     const tabsContainer = document.getElementById('datesTab');
     const panesContainer = document.getElementById('datesTabContent');
-    
+
     // Create tab
     const tabTemplate = document.getElementById('dateTabTemplate');
     const tabClone = tabTemplate.content.cloneNode(true);
     let tabHtml = tabClone.querySelector('.nav-item').outerHTML;
     tabHtml = tabHtml.replace(/INDEX/g, dateBlockCounter);
-    
+
     // Create pane
     const paneTemplate = document.getElementById('datePaneTemplate');
     const paneClone = paneTemplate.content.cloneNode(true);
     let paneHtml = paneClone.querySelector('.tab-pane').outerHTML;
     paneHtml = paneHtml.replace(/INDEX/g, dateBlockCounter);
-    
+
     // Add to DOM
     const tempTabDiv = document.createElement('div');
     tempTabDiv.innerHTML = tabHtml;
     tabsContainer.appendChild(tempTabDiv.firstElementChild);
-    
+
     const tempPaneDiv = document.createElement('div');
     tempPaneDiv.innerHTML = paneHtml;
     panesContainer.appendChild(tempPaneDiv.firstElementChild);
-    
+
     // Activate the new tab
     const newTabButton = document.getElementById(`date-tab-${dateBlockCounter}`);
     const newTab = new bootstrap.Tab(newTabButton);
     newTab.show();
-    
+
     dateBlockCounter++;
     updateEmptyState();
     updateTabsVisibility();
-    
+
     // Focus on date input
     setTimeout(() => {
         const dateInput = document.querySelector(`#date-pane-${dateBlockCounter - 1} input[type="date"]`);
@@ -262,13 +313,54 @@ function removeDateBlock(index) {
     if (confirm('Êtes-vous sûr de vouloir supprimer cette date et tous ses créneaux ?')) {
         const tab = document.getElementById(`date-tab-${index}`).closest('.nav-item');
         const pane = document.getElementById(`date-pane-${index}`);
-        
+
         tab.remove();
         pane.remove();
-        
+
+
+    const container = document.getElementById('datesContainer');
+    const template = document.getElementById('dateBlockTemplate');
+    const clone = template.content.cloneNode(true);
+
+    // Replace INDEX with actual counter
+    const html = clone.querySelector('.date-block').outerHTML.replace(/INDEX/g, dateBlockCounter);
+
+    // Create a temporary container to hold the HTML
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = html;
+
+    container.appendChild(tempDiv.firstElementChild);
+
+    dateBlockCounter++;
+    updateEmptyState();
+
+    // Scroll to the new date block
+    setTimeout(() => {
+        const newBlock = container.lastElementChild;
+        newBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        // Focus on the date input
+        const dateInput = newBlock.querySelector('input[type="date"]');
+        if (dateInput) {
+            dateInput.focus();
+        }
+    }, 100);
+}
+
+function removeDateBlock(button) {
+    const dateBlock = button.closest('.date-block');
+
+    // Add fade out animation
+    dateBlock.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+    dateBlock.style.opacity = '0';
+    dateBlock.style.transform = 'translateY(-20px)';
+
+    setTimeout(() => {
+        dateBlock.remove();
+
         updateEmptyState();
         updateTabsVisibility();
-        
+
         // Activate first available tab
         const firstTab = document.querySelector('#datesTab .nav-link');
         if (firstTab) {
@@ -282,19 +374,43 @@ function addTimeSlot(dateIndex) {
     const container = document.getElementById(`slots-container-${dateIndex}`);
     const template = document.getElementById('timeSlotTemplate');
     const clone = template.content.cloneNode(true);
-    
+
+
     const currentSlots = container.querySelectorAll('.time-slot').length;
-    
+
     let html = clone.querySelector('.time-slot').outerHTML;
     html = html.replace(/DATE_INDEX/g, dateIndex);
     html = html.replace(/SLOT_INDEX/g, currentSlots);
-    
+
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = html;
     container.appendChild(tempDiv.firstElementChild);
-    
+
     updateSlotsEmptyState(dateIndex);
-    
+
+
+
+    // Get date block index
+    const dateIndex = Array.from(dateBlock.parentNode.children).indexOf(dateBlock);
+
+    // Get current slot count for this date
+    const currentSlots = container.querySelectorAll('.time-slot').length;
+
+    // Replace placeholders
+    let html = clone.querySelector('.time-slot').outerHTML;
+    html = html.replace(/DATE_INDEX/g, dateIndex);
+    html = html.replace(/SLOT_INDEX/g, currentSlots);
+
+    // Create temporary container
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = html;
+
+    container.appendChild(tempDiv.firstElementChild);
+
+    // Hide/show empty state
+    updateTimeSlotsEmptyState(dateBlock);
+
+
     // Focus on time input
     const newSlot = container.lastElementChild;
     const timeInput = newSlot.querySelector('input[type="time"]');
@@ -302,11 +418,23 @@ function addTimeSlot(dateIndex) {
 }
 
 function removeTimeSlot(button) {
+
     if (confirm('Supprimer ce créneau horaire ?')) {
         const timeSlot = button.closest('.time-slot');
         const pane = button.closest('.tab-pane');
         const dateIndex = pane.id.split('-')[2];
-        
+
+
+    const timeSlot = button.closest('.time-slot');
+    const dateBlock = button.closest('.date-block');
+
+    // Add fade out animation
+    timeSlot.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+    timeSlot.style.opacity = '0';
+    timeSlot.style.transform = 'translateX(-20px)';
+
+    setTimeout(() => {
+
         timeSlot.remove();
         updateSlotsEmptyState(dateIndex);
         reindexTimeSlots(dateIndex);
@@ -316,13 +444,13 @@ function removeTimeSlot(button) {
 function updateTabLabel(index, dateValue) {
     const tabButton = document.getElementById(`date-tab-${index}`);
     const dateLabel = tabButton.querySelector('.date-label');
-    
+
     if (dateValue) {
         const date = new Date(dateValue);
-        const options = { 
-            weekday: 'short', 
-            day: '2-digit', 
-            month: 'short' 
+        const options = {
+            weekday: 'short',
+            day: '2-digit',
+            month: 'short'
         };
         dateLabel.textContent = date.toLocaleDateString('fr-FR', options);
     } else {
@@ -333,8 +461,9 @@ function updateTabLabel(index, dateValue) {
 function updateEmptyState() {
     const tabsContainer = document.getElementById('datesTab');
     const emptyState = document.getElementById('emptyState');
+
     const datesContainer = document.getElementById('datesContainer');
-    
+
     if (tabsContainer.children.length === 0) {
         emptyState.style.display = 'block';
         datesContainer.style.display = 'none';
@@ -356,7 +485,8 @@ function updateTabsVisibility() {
 function updateSlotsEmptyState(dateIndex) {
     const container = document.getElementById(`slots-container-${dateIndex}`);
     const emptyState = document.getElementById(`empty-slots-${dateIndex}`);
-    
+
+
     if (container.children.length === 0) {
         emptyState.style.display = 'block';
     } else {
@@ -364,12 +494,47 @@ function updateSlotsEmptyState(dateIndex) {
     }
 }
 
+
 function reindexTimeSlots(dateIndex) {
     const container = document.getElementById(`slots-container-${dateIndex}`);
     const slots = container.querySelectorAll('.time-slot');
-    
+
     slots.forEach((slot, index) => {
         const inputs = slot.querySelectorAll('input, select, textarea');
+
+function updateTimeSlotsEmptyState(dateBlock) {
+    const container = dateBlock.querySelector('.time-slots-container');
+    const emptyState = dateBlock.querySelector('.empty-slots');
+
+    if (container.children.length === 0) {
+        emptyState.style.display = 'block';
+    } else {
+        emptyState.style.display = 'none';
+    }
+}
+
+function reindexDateBlocks() {
+    const dateBlocks = document.querySelectorAll('.date-block');
+
+    dateBlocks.forEach((block, dateIndex) => {
+        // Update date input name
+        const dateInput = block.querySelector('input[type="date"]');
+        if (dateInput) {
+            dateInput.name = `dates[${dateIndex}][date]`;
+        }
+
+        // Update all time slots in this date block
+        reindexTimeSlots(block);
+    });
+}
+
+function reindexTimeSlots(dateBlock) {
+    const dateIndex = Array.from(dateBlock.parentNode.children).indexOf(dateBlock);
+    const timeSlots = dateBlock.querySelectorAll('.time-slot');
+
+    timeSlots.forEach((slot, slotIndex) => {
+        const inputs = slot.querySelectorAll('input, textarea');
+
         inputs.forEach(input => {
             if (input.name) {
                 input.name = input.name.replace(/\[slots\]\[\d+\]/, `[slots][${index}]`);
@@ -379,55 +544,98 @@ function reindexTimeSlots(dateIndex) {
 }
 
 function validateForm() {
+
     const dateBlocks = document.querySelectorAll('.tab-pane');
-    
+
+
+    const navireSelect = document.getElementById('navire_id');
+    const dateBlocks = document.querySelectorAll('.date-block');
+
+    // check if vessel is selected
+    if (!navireSelect.value) {
+        alert('Veuillez sélectionner un navire.');
+        navireSelect.focus();
+        return false;
+    }
+
+    // check if at least one date is added
+
     if (dateBlocks.length === 0) {
         alert('Veuillez ajouter au moins une date.');
         return false;
     }
-    
+
+
+
+    // Validate each date block
+
     for (let i = 0; i < dateBlocks.length; i++) {
         const dateBlock = dateBlocks[i];
         const dateInput = dateBlock.querySelector('input[type="date"]');
         const timeSlots = dateBlock.querySelectorAll('.time-slot');
-        
+
+
+
+
+        // check if date is filled
+
         if (!dateInput.value) {
             alert(`Veuillez renseigner la date pour l'onglet ${i + 1}.`);
             dateInput.focus();
             return false;
         }
-        
+
+
+        // check if at least one time slot exists
+
         if (timeSlots.length === 0) {
             alert(`Veuillez ajouter au moins un créneau horaire pour la date ${dateInput.value}.`);
             return false;
         }
-        
+
+
         for (let j = 0; j < timeSlots.length; j++) {
             const timeSlot = timeSlots[j];
             const timeInput = timeSlot.querySelector('input[type="time"]');
             const typeSelect = timeSlot.querySelector('select[name*="[type]"]');
             const descriptionTextarea = timeSlot.querySelector('textarea[name*="[description]"]');
-            
+
+
+
+        // Validate time slots
+        for (let j = 0; j < timeSlots.length; j++) {
+            const timeSlot = timeSlots[j];
+            const timeInput = timeSlot.querySelector('input[type="time"]');
+            const titleInput = timeSlot.querySelector('input[type="text"]');
+
+
             if (!timeInput.value) {
                 alert(`Veuillez renseigner l'heure pour le créneau ${j + 1} de la date ${dateInput.value}.`);
                 timeInput.focus();
                 return false;
             }
-            
+
+
             if (!typeSelect.value) {
                 alert(`Veuillez choisir le type d'opération pour le créneau ${j + 1} de la date ${dateInput.value}.`);
                 typeSelect.focus();
                 return false;
             }
-            
+
             if (!descriptionTextarea.value.trim()) {
                 alert(`Veuillez renseigner la description pour le créneau ${j + 1} de la date ${dateInput.value}.`);
                 descriptionTextarea.focus();
+
+
+            if (!titleInput.value.trim()) {
+                alert(`Veuillez renseigner le titre pour le créneau ${j + 1} de la date ${dateInput.value}.`);
+                titleInput.focus();
+
                 return false;
             }
         }
     }
-    
+
     return true;
 }
 
@@ -531,24 +739,39 @@ document.addEventListener('change', autoSave);
         padding-left: 0.5rem;
         padding-right: 0.5rem;
     }
-    
+
+
     .nav-tabs .nav-link {
         padding: 0.375rem 0.75rem;
         font-size: 0.75rem;
     }
-    
+
     .btn-sm {
         padding: 0.2rem 0.4rem;
         font-size: 0.75rem;
     }
-    
+
     .form-control-sm, .form-select-sm {
         font-size: 0.75rem;
         padding: 0.2rem 0.4rem;
+
+
+    .d-flex.flex-column.flex-md-row .btn {
+        width: 100%;
+
     }
-    
+
     .col-md-1 {
+
         margin-top: 0.5rem;
+
+        margin-top: 1rem;
+    }
+
+    .col-md-1 .btn {
+        width: auto;
+        min-width: 44px;
+
     }
 }
 

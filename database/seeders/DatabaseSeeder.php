@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
             // FournisseurSeeder::class,
             // AchatSeeder::class,
             // DailyStatusSeeder::class,
-            
+
             // Marine operations seeders - in dependency order
             // NavireSeeder::class,           // Create ships first
             HoraireSeeder::class,          // Then create schedules for ships

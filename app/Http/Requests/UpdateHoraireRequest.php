@@ -23,11 +23,11 @@ class UpdateHoraireRequest extends FormRequest
     public function rules(): array
     {
         $horaireId = $this->route('horaire')?->id;
-        
+
         return [
             'navire_id' => 'required|exists:navires,id',
             'date' => 'required|date',
-            'time' => 'required|date_format:H:i',
+            'time' => 'nullable',
             'type' => [
                 'required',
                 Rule::in(['arrivee', 'depart', 'chargement', 'dechargement', 'maintenance', 'douane', 'pilotage'])

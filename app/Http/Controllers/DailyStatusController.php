@@ -152,7 +152,6 @@ class DailyStatusController extends Controller
                 'remaining.*.sacks_count' => ['required_with:remaining.*', 'integer', 'min:1'],
             ]);
             
-            Log::info('Validation passed:', $validated);
         } catch (\Illuminate\Validation\ValidationException $e) {
             Log::error('Validation failed:', [
                 'errors' => $e->errors(),

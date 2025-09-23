@@ -23,12 +23,12 @@ class DatabaseSeeder extends Seeder
             HoraireSeeder::class,          // Then create schedules for ships
             ObservationSeeder::class,      // Then create observations for ships
             DailyStatusReportSeeder::class, // Finally create status reports with details
-            FournisseurSeeder::class,
-            AchatSeeder::class,
+            // FournisseurSeeder::class,
+            // AchatSeeder::class,
 
-            ComptabiliteSeeder::class,
+            // ComptabiliteSeeder::class,
 
-            DailyStatusSeeder::class,
+            // DailyStatusSeeder::class,
 
         ]);
 

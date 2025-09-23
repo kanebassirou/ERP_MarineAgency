@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Fiche Horaire - Optimisée')
+@section('title', 'Fiche Horaire')
 
 @section('content')
 <div class="container-fluid py-2">
@@ -253,20 +253,6 @@
     @endif
 </div>
 
-<!-- Quick Actions Floating Button -->
-<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050;">
-    <div class="btn-group-vertical" role="group">
-        <button type="button" class="btn btn-primary btn-sm shadow" data-bs-toggle="tooltip" title="Nouvelle fiche horaire">
-            <i class="bi bi-plus-circle"></i>
-        </button>
-        <button type="button" class="btn btn-info btn-sm shadow" data-bs-toggle="tooltip" title="Exporter PDF" onclick="exportToPDF()">
-            <i class="bi bi-file-earmark-pdf"></i>
-        </button>
-        <button type="button" class="btn btn-success btn-sm shadow" data-bs-toggle="tooltip" title="Actualiser" onclick="refreshTimeline()">
-            <i class="bi bi-arrow-clockwise"></i>
-        </button>
-    </div>
-</div>
 
 
 <style>

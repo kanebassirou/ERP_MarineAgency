@@ -503,13 +503,13 @@
                 if ($dateComparison !== 0) {
                     return $dateComparison;
                 }
-                
+
                 // If dates are equal, compare by type priority
                 $priorityComparison = $a['type_priority'] - $b['type_priority'];
                 if ($priorityComparison !== 0) {
                     return $priorityComparison;
                 }
-                
+
                 // If both date and priority are equal, compare by time
                 return strcmp($a['time'], $b['time']);
             });

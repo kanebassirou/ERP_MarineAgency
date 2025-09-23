@@ -339,7 +339,8 @@
                 if (!field.value.trim()) {
                     field.focus();
                     alert(
-                        `Veuillez renseigner le champ: ${field.previousElementSibling.textContent.replace('*', '').trim()}`);
+                        `Veuillez renseigner le champ: ${field.previousElementSibling.textContent.replace('*', '').trim()}`
+                    );
                     return false;
                 }
             }

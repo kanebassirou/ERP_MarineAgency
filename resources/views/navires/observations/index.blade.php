@@ -259,7 +259,7 @@
             </div>
 
             <!-- Pagination -->
-            @if($observations->hasPages())
+            @if ($observations->hasPages())
                 <div class="row mt-4">
                     <div class="col-12">
                         {{ $observations->appends(request()->query())->links('custom.pagination') }}

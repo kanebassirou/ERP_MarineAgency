@@ -151,7 +151,8 @@
                         <div id="remarksEmptyState" class="text-center py-4 border rounded-3 bg-light">
                             <i class="bi bi-exclamation-triangle display-4 text-muted"></i>
                             <h6 class="text-muted mb-3">Aucune remarque ajoutée</h6>
-                            <p class="text-muted small mb-3">Les remarques opérationnelles documentent les incidents et problèmes</p>
+                            <p class="text-muted small mb-3">Les remarques opérationnelles documentent les incidents et
+                                problèmes</p>
                             <button type="button" class="btn btn-warning" onclick="addRemark()">
                                 <i class="bi bi-plus-circle me-2"></i>Ajouter votre première remarque
                             </button>
@@ -163,12 +164,14 @@
                         <div class="d-flex flex-column flex-md-row gap-3 justify-content-between">
                             <div>
                                 <!-- Delete Button -->
-                                <button type="button" class="btn btn-outline-danger" onclick="confirmDelete({{ $observation->id }})">
+                                <button type="button" class="btn btn-outline-danger"
+                                    onclick="confirmDelete({{ $observation->id }})">
                                     <i class="bi bi-trash me-2"></i>Supprimer cette observation
                                 </button>
                             </div>
                             <div class="d-flex flex-column flex-md-row gap-3">
-                                <a href="{{ route('navires.observations.show', $observation) }}" class="btn btn-outline-secondary">
+                                <a href="{{ route('navires.observations.show', $observation) }}"
+                                    class="btn btn-outline-secondary">
                                     <i class="bi bi-x-circle me-2"></i>Annuler
                                 </a>
                                 <button type="submit" class="btn btn-warning">
@@ -374,7 +377,7 @@
             observations.forEach((entry, index) => {
                 const numberSpan = entry.querySelector('.observation-number');
                 numberSpan.textContent = index + 1;
-                
+
                 // Update form field names
                 const inputs = entry.querySelectorAll('input, textarea');
                 inputs.forEach(input => {
@@ -389,7 +392,7 @@
             remarks.forEach((entry, index) => {
                 const numberSpan = entry.querySelector('.remark-number');
                 numberSpan.textContent = index + 1;
-                
+
                 // Update form field names
                 const inputs = entry.querySelectorAll('input, textarea');
                 inputs.forEach(input => {

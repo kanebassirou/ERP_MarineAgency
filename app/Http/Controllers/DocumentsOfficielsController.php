@@ -272,8 +272,7 @@ class DocumentsOfficielsController extends Controller
 public function destroy(DocumentOfficiel $documentsOfficiel)
 {
     try {
-        // Debug: Log des informations de base
-        Log::info('Début de suppression document', [
+        Log::info('Début suppression document', [
             'document_id' => $documentsOfficiel->id,
             'numero' => $documentsOfficiel->numero_document,
             'statut' => $documentsOfficiel->statut,
@@ -300,34 +299,24 @@ public function destroy(DocumentOfficiel $documentsOfficiel)
             try {
                 Log::info('Tentative suppression fichier', ['fichier' => $fichierPath]);
                 
-                // Vérifier plusieurs chemins possibles
-                $paths = [
-                    $fichierPath,
-                    'public/' . $fichierPath,
-                    'documents/' . basename($fichierPath)
-                ];
-
-                foreach ($paths as $path) {
-                    if (Storage::disk('public')->exists($path)) {
-                        Storage::disk('public')->delete($path);
-                        Log::info('Fichier supprimé', ['path' => $path]);
-                        break;
+                // Nettoyer le chemin du fichier
+                $cleanPath = str_replace('public/', '', $fichierPath);
+                
+                // Vérifier et supprimer avec Storage
+                if (Storage::disk('public')->exists($cleanPath)) {
+                    Storage::disk('public')->delete($cleanPath);
+                    Log::info('Fichier supprimé via Storage', ['path' => $cleanPath]);
+                } else {
+                    // Essayer le chemin complet
+                    $fullPath = storage_path('app/public/' . $cleanPath);
+                    if (file_exists($fullPath)) {
+                        unlink($fullPath);
+                        Log::info('Fichier supprimé directement', ['path' => $fullPath]);
                     }
                 }
-                
-                // Alternative: supprimer directement du système de fichiers
-                $fullPath = storage_path('app/public/' . $fichierPath);
-                if (file_exists($fullPath)) {
-                    unlink($fullPath);
-                    Log::info('Fichier supprimé directement', ['path' => $fullPath]);
-                }
-                
             } catch (\Exception $e) {
-                Log::warning('Erreur suppression fichier: ' . $e->getMessage(), [
-                    'fichier' => $fichierPath,
-                    'error' => $e->getMessage()
-                ]);
-                // Continue même si le fichier ne peut pas être supprimé
+                Log::warning('Erreur suppression fichier (mais on continue): ' . $e->getMessage());
+                // On continue même si le fichier ne peut pas être supprimé
             }
         }
 
@@ -340,16 +329,19 @@ public function destroy(DocumentOfficiel $documentsOfficiel)
             'deleted_by' => Auth::id()
         ]);
 
-        // Redirection avec message de succès
+        // Message de succès
+        $message = "Le {$typeDocument} N° {$numeroDocument} a été supprimé avec succès.";
+
+        // Vérifier le type de requête
         if (request()->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Le {$typeDocument} N° {$numeroDocument} a été supprimé avec succès."
+                'message' => $message
             ]);
         }
 
         return redirect()->route('documents-officiels.index')
-                        ->with('success', "Le {$typeDocument} N° {$numeroDocument} a été supprimé avec succès.");
+                        ->with('success', $message);
 
     } catch (\Exception $e) {
         Log::error('Erreur dans destroy: ' . $e->getMessage(), [
@@ -358,15 +350,16 @@ public function destroy(DocumentOfficiel $documentsOfficiel)
             'stack_trace' => $e->getTraceAsString()
         ]);
 
+        $errorMessage = 'Une erreur est survenue lors de la suppression: ' . $e->getMessage();
+
         if (request()->expectsJson()) {
             return response()->json([
                 'success' => false,
-                'error' => 'Une erreur est survenue lors de la suppression: ' . $e->getMessage()
+                'error' => $errorMessage
             ], 500);
         }
 
-        return redirect()->back()
-                       ->with('error', 'Une erreur est survenue lors de la suppression: ' . $e->getMessage());
+        return redirect()->back()->with('error', $errorMessage);
     }
 }
 

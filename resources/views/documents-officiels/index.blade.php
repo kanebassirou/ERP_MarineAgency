@@ -43,7 +43,7 @@
                         </button>
                         <button type="button" 
                                 class="btn btn-outline-secondary btn-sm"
-                                onclick="window.documentsBulkOps.selectedIds.clear(); window.documentsBulkOps.selectAll(false)">
+                                onclick="clearAllSelections()">
                             <i class="bi bi-x-circle me-1"></i> Désélectionner tout
                         </button>
                     </div>
@@ -331,128 +331,289 @@
 </div>
 
 <!-- Modal de confirmation de suppression -->
-<div class="modal fade" id="deleteModal" tabindex="-1">
-    <div class="modal-dialog">
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Confirmer la suppression</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Confirmer la suppression
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <p>Êtes-vous sûr de vouloir supprimer le document <strong id="documentNumber"></strong> ?</p>
-                <p class="text-danger"><small>Cette action est irréversible.</small></p>
+                <div class="alert alert-warning border-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Attention !</strong> Cette action est irréversible.
+                </div>
+                <p class="mb-3">Êtes-vous sûr de vouloir supprimer le document <strong id="documentNumber"></strong> ?</p>
+                <div class="bg-light p-3 rounded">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Le document et tous ses fichiers associés seront définitivement supprimés de la base de données.
+                    </small>
+                </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                <form id="deleteForm" method="POST" style="display: inline;">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-danger">Supprimer</button>
-                </form>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i> Annuler
+                </button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                    <i class="bi bi-trash me-1"></i> Supprimer définitivement
+                </button>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Modal pour suppression en lot -->
+<div class="modal fade" id="bulkDeleteModal" tabindex="-1" aria-labelledby="bulkDeleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="bulkDeleteModalLabel">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Suppression en lot
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger border-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Attention !</strong> Vous êtes sur le point de supprimer plusieurs documents.
+                </div>
+                <p class="mb-3">
+                    Êtes-vous sûr de vouloir supprimer <strong id="bulkDeleteCount">0</strong> document(s) sélectionné(s) ?
+                </p>
+                <div class="bg-light p-3 rounded">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Cette action est irréversible. Tous les documents et leurs fichiers seront définitivement supprimés.
+                    </small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i> Annuler
+                </button>
+                <button type="button" class="btn btn-danger" id="confirmBulkDeleteBtn">
+                    <i class="bi bi-trash me-1"></i> Supprimer la sélection
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@push('styles')
+<style>
+.documents-index .table th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    color: #495057;
+}
+
+.documents-index .badge {
+    font-size: 0.75em;
+    padding: 0.375em 0.75em;
+}
+
+.documents-index .btn-group .btn {
+    border: 1px solid #dee2e6;
+}
+
+.documents-index .btn-group .btn:hover {
+    z-index: 2;
+}
+
+.documents-index .timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.documents-index .timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.documents-index .timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.documents-index .timeline-marker {
+    position: absolute;
+    left: -23px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+.documents-index .alert {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 1rem;
+}
+
+.documents-index .alert-success {
+    background-color: #d4edda;
+    border-left: 4px solid #28a745;
+    color: #155724;
+}
+
+.documents-index .alert-danger {
+    background-color: #f8d7da;
+    border-left: 4px solid #dc3545;
+    color: #721c24;
+}
+
+.documents-index .alert-warning {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    color: #856404;
+}
+
+.documents-index .modal-content {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.documents-index .modal-header.bg-danger {
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+}
+
+.documents-index .modal-footer {
+    border-top: 1px solid #e9ecef;
+    border-radius: 0 0 12px 12px;
+}
+
+.documents-index .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.documents-index .loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #007bff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.documents-index .card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: 1px solid rgba(0, 0, 0, 0.125);
+    transition: box-shadow 0.15s ease-in-out;
+}
+
+.documents-index .card:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.documents-index .form-check-input:checked {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+</style>
+@endpush
+
 @push('scripts')
-<script >
-    // Script pour les opérations en lot sur les documents
-class DocumentsBulkOperations {
-    constructor() {
-        this.selectedIds = new Set();
-        this.init();
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Configuration globale
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+    
+    if (!csrfToken) {
+        console.error('Token CSRF non trouvé ! Assurez-vous d\'avoir <meta name="csrf-token" content="{{ csrf_token() }}"> dans votre layout.');
+        return;
     }
 
-    init() {
-        this.setupCheckboxes();
-        this.setupBulkActions();
-        this.updateBulkActionsVisibility();
-    }
+    let selectedIds = new Set();
+    let currentDocumentId = null;
+    let currentDocumentNumber = null;
 
-    setupCheckboxes() {
-        // Checkbox "Tout sélectionner"
+    // =====================================
+    // GESTION DES SÉLECTIONS
+    // =====================================
+    
+    function initializeSelections() {
         const selectAllCheckbox = document.getElementById('selectAll');
+        const itemCheckboxes = document.querySelectorAll('.item-checkbox');
+
+        // Gestion du "Tout sélectionner"
         if (selectAllCheckbox) {
-            selectAllCheckbox.addEventListener('change', (e) => {
-                this.selectAll(e.target.checked);
+            selectAllCheckbox.addEventListener('change', function() {
+                const checked = this.checked;
+                itemCheckboxes.forEach(checkbox => {
+                    checkbox.checked = checked;
+                    toggleSelection(checkbox.value, checked);
+                });
             });
         }
 
-        // Checkboxes individuelles
-        const itemCheckboxes = document.querySelectorAll('.item-checkbox');
+        // Gestion des sélections individuelles
         itemCheckboxes.forEach(checkbox => {
-            checkbox.addEventListener('change', (e) => {
-                this.toggleSelection(e.target.value, e.target.checked);
+            checkbox.addEventListener('change', function() {
+                toggleSelection(this.value, this.checked);
+                updateSelectAllState();
             });
         });
     }
 
-    setupBulkActions() {
-        // Bouton téléchargement en lot
-        const bulkDownloadBtn = document.getElementById('bulkDownload');
-        if (bulkDownloadBtn) {
-            bulkDownloadBtn.addEventListener('click', () => {
-                this.bulkDownload();
-            });
-        }
-
-        // Bouton suppression en lot
-        const bulkDeleteBtn = document.getElementById('bulkDelete');
-        if (bulkDeleteBtn) {
-            bulkDeleteBtn.addEventListener('click', () => {
-                this.bulkDelete();
-            });
-        }
-    }
-
-    selectAll(checked) {
-        const itemCheckboxes = document.querySelectorAll('.item-checkbox');
-        itemCheckboxes.forEach(checkbox => {
-            checkbox.checked = checked;
-            this.toggleSelection(checkbox.value, checked);
-        });
-    }
-
-    toggleSelection(id, selected) {
+    function toggleSelection(id, selected) {
         if (selected) {
-            this.selectedIds.add(id);
+            selectedIds.add(id);
         } else {
-            this.selectedIds.delete(id);
+            selectedIds.delete(id);
         }
-
-        this.updateBulkActionsVisibility();
-        this.updateSelectAllState();
+        updateBulkActionsVisibility();
     }
 
-    updateSelectAllState() {
+    function updateSelectAllState() {
         const selectAllCheckbox = document.getElementById('selectAll');
         const itemCheckboxes = document.querySelectorAll('.item-checkbox');
-        
-        if (selectAllCheckbox && itemCheckboxes.length > 0) {
-            const checkedCount = document.querySelectorAll('.item-checkbox:checked').length;
-            
-            if (checkedCount === 0) {
-                selectAllCheckbox.indeterminate = false;
-                selectAllCheckbox.checked = false;
-            } else if (checkedCount === itemCheckboxes.length) {
-                selectAllCheckbox.indeterminate = false;
-                selectAllCheckbox.checked = true;
-            } else {
-                selectAllCheckbox.indeterminate = true;
-                selectAllCheckbox.checked = false;
-            }
+        const checkedCount = document.querySelectorAll('.item-checkbox:checked').length;
+
+        if (!selectAllCheckbox) return;
+
+        if (checkedCount === 0) {
+            selectAllCheckbox.indeterminate = false;
+            selectAllCheckbox.checked = false;
+        } else if (checkedCount === itemCheckboxes.length) {
+            selectAllCheckbox.indeterminate = false;
+            selectAllCheckbox.checked = true;
+        } else {
+            selectAllCheckbox.indeterminate = true;
+            selectAllCheckbox.checked = false;
         }
     }
 
-    updateBulkActionsVisibility() {
+    function updateBulkActionsVisibility() {
         const bulkActions = document.getElementById('bulkActions');
         const selectedCount = document.getElementById('selectedCount');
-        
+
         if (bulkActions) {
-            if (this.selectedIds.size > 0) {
+            if (selectedIds.size > 0) {
                 bulkActions.style.display = 'block';
                 if (selectedCount) {
-                    selectedCount.textContent = this.selectedIds.size;
+                    selectedCount.textContent = selectedIds.size;
                 }
             } else {
                 bulkActions.style.display = 'none';
@@ -460,269 +621,383 @@ class DocumentsBulkOperations {
         }
     }
 
-    async bulkDownload() {
-        if (this.selectedIds.size === 0) {
-            this.showAlert('Veuillez sélectionner au moins un document', 'warning');
+    // Fonction globale pour désélectionner tout
+    window.clearAllSelections = function() {
+        selectedIds.clear();
+        document.querySelectorAll('.item-checkbox').forEach(cb => cb.checked = false);
+        document.getElementById('selectAll').checked = false;
+        updateBulkActionsVisibility();
+    };
+
+    // =====================================
+    // SUPPRESSION INDIVIDUELLE
+    // =====================================
+
+    window.confirmDelete = function(id, numero) {
+        console.log('confirmDelete appelée:', { id, numero });
+        
+        currentDocumentId = id;
+        currentDocumentNumber = numero;
+        
+        document.getElementById('documentNumber').textContent = numero;
+        
+        const confirmBtn = document.getElementById('confirmDeleteBtn');
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = '<i class="bi bi-trash me-1"></i> Supprimer définitivement';
+        
+        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        modal.show();
+    };
+
+    // Gestionnaire du bouton de confirmation
+    document.getElementById('confirmDeleteBtn')?.addEventListener('click', function() {
+        if (!currentDocumentId) {
+            console.error('Aucun document sélectionné');
             return;
         }
+        performDelete(currentDocumentId, currentDocumentNumber);
+    });
 
-        const button = document.getElementById('bulkDownload');
-        const originalText = button.innerHTML;
+    function performDelete(id, numero) {
+        const confirmBtn = document.getElementById('confirmDeleteBtn');
+        const originalText = confirmBtn.innerHTML;
         
-        try {
-            // Désactiver le bouton et afficher un loader
-            button.disabled = true;
-            button.innerHTML = '<i class="bi bi-hourglass-split"></i> Génération...';
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = '<span class="loading me-1"></span> Suppression en cours...';
 
-            const response = await fetch('/documents-officiels/bulk-download', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                },
-                body: JSON.stringify({
-                    ids: Array.from(this.selectedIds)
-                })
-            });
+        console.log('Suppression du document ID:', id);
 
-            if (response.ok) {
-                // Créer un lien de téléchargement temporaire
-                const blob = await response.blob();
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.style.display = 'none';
-                a.href = url;
-                a.download = `documents_${new Date().toISOString().split('T')[0]}.zip`;
-                document.body.appendChild(a);
-                a.click();
-                window.URL.revokeObjectURL(url);
-                document.body.removeChild(a);
-
-                this.showAlert('Téléchargement en cours...', 'success');
-            } else {
-                const errorData = await response.json();
-                throw new Error(errorData.error || 'Erreur lors du téléchargement');
+        fetch(`/documents-officiels/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
             }
-        } catch (error) {
-            console.error('Erreur téléchargement:', error);
-            this.showAlert('Erreur lors du téléchargement: ' + error.message, 'danger');
-        } finally {
-            // Réactiver le bouton
-            button.disabled = false;
-            button.innerHTML = originalText;
-        }
-    }
-
-    async bulkDelete() {
-        if (this.selectedIds.size === 0) {
-            this.showAlert('Veuillez sélectionner au moins un document', 'warning');
-            return;
-        }
-
-        const count = this.selectedIds.size;
-        const confirmMessage = `Êtes-vous sûr de vouloir supprimer ${count} document(s) sélectionné(s) ?\n\nCette action est irréversible.`;
-        
-        if (!confirm(confirmMessage)) {
-            return;
-        }
-
-        const button = document.getElementById('bulkDelete');
-        const originalText = button.innerHTML;
-        
-        try {
-            button.disabled = true;
-            button.innerHTML = '<i class="bi bi-hourglass-split"></i> Suppression...';
-
-            const response = await fetch('/documents-officiels/bulk-destroy', {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                },
-                body: JSON.stringify({
-                    ids: Array.from(this.selectedIds)
-                })
+        })
+        .then(response => {
+            console.log('Statut de la réponse:', response.status);
+            
+            if (!response.ok) {
+                throw new Error(`Erreur HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            return response.json().catch(() => {
+                console.log('Réponse non-JSON, rechargement de la page');
+                window.location.reload();
+                return null;
             });
-
-            const data = await response.json();
-
+        })
+        .then(data => {
+            if (data === null) return;
+            
+            console.log('Données reçues:', data);
+            
             if (data.success) {
-                this.showAlert(data.message, 'success');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+                if (modal) modal.hide();
                 
-                // Recharger la page après un délai
+                showAlert(data.message || `Document ${numero} supprimé avec succès.`, 'success');
+                
                 setTimeout(() => {
                     window.location.reload();
                 }, 1500);
             } else {
                 throw new Error(data.error || 'Erreur lors de la suppression');
             }
-        } catch (error) {
+        })
+        .catch(error => {
             console.error('Erreur suppression:', error);
-            this.showAlert('Erreur lors de la suppression: ' + error.message, 'danger');
+            showAlert(`Erreur lors de la suppression: ${error.message}`, 'danger');
+            
+            confirmBtn.disabled = false;
+            confirmBtn.innerHTML = originalText;
+        });
+    }
+
+    // =====================================
+    // SUPPRESSION EN LOT
+    // =====================================
+
+    document.getElementById('bulkDelete')?.addEventListener('click', function() {
+        if (selectedIds.size === 0) {
+            showAlert('Veuillez sélectionner au moins un document.', 'warning');
+            return;
+        }
+
+        document.getElementById('bulkDeleteCount').textContent = selectedIds.size;
+        const modal = new bootstrap.Modal(document.getElementById('bulkDeleteModal'));
+        modal.show();
+    });
+
+    document.getElementById('confirmBulkDeleteBtn')?.addEventListener('click', function() {
+        performBulkDelete();
+    });
+
+    function performBulkDelete() {
+        const confirmBtn = document.getElementById('confirmBulkDeleteBtn');
+        const originalText = confirmBtn.innerHTML;
+        
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = '<span class="loading me-1"></span> Suppression en cours...';
+
+        fetch('/documents-officiels/bulk-destroy', {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                ids: Array.from(selectedIds)
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`Erreur HTTP ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                const modal = bootstrap.Modal.getInstance(document.getElementById('bulkDeleteModal'));
+                if (modal) modal.hide();
+                
+                showAlert(data.message, 'success');
+                
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+            } else {
+                throw new Error(data.error || 'Erreur lors de la suppression');
+            }
+        })
+        .catch(error => {
+            console.error('Erreur suppression en lot:', error);
+            showAlert(`Erreur lors de la suppression: ${error.message}`, 'danger');
+        })
+        .finally(() => {
+            confirmBtn.disabled = false;
+            confirmBtn.innerHTML = originalText;
+        });
+    }
+
+    // =====================================
+    // AUTRES ACTIONS
+    // =====================================
+
+    window.finalizeDocument = function(id) {
+        if (confirm('Êtes-vous sûr de vouloir finaliser ce document ? Il ne pourra plus être modifié après.')) {
+            const button = event.target.closest('button');
+            const originalText = button.innerHTML;
+            
+            button.disabled = true;
+            button.innerHTML = '<span class="loading"></span>';
+            
+            fetch(`/documents-officiels/${id}/finalize`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Erreur: ' + (data.error || 'Une erreur est survenue'));
+                }
+            })
+            .catch(error => {
+                alert('Erreur: ' + error.message);
+            })
+            .finally(() => {
+                button.disabled = false;
+                button.innerHTML = originalText;
+            });
+        }
+    };
+
+    window.markAsSent = function(id) {
+        if (confirm('Marquer ce document comme envoyé ?')) {
+            const button = event.target.closest('button');
+            const originalText = button.innerHTML;
+            
+            button.disabled = true;
+            button.innerHTML = '<span class="loading"></span>';
+            
+            fetch(`/documents-officiels/${id}/mark-as-sent`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Erreur: ' + (data.error || 'Une erreur est survenue'));
+                }
+            })
+            .catch(error => {
+                alert('Erreur: ' + error.message);
+            })
+            .finally(() => {
+                button.disabled = false;
+                button.innerHTML = originalText;
+            });
+        }
+    };
+
+    // =====================================
+    // TÉLÉCHARGEMENT EN LOT
+    // =====================================
+
+    document.getElementById('bulkDownload')?.addEventListener('click', async function() {
+        if (selectedIds.size === 0) {
+            showAlert('Veuillez sélectionner au moins un document.', 'warning');
+            return;
+        }
+
+        const button = this;
+        const originalText = button.innerHTML;
+        
+        try {
+            button.disabled = true;
+            button.innerHTML = '<span class="loading me-1"></span> Génération...';
+
+            const response = await fetch('/documents-officiels/bulk-download', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({
+                    ids: Array.from(selectedIds)
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error || `Erreur HTTP ${response.status}`);
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = `documents_${new Date().toISOString().split('T')[0]}.zip`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+
+            showAlert('Téléchargement terminé.', 'success');
+        } catch (error) {
+            console.error('Erreur téléchargement:', error);
+            showAlert('Erreur lors du téléchargement: ' + error.message, 'danger');
+        } finally {
             button.disabled = false;
             button.innerHTML = originalText;
         }
-    }
+    });
 
-    showAlert(message, type = 'info') {
-        // Créer une alerte Bootstrap
+    // =====================================
+    // UTILITAIRES
+    // =====================================
+
+    function showAlert(message, type = 'info') {
+        // Supprimer les alertes existantes
+        document.querySelectorAll('.alert-dismissible').forEach(alert => alert.remove());
+        
+        const iconMap = {
+            'success': 'check-circle-fill',
+            'danger': 'exclamation-triangle-fill', 
+            'warning': 'exclamation-triangle-fill',
+            'info': 'info-circle-fill'
+        };
+        
         const alertHtml = `
             <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                <i class="bi bi-${iconMap[type] || 'info-circle-fill'} me-2"></i>
                 ${message}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         `;
-
-        // Insérer l'alerte au début du container
-        const container = document.querySelector('.container-fluid');
+        
+        const container = document.querySelector('.container-fluid, .container');
         if (container) {
             const alertDiv = document.createElement('div');
             alertDiv.innerHTML = alertHtml;
             container.insertBefore(alertDiv, container.firstChild);
-
-            // Auto-fermeture après 5 secondes
-            setTimeout(() => {
-                const alert = alertDiv.querySelector('.alert');
-                if (alert) {
-                    const bsAlert = new bootstrap.Alert(alert);
-                    bsAlert.close();
-                }
-            }, 5000);
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    const alert = alertDiv.querySelector('.alert');
+                    if (alert && document.body.contains(alert)) {
+                        const bsAlert = new bootstrap.Alert(alert);
+                        bsAlert.close();
+                    }
+                }, 5000);
+            }
         }
     }
 
-    // Méthode pour vérifier le statut d'un téléchargement
-    async checkDownloadStatus(documentId) {
-        try {
-            const response = await fetch(`/documents-officiels/${documentId}/download-status`);
-            const status = await response.json();
-            return status;
-        } catch (error) {
-            console.error('Erreur statut téléchargement:', error);
-            return null;
-        }
-    }
-}
+    // =====================================
+    // FONCTIONS DE DEBUG
+    // =====================================
 
-// Initialiser les opérations en lot quand le DOM est chargé
-document.addEventListener('DOMContentLoaded', function() {
-    if (document.querySelector('.documents-index')) {
-        window.documentsBulkOps = new DocumentsBulkOperations();
-    }
+    window.testDelete = function(id) {
+        console.log('Test de suppression pour ID:', id);
+        
+        fetch(`/documents-officiels/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => {
+            console.log('Status:', response.status);
+            return response.text();
+        })
+        .then(text => {
+            console.log('Réponse:', text);
+            try {
+                const data = JSON.parse(text);
+                console.log('JSON parsé:', data);
+            } catch (e) {
+                console.log('Pas de JSON valide');
+            }
+        })
+        .catch(error => {
+            console.error('Erreur test:', error);
+        });
+    };
+
+    window.debugInfo = function() {
+        console.log('=== DEBUG INFO ===');
+        console.log('Token CSRF:', csrfToken ? 'Présent' : 'Absent');
+        console.log('Bootstrap:', typeof bootstrap !== 'undefined' ? 'Chargé' : 'Absent');
+        console.log('Documents sélectionnés:', selectedIds.size);
+        console.log('IDs sélectionnés:', Array.from(selectedIds));
+    };
+
+    // =====================================
+    // INITIALISATION
+    // =====================================
+
+    initializeSelections();
+    
+    console.log('Script documents-officiels chargé avec succès');
+    console.log('Token CSRF:', csrfToken ? 'OK' : 'MANQUANT');
+    console.log('Bootstrap:', typeof bootstrap !== 'undefined' ? 'OK' : 'MANQUANT');
 });
-
-// Fonctions globales pour compatibilité avec l'existant
-function confirmDelete(id, numero) {
-    document.getElementById('documentNumber').textContent = numero;
-    document.getElementById('deleteForm').action = `/documents-officiels/${id}`;
-    new bootstrap.Modal(document.getElementById('deleteModal')).show();
-}
-
-function finalizeDocument(id) {
-    if (confirm('Êtes-vous sûr de vouloir finaliser ce document ? Il ne pourra plus être modifié après.')) {
-        const button = event.target.closest('button');
-        const originalText = button.innerHTML;
-        
-        button.disabled = true;
-        button.innerHTML = '<i class="bi bi-hourglass-split"></i>';
-        
-        fetch(`/documents-officiels/${id}/finalize`, {
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'Accept': 'application/json',
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                location.reload();
-            } else {
-                alert('Erreur: ' + (data.error || 'Une erreur est survenue'));
-            }
-        })
-        .catch(error => {
-            alert('Erreur: ' + error.message);
-        })
-        .finally(() => {
-            button.disabled = false;
-            button.innerHTML = originalText;
-        });
-    }
-}
-
-function markAsSent(id) {
-    if (confirm('Marquer ce document comme envoyé ?')) {
-        const button = event.target.closest('button');
-        const originalText = button.innerHTML;
-        
-        button.disabled = true;
-        button.innerHTML = '<i class="bi bi-hourglass-split"></i>';
-        
-        fetch(`/documents-officiels/${id}/mark-as-sent`, {
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'Accept': 'application/json',
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                location.reload();
-            } else {
-                alert('Erreur: ' + (data.error || 'Une erreur est survenue'));
-            }
-        })
-        .catch(error => {
-            alert('Erreur: ' + error.message);
-        })
-        .finally(() => {
-            button.disabled = false;
-            button.innerHTML = originalText;
-        });
-    }
-}
-
-async bulkDownload() {
-    const ids = this.getSelectedIds();
-    if (ids.length === 0) {
-        this.showAlert('Veuillez sélectionner au moins un document.', 'warning');
-        return;
-    }
-
-    try {
-        this.showLoading('Téléchargement des attestations...');
-        const response = await fetch('/documents-officiels/bulk-download', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': this.getCsrfToken()
-            },
-            body: JSON.stringify({ ids })
-        });
-
-        if (!response.ok) throw new Error('Erreur lors du téléchargement');
-
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'attestations.zip';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.URL.revokeObjectURL(url);
-
-        this.showAlert('Téléchargement terminé.');
-    } catch (error) {
-        console.error(error);
-        this.showAlert('Erreur lors du téléchargement.', 'danger');
-    } finally {
-        this.hideLoading();
-    }
-}
-
 </script>
 @endpush
+
 @endsection

@@ -366,24 +366,36 @@
 </div>
 
 <!-- Modal de confirmation de suppression -->
-<div class="modal fade" id="deleteModal" tabindex="-1">
-    <div class="modal-dialog">
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Confirmer la suppression</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Confirmer la suppression
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <p>Êtes-vous sûr de vouloir supprimer le document <strong id="documentNumber"></strong> ?</p>
-                <p class="text-danger"><small>Cette action est irréversible.</small></p>
+                <div class="alert alert-warning border-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Attention !</strong> Cette action est irréversible.
+                </div>
+                <p class="mb-3">Êtes-vous sûr de vouloir supprimer le document <strong id="documentNumber"></strong> ?</p>
+                <div class="bg-light p-3 rounded">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Le document et tous ses fichiers associés seront définitivement supprimés de la base de données.
+                    </small>
+                </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                <form id="deleteForm" method="POST" style="display: inline;">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-danger">Supprimer</button>
-                </form>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i> Annuler
+                </button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                    <i class="bi bi-trash me-1"></i> Supprimer définitivement
+                </button>
             </div>
         </div>
     </div>
@@ -437,62 +449,323 @@
 .avatar-placeholder i {
     font-size: 3rem;
 }
+
+.alert {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.alert-success {
+    background-color: #d4edda;
+    border-left: 4px solid #28a745;
+    color: #155724;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    border-left: 4px solid #dc3545;
+    color: #721c24;
+}
+
+.alert-warning {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    color: #856404;
+}
+
+.modal-content {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.modal-header.bg-danger {
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+}
+
+.modal-footer {
+    border-top: 1px solid #e9ecef;
+    border-radius: 0 0 12px 12px;
+}
+
+.btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.loading {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #007bff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: 1px solid rgba(0, 0, 0, 0.125);
+    transition: box-shadow 0.15s ease-in-out;
+}
+
+.card:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
 </style>
 @endpush
 
 @push('scripts')
 <script>
-function confirmDelete(id, numero) {
-    document.getElementById('documentNumber').textContent = numero;
-    document.getElementById('deleteForm').action = `/documents-officiels/${id}`;
-    new bootstrap.Modal(document.getElementById('deleteModal')).show();
-}
+document.addEventListener('DOMContentLoaded', function() {
+    // Configuration
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+    
+    if (!csrfToken) {
+        console.error('Token CSRF non trouvé !');
+        return;
+    }
 
-function finalizeDocument(id) {
-    if (confirm('Êtes-vous sûr de vouloir finaliser ce document ? Il ne pourra plus être modifié après.')) {
-        fetch(`/documents-officiels/${id}/finalize`, {
-            method: 'POST',
+    let currentDocumentId = null;
+    let currentDocumentNumber = null;
+
+    // =====================================
+    // FONCTIONS GLOBALES
+    // =====================================
+
+    window.confirmDelete = function(id, numero) {
+        console.log('confirmDelete appelée:', { id, numero });
+        
+        currentDocumentId = id;
+        currentDocumentNumber = numero;
+        
+        document.getElementById('documentNumber').textContent = numero;
+        
+        const confirmBtn = document.getElementById('confirmDeleteBtn');
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = '<i class="bi bi-trash me-1"></i> Supprimer définitivement';
+        
+        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        modal.show();
+    };
+
+    window.finalizeDocument = function(id) {
+        if (confirm('Êtes-vous sûr de vouloir finaliser ce document ? Il ne pourra plus être modifié après.')) {
+            const button = event.target.closest('button');
+            const originalText = button.innerHTML;
+            
+            button.disabled = true;
+            button.innerHTML = '<span class="loading me-1"></span> Finalisation...';
+            
+            fetch(`/documents-officiels/${id}/finalize`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert(data.message || 'Document finalisé avec succès !', 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    throw new Error(data.error || 'Une erreur est survenue');
+                }
+            })
+            .catch(error => {
+                console.error('Erreur finalisation:', error);
+                showAlert('Erreur: ' + error.message, 'danger');
+            })
+            .finally(() => {
+                button.disabled = false;
+                button.innerHTML = originalText;
+            });
+        }
+    };
+
+    window.markAsSent = function(id) {
+        if (confirm('Marquer ce document comme envoyé ?')) {
+            const button = event.target.closest('button');
+            const originalText = button.innerHTML;
+            
+            button.disabled = true;
+            button.innerHTML = '<span class="loading me-1"></span> Marquage...';
+            
+            fetch(`/documents-officiels/${id}/mark-as-sent`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert(data.message || 'Document marqué comme envoyé !', 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    throw new Error(data.error || 'Une erreur est survenue');
+                }
+            })
+            .catch(error => {
+                console.error('Erreur marquage:', error);
+                showAlert('Erreur: ' + error.message, 'danger');
+            })
+            .finally(() => {
+                button.disabled = false;
+                button.innerHTML = originalText;
+            });
+        }
+    };
+
+    // =====================================
+    // GESTION DE LA SUPPRESSION
+    // =====================================
+
+    document.getElementById('confirmDeleteBtn')?.addEventListener('click', function() {
+        if (!currentDocumentId) {
+            console.error('Aucun document sélectionné');
+            return;
+        }
+        performDelete(currentDocumentId, currentDocumentNumber);
+    });
+
+    function performDelete(id, numero) {
+        const confirmBtn = document.getElementById('confirmDeleteBtn');
+        const originalText = confirmBtn.innerHTML;
+        
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = '<span class="loading me-1"></span> Suppression en cours...';
+
+        console.log('Suppression du document ID:', id);
+
+        fetch(`/documents-officiels/${id}`, {
+            method: 'DELETE',
             headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'X-CSRF-TOKEN': csrfToken,
                 'Accept': 'application/json',
+                'Content-Type': 'application/json'
             }
         })
-        .then(response => response.json())
+        .then(response => {
+            console.log('Statut de la réponse:', response.status);
+            
+            if (!response.ok) {
+                throw new Error(`Erreur HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            return response.json().catch(() => {
+                console.log('Réponse non-JSON, redirection vers index');
+                window.location.href = '/documents-officiels';
+                return null;
+            });
+        })
         .then(data => {
+            if (data === null) return;
+            
+            console.log('Données reçues:', data);
+            
             if (data.success) {
-                location.reload();
+                const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+                if (modal) modal.hide();
+                
+                showAlert(data.message || `Document ${numero} supprimé avec succès.`, 'success');
+                
+                setTimeout(() => {
+                    window.location.href = '/documents-officiels';
+                }, 1500);
             } else {
-                alert('Erreur: ' + (data.error || 'Une erreur est survenue'));
+                throw new Error(data.error || 'Erreur lors de la suppression');
             }
         })
         .catch(error => {
-            alert('Erreur: ' + error.message);
+            console.error('Erreur suppression:', error);
+            showAlert(`Erreur lors de la suppression: ${error.message}`, 'danger');
+            
+            confirmBtn.disabled = false;
+            confirmBtn.innerHTML = originalText;
         });
     }
-}
 
-function markAsSent(id) {
-    if (confirm('Marquer ce document comme envoyé ?')) {
-        fetch(`/documents-officiels/${id}/mark-as-sent`, {
-            method: 'POST',
+    // =====================================
+    // UTILITAIRES
+    // =====================================
+
+    function showAlert(message, type = 'info') {
+        // Supprimer les alertes existantes
+        document.querySelectorAll('.alert-dismissible').forEach(alert => alert.remove());
+        
+        const iconMap = {
+            'success': 'check-circle-fill',
+            'danger': 'exclamation-triangle-fill', 
+            'warning': 'exclamation-triangle-fill',
+            'info': 'info-circle-fill'
+        };
+        
+        const alertHtml = `
+            <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                <i class="bi bi-${iconMap[type] || 'info-circle-fill'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        `;
+        
+        const container = document.querySelector('.container-fluid, .container');
+        if (container) {
+            const alertDiv = document.createElement('div');
+            alertDiv.innerHTML = alertHtml;
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            // Auto-fermeture pour les messages de succès
+            if (type === 'success') {
+                setTimeout(() => {
+                    const alert = alertDiv.querySelector('.alert');
+                    if (alert && document.body.contains(alert)) {
+                        const bsAlert = new bootstrap.Alert(alert);
+                        bsAlert.close();
+                    }
+                }, 5000);
+            }
+        }
+    }
+
+    // Fonction de test pour debug
+    window.testDelete = function(id) {
+        console.log('Test suppression pour ID:', id);
+        
+        fetch(`/documents-officiels/${id}`, {
+            method: 'DELETE',
             headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json'
             }
         })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                location.reload();
-            } else {
-                alert('Erreur: ' + (data.error || 'Une erreur est survenue'));
-            }
+        .then(response => {
+            console.log('Status:', response.status);
+            return response.text();
+        })
+        .then(text => {
+            console.log('Réponse:', text);
         })
         .catch(error => {
-            alert('Erreur: ' + error.message);
+            console.error('Erreur test:', error);
         });
-    }
-}
+    };
+
+    // Initialisation
+    console.log('Script show chargé avec succès');
+    console.log('Token CSRF:', csrfToken ? 'OK' : 'MANQUANT');
+    console.log('Bootstrap:', typeof bootstrap !== 'undefined' ? 'OK' : 'MANQUANT');
+});
 </script>
 @endpush
+
 @endsection

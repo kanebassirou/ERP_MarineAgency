@@ -64,6 +64,28 @@
                             @endif
                         </a>
                     </li>
+                     <li class="nav-item">
+                        <a href="{{ route('documents-officiels.index') }}" 
+                           class="nav-link text-dark {{ request()->routeIs('documents-officiels.*') ? 'active text-primary fw-semibold' : '' }}">
+                            <i class="bi bi-file-earmark-text me-2"></i> Documents Officiels
+                        </a>
+                    </li>
+                    
+                    <!-- Sous-menu pour Documents Officiels -->
+                    @if(request()->routeIs('documents-officiels.*'))
+                        <li class="nav-item ms-3">
+                            <a href="{{ route('documents-officiels.create', ['type' => 'attestation']) }}" 
+                               class="nav-link text-dark py-1 {{ request()->get('type') === 'attestation' && request()->routeIs('documents-officiels.create') ? 'text-success fw-semibold' : '' }}">
+                                <i class="bi bi-file-plus me-2"></i> Nouvelle attestation
+                            </a>
+                        </li>
+                        <li class="nav-item ms-3">
+                            <a href="{{ route('documents-officiels.create', ['type' => 'certificat']) }}" 
+                               class="nav-link text-dark py-1 {{ request()->get('type') === 'certificat' && request()->routeIs('documents-officiels.create') ? 'text-warning fw-semibold' : '' }}">
+                                <i class="bi bi-award me-2"></i> Nouveau certificat
+                            </a>
+                        </li>
+                    @endif
                 </ul>
             </div>
         </li>

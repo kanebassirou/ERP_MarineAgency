@@ -29,6 +29,8 @@ use App\Http\Controllers\ObservationController;
 use App\Http\Controllers\DailyStatusController;
 use App\Http\Controllers\CourrierEntrantController;
 use App\Http\Controllers\AdministrateurController;
+use App\Http\Controllers\DocumentsOfficielsController;
+
 
 use App\Http\Controllers\FactureAvoirController;
 use App\Http\Controllers\PourboireController;
@@ -478,8 +480,33 @@ Route::prefix('achats')->name('achats.')->group(function() {
 });
 
 
+    
+   // Routes pour les Documents Officiels
+Route::prefix('documents-officiels')->group(function () {
+    // Routes CRUD de base
+    Route::get('/', [DocumentsOfficielsController::class, 'index'])->name('documents-officiels.index');
+    Route::get('/create', [DocumentsOfficielsController::class, 'create'])->name('documents-officiels.create');
+    Route::post('/', [DocumentsOfficielsController::class, 'store'])->name('documents-officiels.store');
+    
+    // Actions en lot (DOIVENT être avant les routes avec paramètres)
+    Route::post('/bulk-download', [DocumentsOfficielsController::class, 'bulkDownload'])->name('documents-officiels.bulk-download');
+    Route::delete('/bulk-destroy', [DocumentsOfficielsController::class, 'bulkDestroy'])->name('documents-officiels.bulk-destroy');
+    
+    // Routes avec paramètres (APRÈS les routes en lot)
+    Route::get('/{documentsOfficiel}', [DocumentsOfficielsController::class, 'show'])->name('documents-officiels.show');
+    Route::get('/{documentsOfficiel}/edit', [DocumentsOfficielsController::class, 'edit'])->name('documents-officiels.edit');
+    Route::put('/{documentsOfficiel}', [DocumentsOfficielsController::class, 'update'])->name('documents-officiels.update');
+    Route::delete('/{documentsOfficiel}', [DocumentsOfficielsController::class, 'destroy'])->name('documents-officiels.destroy');
 
-
+    // Actions spéciales
+    Route::post('/{documentsOfficiel}/finalize', [DocumentsOfficielsController::class, 'finalize'])->name('documents-officiels.finalize');
+    Route::get('/{documentsOfficiel}/download', [DocumentsOfficielsController::class, 'download'])->name('documents-officiels.download');
+    Route::get('/{documentsOfficiel}/preview', [DocumentsOfficielsController::class, 'preview'])->name('documents-officiels.preview');
+    Route::post('/{documentsOfficiel}/mark-as-sent', [DocumentsOfficielsController::class, 'markAsSent'])->name('documents-officiels.mark-as-sent');
+    Route::get('/{documentsOfficiel}/duplicate', [DocumentsOfficielsController::class, 'duplicate'])->name('documents-officiels.duplicate');
+    Route::get('/{documentsOfficiel}/download-status', [DocumentsOfficielsController::class, 'downloadStatus'])->name('documents-officiels.download-status');
+    Route::get('/documents-officiels/{documentsOfficiel}/test-template', [DocumentsOfficielsController::class, 'testPdf']);
+});
 
 // Routes pour la gestion des navires
 Route::get('/gestion-navires', function () {

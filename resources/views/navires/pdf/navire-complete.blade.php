@@ -471,6 +471,7 @@
             foreach ($horaires as $horaire) {
                 $entries[] = [
                     'type' => 'horaire',
+                    'type_priority' => 1, // Fiche horaire first
                     'date' => $horaire->date,
                     'time' => $horaire->time,
                     'model' => $horaire,
@@ -479,6 +480,7 @@
             foreach ($dailyReports as $report) {
                 $entries[] = [
                     'type' => 'daily',
+                    'type_priority' => 2, // État journalier second
                     'date' => $report->report_date,
                     'time' => '00:00:00',
                     'model' => $report,
@@ -487,17 +489,29 @@
             foreach ($observations as $observation) {
                 $entries[] = [
                     'type' => 'observation',
+                    'type_priority' => 3, // Observations third
                     'date' => $observation->entry_date,
                     'time' => $observation->time,
                     'model' => $observation,
                 ];
             }
 
-            // Sort all entries by date and time
+            // Sort all entries by date first, then by type priority, then by time
             usort($entries, function ($a, $b) {
-                $ad = $a['date'] . ' ' . $a['time'];
-                $bd = $b['date'] . ' ' . $b['time'];
-                return strcmp($ad, $bd);
+                // First compare dates
+                $dateComparison = strcmp($a['date'], $b['date']);
+                if ($dateComparison !== 0) {
+                    return $dateComparison;
+                }
+                
+                // If dates are equal, compare by type priority
+                $priorityComparison = $a['type_priority'] - $b['type_priority'];
+                if ($priorityComparison !== 0) {
+                    return $priorityComparison;
+                }
+                
+                // If both date and priority are equal, compare by time
+                return strcmp($a['time'], $b['time']);
             });
 
             // Group by date for display

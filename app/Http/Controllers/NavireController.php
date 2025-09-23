@@ -15,10 +15,10 @@ use Carbon\Carbon;
 
 /**
  * Class NavireController
- * 
+ *
  * Controller for managing ship records (fiches navires).
  * Handles CRUD operations for ships in the marine agency ERP.
- * 
+ *
  * @package App\Http\Controllers
  */
 class NavireController extends Controller
@@ -31,7 +31,7 @@ class NavireController extends Controller
     public function dashboard(): View
     {
         $today = Carbon::today();
-        
+
         // Calculate statistics
         $stats = [
             'navires_actifs' => Navire::count(),
@@ -43,7 +43,7 @@ class NavireController extends Controller
                                           ->count(),
             'rapports_aujourdhui' => DailyStatusReport::where('report_date', $today)->count()
         ];
-        
+
         return view('navires.index', compact('stats'));
     }
 

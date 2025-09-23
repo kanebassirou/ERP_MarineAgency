@@ -16,8 +16,12 @@ class AchatController extends Controller
         $achats = Achat::with(['fournisseur', 'servicesAchat', 'factureAchat'])
                       ->latest()
                       ->paginate(15);
-        $services = ServiceAchat::latest()->take(10)->get();
-        return view('achats.index', compact('achats', 'services'));
+        $servicesAchat = ServiceAchat::latest()->get();
+        $factures = FactureAchat::with(['achat.fournisseur'])
+                               ->latest('date_facture')
+                               ->take(20)
+                               ->get();
+        return view('achats.index', compact('achats', 'servicesAchat', 'factures'));
     }
 
     public function module()
@@ -77,10 +81,10 @@ class AchatController extends Controller
         // Attacher les services
         foreach ($request->services_achat_ids as $serviceId) {
             $service = ServiceAchat::find($serviceId);
-            
+
             $quantite = $service->quantite;
             $prixUnitaire = $service->prix_unitaire;
-            
+
             $totalHT = $quantite * $prixUnitaire;
             $tva = $totalHT * ($service->tva / 100);
             $totalTTC = $totalHT + $tva;
@@ -137,7 +141,7 @@ class AchatController extends Controller
             $service = ServiceAchat::find($serviceId);
             $quantite = $service->quantite;
             $prixUnitaire = $service->prix_unitaire;
-            
+
             $totalHT = $quantite * $prixUnitaire;
             $tva = $totalHT * ($service->tva / 100);
             $totalTTC = $totalHT + $tva;
@@ -166,5 +170,64 @@ class AchatController extends Controller
         return redirect()
             ->route('achats.module')
             ->with('success', 'Achat ' . $numero . ' supprimé avec succès.');
+    }
+
+    /**
+     * Valider un achat
+     */
+    public function validerAchat(Achat $achat)
+    {
+        // Vérifier si l'achat peut être validé
+        if (!$achat->canBeValidated()) {
+            return redirect()
+                ->route('achats.show', $achat)
+                ->with('error', 'Cet achat ne peut pas être validé.');
+        }
+
+        // Mettre à jour le statut
+        $achat->update(['statut' => 'Validé']);
+
+        return redirect()
+            ->route('achats.show', $achat)
+            ->with('success', 'Achat ' . $achat->numero . ' validé avec succès.');
+    }
+
+    /**
+     * Annuler un achat
+     */
+    public function cancel(Achat $achat)
+    {
+        // Vérifier si l'achat peut être annulé
+        if (!$achat->canBeCanceled()) {
+            return redirect()
+                ->route('achats.show', $achat)
+                ->with('error', 'Cet achat ne peut pas être annulé.');
+        }
+
+        // Mettre à jour le statut
+        $achat->update(['statut' => 'Annulé']);
+
+        return redirect()
+            ->route('achats.show', $achat)
+            ->with('success', 'Achat ' . $achat->numero . ' annulé avec succès.');
+    }
+
+    /**
+     * Voir la facture d'un achat
+     */
+    public function voirFacture(Achat $achat)
+    {
+        // Charger la relation factureAchat
+        $achat->load(['factureAchat']);
+
+        // Vérifier si l'achat a une facture
+        if (!$achat->factureAchat) {
+            return redirect()
+                ->route('achats.show', $achat)
+                ->with('error', 'Cet achat n\'a pas de facture associée.');
+        }
+
+        // Rediriger vers la page de détails de la facture
+        return redirect()->route('factures-achats.show', $achat->factureAchat);
     }
 }

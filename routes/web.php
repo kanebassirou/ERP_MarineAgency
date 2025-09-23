@@ -284,7 +284,7 @@ Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
         Route::delete('/{achat}', [AchatController::class, 'destroy'])->name('destroy');
         Route::get('/{achat}/voir-facture', [AchatController::class, 'voirFacture'])->name('voir-facture');
         // Routes d'actions spécifiques
-        Route::post('/achats/{achat}/valider', [AchatController::class, 'validerAchat'])->name('achats.valider');
+        Route::post('/{achat}/valider', [AchatController::class, 'validerAchat'])->name('valider');
 
         Route::patch('/{achat}/cancel', [AchatController::class, 'cancel'])->name('cancel');
 
@@ -327,7 +327,7 @@ Route::prefix('achats')->name('achats.')->group(function() {
     Route::delete('/{achat}', [AchatController::class, 'destroy'])->name('destroy');
 
     // Routes d'actions spécifiques
-  Route::post('/achats/{achat}/valider', [AchatController::class, 'validerAchat'])->name('achats.valider');
+  Route::post('/{achat}/valider', [AchatController::class, 'validerAchat'])->name('valider');
 
     Route::patch('/{achat}/cancel', [AchatController::class, 'cancel'])->name('cancel');
 

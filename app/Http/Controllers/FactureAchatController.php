@@ -22,7 +22,7 @@ class FactureAchatController extends Controller
     public function show(FactureAchat $factureAchat)
     {
         $factureAchat->load(['achat.fournisseur', 'achat.servicesAchat']);
-        
+
         return view('factures-achats.show', compact('factureAchat'));
     }
 
@@ -40,7 +40,7 @@ class FactureAchatController extends Controller
         }
 
         $achat->load(['fournisseur', 'servicesAchat']);
-        
+
         return view('factures-achats.create', compact('achat'));
     }
 
@@ -63,7 +63,7 @@ class FactureAchatController extends Controller
             // Créer la facture
             $facture = new FactureAchat();
             $facture->achat_id = $achat->id;
-            
+
             // Informations client (fournisseur)
             $facture->client_nom = $achat->fournisseur->nom;
             $facture->client_email = $achat->fournisseur->email;
@@ -73,7 +73,7 @@ class FactureAchatController extends Controller
             // Autres informations
             $facture->notes = $validatedData['notes'] ?? null;
             $facture->conditions_paiement = $validatedData['conditions_paiement'] ?? 'Paiement à 30 jours';
-            
+
             // Informations bancaires
             $facture->banque_nom = $validatedData['banque_nom'] ?? 'BSIC TOGO';
             $facture->banque_code = $validatedData['banque_code'] ?? 'TG133';
@@ -121,7 +121,7 @@ class FactureAchatController extends Controller
             // Créer automatiquement la facture
             $facture = new FactureAchat();
             $facture->achat_id = $achat->id;
-            
+
             // Informations client (fournisseur)
             $facture->client_nom = $achat->fournisseur->nom;
             $facture->client_email = $achat->fournisseur->email;
@@ -156,7 +156,7 @@ class FactureAchatController extends Controller
     public function edit(FactureAchat $factureAchat)
     {
         $factureAchat->load(['achat.fournisseur']);
-        
+
         return view('factures-achats.edit', compact('factureAchat'));
     }
 
@@ -193,7 +193,7 @@ class FactureAchatController extends Controller
             $numero = $factureAchat->numero_facture;
             $factureAchat->delete();
 
-            return redirect()->route('factures-achat.index')
+            return redirect()->route('factures-achats.index')
                            ->with('success', 'Facture ' . $numero . ' supprimée avec succès.');
 
         } catch (\Exception $e) {

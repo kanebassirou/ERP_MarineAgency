@@ -62,7 +62,7 @@ body {
     margin: 0;
     padding: 20px;
     background: #f5f5f5;
-    font-size: 11px;
+    /* font-size: 11px; */
 }
 .invoice-container {
     max-width: 210mm;
@@ -172,12 +172,36 @@ body {
 .clearfix::after { content: ""; display: table; clear: both; }
 </style>
 
+<!-- Boutons de contrôle -->
 <div class="row mb-4 no-print">
     <div class="col-12 d-flex justify-content-between align-items-center">
-        <a href="{{ route('achats.module') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Retour aux achats</a>
-        <div>
-            <button onclick="window.print()" class="btn btn-primary me-2"><i class="bi bi-printer"></i> Imprimer</button>
-            <a href="{{ route('factures-achats.edit', $factureAchat) }}" class="btn btn-warning"><i class="bi bi-pencil"></i> Modifier la facture</a>
+        <a href="{{ route('achats.module') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Retour aux achats
+        </a>
+        <div class="d-flex gap-2">
+            <!-- Boutons de langue corrigés -->
+            <div class="btn-group" role="group">
+                <button type="button" 
+                        class="btn btn-sm language-button {{ $factureAchat->getCurrentLanguage() === 'fr' ? 'btn-primary' : 'btn-outline-primary' }}"
+                        data-facture-id="{{ $factureAchat->id }}"
+                        data-lang="fr">
+                    <i class="bi bi-flag"></i> Français
+                </button>
+                <button type="button" 
+                        class="btn btn-sm language-button {{ $factureAchat->getCurrentLanguage() === 'en' ? 'btn-primary' : 'btn-outline-primary' }}"
+                        data-facture-id="{{ $factureAchat->id }}"
+                        data-lang="en">
+                    <i class="bi bi-flag"></i> English
+                </button>
+            </div>
+            
+            <!-- Boutons d'action -->
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="bi bi-printer"></i> Imprimer
+            </button>
+            <a href="{{ route('factures-achats.edit', $factureAchat) }}" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Modifier
+            </a>
         </div>
     </div>
 </div>
@@ -191,9 +215,9 @@ body {
                 <div class="company-title">Marine<br>Intelligency<br>& Trade</div>
             </div>
             <div class="invoice-title-section">
-                <div style="font-size: 18px; font-weight: bold; text-transform: uppercase;">Facture Standard</div>
+                <div style="font-size: 18px; font-weight: bold; text-transform: uppercase;">{{ $factureAchat->trans('invoice_title') }}</div>
                 <div class="invoice-number" style="font-size: 14px;">
-                    <strong>N° Facture</strong> :
+                    <strong>{{ $factureAchat->trans('invoice_number') }}</strong> :
                     <span style="color:#fff; background:#0d6efd; padding:1px 6px; border-radius:3px;">{{ $factureAchat->numero_facture ?? $factureAchat->achat->numero }}</span>
                 </div>
             </div>
@@ -214,55 +238,55 @@ body {
         <div class="client-info-row">
             <div class="client-left">
                 <h6 style="color: #20b2aa; font-weight: bold; margin-bottom: 15px; font-size: 12px; border-bottom: 2px solid #20b2aa; padding-bottom: 5px;">
-                    <i class="bi bi-person-circle"></i> Informations Client
+                    <i class="bi bi-person-circle"></i> {{ $factureAchat->trans('client_info') }}
                 </h6>
                 <div class="field-row">
-                    <span class="field-label">Type:</span>
-                    <span>Particulier</span>
+                    <span class="field-label">{{ $factureAchat->trans('type') }}:</span>
+                    <span>{{ $factureAchat->trans('individual') }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Nom:</span>
+                    <span class="field-label">{{ $factureAchat->trans('name') }}:</span>
                     <span style="font-weight: 600; color: #2c3e50;">{{ $factureAchat->client_nom }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Email:</span>
-                    <span style="color: #3498db;">{{ $factureAchat->client_email ?? 'Non renseigné' }}</span>
+                    <span class="field-label">{{ $factureAchat->trans('email') }}:</span>
+                    <span style="color: #3498db;">{{ $factureAchat->client_email ?? $factureAchat->trans('not_specified') }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Téléphone:</span>
-                    <span>{{ $factureAchat->client_telephone ?? 'Non renseigné' }}</span>
+                    <span class="field-label">{{ $factureAchat->trans('phone') }}:</span>
+                    <span>{{ $factureAchat->client_telephone ?? $factureAchat->trans('not_specified') }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Adresse:</span>
-                    <span>{{ $factureAchat->client_adresse ?? 'Non renseignée' }}</span>
+                    <span class="field-label">{{ $factureAchat->trans('address') }}:</span>
+                    <span>{{ $factureAchat->client_adresse ?? $factureAchat->trans('not_specified_f') }}</span>
                 </div>
             </div>
             <div class="client-right">
                 <h6 style="color: #20b2aa; font-weight: bold; margin-bottom: 15px; font-size: 12px; border-bottom: 2px solid #20b2aa; padding-bottom: 5px;">
-                    <i class="bi bi-file-earmark-text"></i> Informations Facture
+                    <i class="bi bi-file-earmark-text"></i> {{ $factureAchat->trans('invoice_info') }}
                 </h6>
                 <div class="field-row">
-                    <span class="field-label">N° Facture:</span>
+                    <span class="field-label">{{ $factureAchat->trans('invoice_number') }}:</span>
                     <span style="font-weight: 600; color: #e74c3c;">{{ $factureAchat->numero_facture ?? $factureAchat->achat->numero }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Date de validité:</span>
+                    <span class="field-label">{{ $factureAchat->trans('validity_date') }}:</span>
                     <span>{{ $factureAchat->date_validation->format('d/m/Y') }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Statut:</span>
-                    <span style="background: #808e9b; color: white; padding: 2px 8px; border-radius: 4px; font-size: 9px; font-weight: bold;">{{ $factureAchat->statut }}</span>
+                    <span class="field-label">{{ $factureAchat->trans('status') }}:</span>
+                    <span style="background: #808e9b; color: white; padding: 2px 8px; border-radius: 4px; font-size: 9px; font-weight: bold;">{{ $factureAchat->trans($factureAchat->statut === 'Validé' ? 'validated' : ($factureAchat->statut === 'En cours' ? 'pending' : 'paid')) }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Date de création:</span>
+                    <span class="field-label">{{ $factureAchat->trans('creation_date') }}:</span>
                     <span>{{ $factureAchat->date_facture->format('d/m/Y') }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Date de validation:</span>
+                    <span class="field-label">{{ $factureAchat->trans('validation_date') }}:</span>
                     <span>{{ $factureAchat->date_validation->format('d/m/Y') }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Devise:</span>
+                    <span class="field-label">{{ $factureAchat->trans('currency') }}:</span>
                     <span style="font-weight: 600;">{{ $factureAchat->devise ?? 'FCFA' }}</span>
                 </div>
                 @if(!empty($factureAchat->notes))
@@ -279,12 +303,12 @@ body {
     <div class="order-table">
         <div class="order-header">
             <div class="order-row">
-                <div class="order-cell date-cell">P.O. DATE</div>
-                <div class="order-cell req-cell">REQUISITIONER</div>
-                <div class="order-cell exec-cell">DATE EXC.</div>
-                <div class="order-cell ship-cell">SHIPPING DATE</div>
-                <div class="order-cell terms-cell">TERMS</div>
-                <div class="order-cell currency-cell">Currency / Monnaie</div>
+                <div class="order-cell date-cell">{{ $factureAchat->trans('po_date') }}</div>
+                <div class="order-cell req-cell">{{ $factureAchat->trans('requisitioner') }}</div>
+                <div class="order-cell exec-cell">{{ $factureAchat->trans('exec_date') }}</div>
+                <div class="order-cell ship-cell">{{ $factureAchat->trans('shipping_date') }}</div>
+                <div class="order-cell terms-cell">{{ $factureAchat->trans('terms') }}</div>
+                <div class="order-cell currency-cell">{{ $factureAchat->trans('currency_rate') }}</div>
             </div>
         </div>
         <div class="order-row">
@@ -301,11 +325,11 @@ body {
     <table class="services-table">
         <thead>
             <tr>
-                <th style="width: 8%;">N°</th>
-                <th style="width: 8%;">QTY</th>
-                <th style="width: 54%;">DESCRIPTION</th>
-                <th style="width: 15%;">UNIT PRICE<br>({{ $factureAchat->devise ?? 'FCFA' }})</th>
-                <th style="width: 15%;">TOTAL ({{ $factureAchat->devise ?? 'FCFA' }})</th>
+                <th style="width: 8%;">{{ $factureAchat->trans('line_number') }}</th>
+                <th style="width: 8%;">{{ $factureAchat->trans('quantity') }}</th>
+                <th style="width: 54%;">{{ $factureAchat->trans('description') }}</th>
+                <th style="width: 15%;">{{ $factureAchat->trans('unit_price') }}<br>({{ $factureAchat->devise ?? 'FCFA' }})</th>
+                <th style="width: 15%;">{{ $factureAchat->trans('total') }} ({{ $factureAchat->devise ?? 'FCFA' }})</th>
             </tr>
         </thead>
         <tbody>
@@ -321,7 +345,7 @@ body {
                     <tr>
                         <td style="text-align: center;">{{ $ligne++ }}</td>
                         <td style="text-align: center;">{{ number_format($qte, 1, ',', ' ') }}</td>
-                        <td class="service-desc">{{ $service->produit_service ?? $service->nom ?? 'Service' }}
+                        <td class="service-desc">{{ $service->produit_service ?? $service->nom ?? $factureAchat->trans('service') }}
                             @if($service->description)
                                 <br><small style="color: #666; font-style: italic;">{{ Str::limit($service->description, 80) }}</small>
                             @endif
@@ -332,7 +356,7 @@ body {
                 @endforeach
             @else
                 <tr>
-                    <td colspan="5" style="text-align: center; padding: 20px; font-style: italic; color: #999;">Aucun service lié à cette facture.</td>
+                    <td colspan="5" style="text-align: center; padding: 20px; font-style: italic; color: #999;">{{ $factureAchat->trans('no_services') }}</td>
                 </tr>
             @endif
         </tbody>
@@ -343,11 +367,11 @@ body {
         <div class="empty-space"></div>
         <table class="totals-table">
             <tr>
-                <td class="total-label">Total</td>
+                <td class="total-label">{{ $factureAchat->trans('subtotal') }}</td>
                 <td class="total-value">{{ number_format($factureAchat->montant_ht, 2, ',', ' ') }} {{ $factureAchat->devise }}</td>
             </tr>
             <tr>
-                <td class="total-label">VAT</td>
+                <td class="total-label">{{ $factureAchat->trans('vat') }}</td>
                 <td class="total-percent">
                     @if($factureAchat->montant_tva > 0)
                         {{ number_format(($factureAchat->montant_tva / $factureAchat->montant_ht) * 100, 0) }}%
@@ -358,13 +382,13 @@ body {
                 <td class="total-value">{{ number_format($factureAchat->montant_tva, 2, ',', ' ') }} {{ $factureAchat->devise }}</td>
             </tr>
             <tr>
-                <td class="total-label">TF</td>
+                <td class="total-label">{{ $factureAchat->trans('tf') }}</td>
                 <td class="total-percent">N/A</td>
                 <td class="total-value">0,00</td>
             </tr>
             <tr class="final-total-row">
-                <td class="total-label">TOTAL GENERAL TVAT</td>
-                <td class="total-percent">HT + TVA</td>
+                <td class="total-label">{{ $factureAchat->trans('grand_total') }}</td>
+                <td class="total-percent">HT + {{ $factureAchat->trans('vat') }}</td>
                 <td class="total-value">{{ number_format($factureAchat->montant_ttc, 2, ',', ' ') }} {{ $factureAchat->devise }}</td>
             </tr>
         </table>
@@ -372,32 +396,32 @@ body {
 
     <!-- Amount in Words -->
     <div class="amount-words">
-        <strong>Total Amount:</strong> {{ strtoupper(nombreEnLettresFR((int)round($factureAchat->montant_ttc))) }} ( {{ number_format($factureAchat->montant_ttc, 0, ',', ' ') }} ) Francs CFA
+        <strong>{{ $factureAchat->trans('amount_words') }}:</strong> {{ $factureAchat->montant_total_en_lettres }}
     </div>
 
     <!-- Notes and Bank Information -->
     <div class="notes-section">
-        <div><strong>Nota:</strong></div>
-        <div>1.- 70% = prefunding, 30% = balance after job completion</div>
-        <div>2.- All other charges at shipowner care</div>
+        <div><strong>{{ $factureAchat->trans('notes_title') }}:</strong></div>
+        <div>1.- {{ $factureAchat->trans('note_1') }}</div>
+        <div>2.- {{ $factureAchat->trans('note_2') }}</div>
         @if($factureAchat->notes)
         <div>3.- {{ $factureAchat->notes }}</div>
         @endif
         <br>
-        <div>3.- NIF: 1001722163 RCCM : TG-LFW1-2020-B13-00102</div>
-        <div class="bank-highlight"> VEUILLEZ PAYER PAR VIREMENT BANCAIRE SUR LE COMPTE: </div>
+        <div>3.- {{ $factureAchat->trans('note_3') }}</div>
+        <div class="bank-highlight"> {{ $factureAchat->trans('bank_payment') }}: </div>
         <div class="bank-details">
             <div class="bank-left">
-                <div><strong>BANK NAME:</strong> {{ $factureAchat->banque_nom ?? 'BSIC TOGO' }}</div>
-                <div><strong>CODE BANK:</strong> {{ $factureAchat->banque_code ?? 'TG133' }}</div>
-                <div><strong>SWIFT code:</strong> {{ $factureAchat->banque_swift ?? 'QRBTGTG' }}</div>
-                <div><strong>Code Guichet:</strong> {{ $factureAchat->banque_guichet ?? '01001' }}</div>
-                <div><strong>Bank Account Num:</strong> {{ $factureAchat->banque_compte ?? '78574400501' }} &nbsp;&nbsp;&nbsp; <strong>RIB:</strong> 60</div>
-                <div><strong>Code IBAN:</strong> {{ $factureAchat->banque_iban ?? 'TG53TG1160100707857440050192' }}</div>
+                <div><strong>{{ $factureAchat->trans('bank_name') }}:</strong> {{ $factureAchat->banque_nom ?? 'BSIC TOGO' }}</div>
+                <div><strong>{{ $factureAchat->trans('bank_code') }}:</strong> {{ $factureAchat->banque_code ?? 'TG133' }}</div>
+                <div><strong>{{ $factureAchat->trans('swift_code') }}:</strong> {{ $factureAchat->banque_swift ?? 'QRBTGTG' }}</div>
+                <div><strong>{{ $factureAchat->trans('branch_code') }}:</strong> {{ $factureAchat->banque_guichet ?? '01001' }}</div>
+                <div><strong>{{ $factureAchat->trans('account_number') }}:</strong> {{ $factureAchat->banque_compte ?? '78574400501' }} &nbsp;&nbsp;&nbsp; <strong>{{ $factureAchat->trans('rib') }}:</strong> 60</div>
+                <div><strong>{{ $factureAchat->trans('iban_code') }}:</strong> {{ $factureAchat->banque_iban ?? 'TG53TG1160100707857440050192' }}</div>
             </div>
             <div class="bank-right">
                 <div style="height: 80px;"></div>
-                <small>Date, Signature et Cachet</small>
+                <small>{{ $factureAchat->trans('signature_stamp') }}</small>
             </div>
         </div>
     </div>
@@ -405,8 +429,125 @@ body {
 
 <div class="no-print" style="text-align: center; margin-top: 20px;">
     <button onclick="window.print()" style="background: #20b2aa; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
-        Imprimer la Facture
+        {{ $factureAchat->trans('print_invoice') }}
     </button>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Configuration CSRF pour AJAX
+    const csrfToken = document.querySelector('meta[name="csrf-token"]');
+    if (csrfToken) {
+        window.csrfToken = csrfToken.getAttribute('content');
+    }
 
+    // Fonction pour changer la langue
+    function changeLanguage(factureId, newLang) {
+        const currentLang = getCurrentLanguage();
+        
+        if (currentLang === newLang) {
+            return; // Pas de changement nécessaire
+        }
+
+        // Afficher l'indicateur de chargement
+        showLoadingState(true);
+
+        // Préparer la requête
+        fetch(`/factures-achats/${factureId}/change-language`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': window.csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ lang: newLang })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Recharger la page pour afficher les traductions
+                window.location.reload();
+            } else {
+                showMessage('Erreur lors du changement de langue', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            showMessage('Erreur de connexion', 'error');
+        })
+        .finally(() => {
+            showLoadingState(false);
+        });
+    }
+
+    // Fonction pour obtenir la langue actuelle
+    function getCurrentLanguage() {
+        const activeButton = document.querySelector('.language-button.btn-primary');
+        return activeButton ? activeButton.getAttribute('data-lang') : 'fr';
+    }
+
+    // Fonction pour afficher l'état de chargement
+    function showLoadingState(loading) {
+        const buttons = document.querySelectorAll('.language-button');
+        buttons.forEach(button => {
+            button.disabled = loading;
+            if (loading) {
+                button.innerHTML = '<i class="bi bi-hourglass-split"></i> ...';
+            } else {
+                // Restaurer le contenu original
+                const lang = button.getAttribute('data-lang');
+                const langName = lang === 'fr' ? 'Français' : 'English';
+                button.innerHTML = `<i class="bi bi-flag"></i> ${langName}`;
+            }
+        });
+    }
+
+    // Fonction pour afficher les messages
+    function showMessage(message, type = 'info') {
+        const alertClass = type === 'error' ? 'alert-danger' : 'alert-success';
+        const alertHtml = `
+            <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+        
+        const container = document.querySelector('.container-fluid') || document.body;
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = alertHtml;
+        const alertElement = tempDiv.firstElementChild;
+        
+        container.insertBefore(alertElement, container.firstChild);
+        
+        // Supprimer automatiquement après 5 secondes
+        setTimeout(() => {
+            if (alertElement && alertElement.parentNode) {
+                alertElement.remove();
+            }
+        }, 5000);
+    }
+
+    // Gestionnaire d'événements pour les boutons de langue
+    document.addEventListener('click', function(e) {
+        const button = e.target.closest('.language-button');
+        if (button) {
+            e.preventDefault();
+            
+            const factureId = button.getAttribute('data-facture-id');
+            const newLang = button.getAttribute('data-lang');
+            
+            if (factureId && newLang) {
+                changeLanguage(factureId, newLang);
+            }
+        }
+    });
+
+    // Fonction de debug
+    window.debugLanguage = function() {
+        console.log('Current language:', getCurrentLanguage());
+        console.log('Available buttons:', document.querySelectorAll('.language-button'));
+        console.log('CSRF Token:', window.csrfToken);
+    };
+});
+</script>
 @endsection

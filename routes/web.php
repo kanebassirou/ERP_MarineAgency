@@ -7,7 +7,7 @@ use App\Http\Controllers\ContractController;
 use App\Http\Controllers\ContractTypeController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeavesController;
-use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Route; 
 use Illuminate\Http\Request;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DevisController;
@@ -307,6 +307,8 @@ Route::prefix('factures-achats')->name('factures-achats.')->group(function () {
     Route::put('/{factureAchat}', [FactureAchatController::class, 'update'])->name('update');
     Route::delete('/{factureAchat}', [FactureAchatController::class, 'destroy'])->name('destroy');
     Route::get('/{factureAchat}/telecharger', [FactureAchatController::class, 'telecharger'])->name('telecharger');
+     Route::post('/{factureAchat}/change-language', [FactureAchatController::class, 'changeLanguage'])->name('change-language');
+    Route::get('/{factureAchat}/print', [FactureAchatController::class, 'print'])->name('print');
 });
 
 // Route pour créer une facture à partir d'un achat

@@ -19,11 +19,70 @@ class FactureAchatController extends Controller
         return view('factures-achats.index', compact('factures'));
     }
 
-    public function show(FactureAchat $factureAchat)
+     public function show(FactureAchat $factureAchat, Request $request)
     {
+        // Charger les relations nécessaires
+        $factureAchat->load(['achat.fournisseur', 'achat.servicesAchat']);
+        
+        // La langue est déjà stockée dans la base de données
+        // Pas besoin de setLanguage() ici car on utilise getCurrentLanguage()
+        
+        return view('factures-achats.show', compact('factureAchat'));
+    }
+
+    /**
+     * Changer la langue de la facture
+     */
+   public function changeLanguage(FactureAchat $factureAchat, Request $request)
+    {
+        $request->validate([
+            'lang' => 'required|in:fr,en'
+        ]);
+
+        $language = $request->get('lang');
+        
+        try {
+            // Mettre à jour la langue dans la base de données
+            $factureAchat->update(['language' => $language]);
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Langue changée avec succès',
+                    'language' => $language
+                ]);
+            }
+
+            return redirect()->route('factures-achats.show', $factureAchat)
+                            ->with('success', 'Langue changée avec succès.');
+
+        } catch (\Exception $e) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Erreur lors du changement de langue'
+                ], 500);
+            }
+
+            return redirect()->back()->with('error', 'Erreur lors du changement de langue.');
+        }
+    }
+
+
+    /**
+     * Afficher la facture en version imprimable avec langue spécifique
+     */
+    public function print(FactureAchat $factureAchat, Request $request)
+    {
+        $language = $request->get('lang', $factureAchat->language ?? 'fr');
+        
+        if (in_array($language, ['fr', 'en'])) {
+            $factureAchat->setLanguage($language);
+        }
+        
         $factureAchat->load(['achat.fournisseur', 'achat.servicesAchat']);
 
-        return view('factures-achats.show', compact('factureAchat'));
+        return view('factures-achats.print', compact('factureAchat'));
     }
 
     public function create(Achat $achat)
@@ -44,11 +103,13 @@ class FactureAchatController extends Controller
         return view('factures-achats.create', compact('achat'));
     }
 
-    public function store(Request $request, Achat $achat)
+   
+   public function store(Request $request, Achat $achat)
     {
         $validatedData = $request->validate([
             'notes' => 'nullable|string|max:1000',
             'conditions_paiement' => 'nullable|string|max:500',
+            'language' => 'nullable|in:fr,en',
             'banque_nom' => 'nullable|string|max:100',
             'banque_code' => 'nullable|string|max:20',
             'banque_swift' => 'nullable|string|max:20',
@@ -60,7 +121,6 @@ class FactureAchatController extends Controller
         try {
             DB::beginTransaction();
 
-            // Créer la facture
             $facture = new FactureAchat();
             $facture->achat_id = $achat->id;
 
@@ -70,11 +130,12 @@ class FactureAchatController extends Controller
             $facture->client_telephone = $achat->fournisseur->telephone;
             $facture->client_adresse = $achat->fournisseur->adresse;
 
-            // Autres informations
+            // Langue par défaut français
+            $facture->language = $validatedData['language'] ?? 'fr';
             $facture->notes = $validatedData['notes'] ?? null;
             $facture->conditions_paiement = $validatedData['conditions_paiement'] ?? 'Paiement à 30 jours';
 
-            // Informations bancaires
+            // Informations bancaires avec valeurs par défaut
             $facture->banque_nom = $validatedData['banque_nom'] ?? 'BSIC TOGO';
             $facture->banque_code = $validatedData['banque_code'] ?? 'TG133';
             $facture->banque_swift = $validatedData['banque_swift'] ?? 'QRBTGTG';
@@ -101,12 +162,10 @@ class FactureAchatController extends Controller
 
     public function createFromAchat(Achat $achat)
     {
-        // Vérifier que l'achat est validé
         if ($achat->statut !== 'Validé') {
             return redirect()->back()->with('error', 'Seuls les achats validés peuvent avoir une facture.');
         }
 
-        // Vérifier s'il n'y a pas déjà une facture
         $existingFacture = FactureAchat::where('achat_id', $achat->id)->first();
         if ($existingFacture) {
             return redirect()->route('factures-achats.show', $existingFacture)
@@ -118,18 +177,20 @@ class FactureAchatController extends Controller
 
             $achat->load(['fournisseur', 'servicesAchat']);
 
-            // Créer automatiquement la facture
             $facture = new FactureAchat();
             $facture->achat_id = $achat->id;
 
-            // Informations client (fournisseur)
+            // Informations client
             $facture->client_nom = $achat->fournisseur->nom;
             $facture->client_email = $achat->fournisseur->email;
             $facture->client_telephone = $achat->fournisseur->telephone;
             $facture->client_adresse = $achat->fournisseur->adresse;
 
-            // Informations par défaut
+            // Langue par défaut français
+            $facture->language = 'fr';
             $facture->conditions_paiement = 'Paiement à 30 jours';
+            
+            // Informations bancaires par défaut
             $facture->banque_nom = 'BSIC TOGO';
             $facture->banque_code = 'TG133';
             $facture->banque_swift = 'QRBTGTG';
@@ -137,7 +198,6 @@ class FactureAchatController extends Controller
             $facture->banque_compte = '78574400501';
             $facture->banque_iban = 'TG53TG16010078574400500192';
 
-            // Calculer les totaux
             $facture->calculerTotaux();
             $facture->save();
 
@@ -164,6 +224,7 @@ class FactureAchatController extends Controller
     {
         $validatedData = $request->validate([
             'statut' => 'required|in:Validé,En cours,Payé',
+            'language' => 'nullable|in:fr,en',
             'notes' => 'nullable|string|max:1000',
             'conditions_paiement' => 'nullable|string|max:500',
             'banque_nom' => 'nullable|string|max:100',

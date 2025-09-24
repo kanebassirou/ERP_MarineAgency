@@ -41,7 +41,7 @@
                                             <th>Nom</th>
                                             <th>Prénom</th>
                                             <th>Email</th>
-                                            <th>Téléphone</th>
+                                            <th>Rôle</th>
                                             <th>Date d'arrivée</th>
                                             <th>Date de départ</th>
                                             <th>Statut</th>
@@ -54,7 +54,7 @@
                                                 <td>{{ $employee->name }}</td>
                                                 <td>{{ $employee->prenom }}</td>
                                                 <td>{{ $employee->email }}</td>
-                                                <td>{{ $employee->phone }}</td>
+                                                <td>{{ $employee->role }}</td>
                                                 <td>{{ $employee->date_arrivee ? \Carbon\Carbon::parse($employee->date_arrivee)->format('d/m/Y') : '' }}</td>
                                                 <td>{{ $employee->date_depart ? \Carbon\Carbon::parse($employee->date_depart)->format('d/m/Y') : '' }}</td>
                                                 <td>
@@ -114,7 +114,7 @@
                         <p><strong>Nom :</strong> {{ $employee->name }}</p>
                         <p><strong>Prénom :</strong> {{ $employee->prenom }}</p>
                         <p><strong>Email :</strong> {{ $employee->email ?? 'N/A' }}</p>
-                        <p><strong>Téléphone :</strong> {{ $employee->phone ?? 'N/A' }}</p>
+                        <p><strong>Téléphone :</strong> {{ $employee->role ?? 'N/A' }}</p>
                         <p><strong>Date de naissance :</strong>
                             {{ $employee->date_naissance ? \Carbon\Carbon::parse($employee->date_naissance)->format('d/m/Y') : 'N/A' }}
                         </p>

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 
 class EmployeeController extends Controller
 {
@@ -19,45 +20,45 @@ class EmployeeController extends Controller
     }
 
     public function create(){
-        return view('rh-paie.employee.create');
+        $roles = Role::all();
+        return view('rh-paie.employee.create', compact('roles'));
     }
+
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:100',
-            'prenom' => 'required|string|max:100',
-            'email' => 'nullable|email|unique:employees,email',
-            'telephone' => 'nullable|string|max:50',
-            'date_naissance' => 'nullable|date',
-            'date_arrivee' => 'required|date',
-            'date_depart' => 'nullable|date',
-            'salaire_base' => 'nullable|numeric',
-            'statut' => 'nullable|boolean',
+            'name'          => 'required|string|max:100',
+            'prenom'        => 'required|string|max:100',
+            'email'         => 'nullable|email|unique:users,email',
+            'telephone'     => 'nullable|string|max:50',
+            'date_naissance'=> 'nullable|date',
+            'date_arrivee'  => 'required|date',
+            'date_depart'   => 'nullable|date',
+            'salaire_base'  => 'nullable|numeric',
+            'statut'        => 'nullable|boolean',
+            'role'          => 'required|string',
         ]);
+
 
         $plainPassword = '@Marine2024';
 
         $validated['matricule'] = 'EMP-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6));
-
-        $validated['statut'] = (bool) $request->statut;
-
-        $validated['password'] = Hash::make($plainPassword);
+        $validated['statut']    = (bool) $request->statut;
+        $validated['password']  = Hash::make($plainPassword);
 
         $user = User::create($validated);
+
+        $user->assignRole($validated['role']);
 
         $mailData = $validated;
         $mailData['password'] = $plainPassword;
 
-        Mail::to($user->email)->send(new NewUserMail($mailData));
+        if ($user->email) {
+            Mail::to($user->email)->send(new NewUserMail($mailData));
+        }
 
-        return redirect()->back()->with('success', 'Employé créer avec succès');
-
-//        return response()->json([
-//            'success' => true,
-//            'message' => __('Employé créé avec succès'),
-//            'data' => $employee
-//        ]);
+        return redirect()->back()->with('success', 'Employé créé avec succès et rôle attribué');
     }
 
     public function edit(User $employee)

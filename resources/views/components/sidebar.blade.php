@@ -10,7 +10,8 @@
         <a href="{{ route('dashboard') }}" class="nav-link text-dark {{ request()->routeIs('dashboard') ? 'active bg-light border-start  custom-border-color  border-3' : '' }}">
             <i class="bi bi-grid-3x3-gap me-2"></i> Tableau de bord
         </a>
-        <a href="{{ route('gestion-stock') }}" class="nav-link text-dark {{ request()->routeIs('gestion-stock') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+        <a href="{{ route('stocks.index') }}"
+           class="nav-link text-dark {{ request()->routeIs('stocks.*') || request()->routeIs('ship-chandler.*') || request()->routeIs('bons-de-sortie.*') || request()->routeIs('gestion-stock') ? 'active bg-light border-start custom-border-color border-3' : '' }}">
             <i class="bi bi-box me-2"></i> Gestion Stock
         </a>
         <a href="{{ route('vent-module') }}" class="nav-link text-dark {{ request()->routeIs('vent-module') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
@@ -22,6 +23,8 @@
         <a href="{{ route('achats.index') }}" class="nav-link text-dark {{ request()->routeIs('achats.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-receipt me-2"></i> Achats
         </a>
+
+
 
         <!-- Notes de frais avec badge notifications -->
         <a href="{{ route('notes-frais.index') }}" class="nav-link text-dark {{ request()->routeIs('notes-frais.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}">
@@ -65,22 +68,22 @@
                         </a>
                     </li>
                      <li class="nav-item">
-                        <a href="{{ route('documents-officiels.index') }}" 
+                        <a href="{{ route('documents-officiels.index') }}"
                            class="nav-link text-dark {{ request()->routeIs('documents-officiels.*') ? 'active text-primary fw-semibold' : '' }}">
                             <i class="bi bi-file-earmark-text me-2"></i> Documents Officiels
                         </a>
                     </li>
-                    
+
                     <!-- Sous-menu pour Documents Officiels -->
                     @if(request()->routeIs('documents-officiels.*'))
                         <li class="nav-item ms-3">
-                            <a href="{{ route('documents-officiels.create', ['type' => 'attestation']) }}" 
+                            <a href="{{ route('documents-officiels.create', ['type' => 'attestation']) }}"
                                class="nav-link text-dark py-1 {{ request()->get('type') === 'attestation' && request()->routeIs('documents-officiels.create') ? 'text-success fw-semibold' : '' }}">
                                 <i class="bi bi-file-plus me-2"></i> Nouvelle attestation
                             </a>
                         </li>
                         <li class="nav-item ms-3">
-                            <a href="{{ route('documents-officiels.create', ['type' => 'certificat']) }}" 
+                            <a href="{{ route('documents-officiels.create', ['type' => 'certificat']) }}"
                                class="nav-link text-dark py-1 {{ request()->get('type') === 'certificat' && request()->routeIs('documents-officiels.create') ? 'text-warning fw-semibold' : '' }}">
                                 <i class="bi bi-award me-2"></i> Nouveau certificat
                             </a>

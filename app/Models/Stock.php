@@ -11,25 +11,46 @@ class Stock extends Model
 
     protected $fillable = [
         'code',
+        'code_article',
         'nom_produit',
         'description',
         'categorie',
         'unite',
         'quantite_actuelle',
+        'quantite_attendue',
+        'quantite_recue',
         'quantite_min',
         'quantite_max',
         'prix_unitaire',
         'prix_achat',
+        'valeur_totale_achat',
         'fournisseur',
+    'numero_bl',
+    'numero_manifeste',
         'emplacement',
         'date_expiration',
-        'statut'
+    'date_fabrication',
+    'statut',
+        'code_douanier',
+        'volume_m3',
+        'poids_brut',
+        'poids_net',
+        'numero_lot',
+        'numero_serie',
+        'monnaie',
+        'origine_produit',
+        'observations'
     ];
 
     protected $casts = [
         'date_expiration' => 'date',
+        'date_fabrication' => 'date',
         'prix_unitaire' => 'decimal:2',
         'prix_achat' => 'decimal:2',
+        'valeur_totale_achat' => 'decimal:2',
+        'volume_m3' => 'decimal:3',
+        'poids_brut' => 'decimal:3',
+        'poids_net' => 'decimal:3',
     ];
 
     // Accesseur pour le statut du stock

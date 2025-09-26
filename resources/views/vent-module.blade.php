@@ -634,6 +634,10 @@
                       <input class="form-check-input" type="radio" name="particulier_entreprise" id="type_entreprise" value="entreprise" {{ old('particulier_entreprise') == 'entreprise' ? 'checked' : '' }}>
                       <label class="form-check-label" for="type_entreprise">Entreprise</label>
                     </div>
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="radio" name="particulier_entreprise" id="type_navire" value="navire" {{ old('particulier_entreprise') == 'navire' ? 'checked' : '' }}>
+                      <label class="form-check-label" for="type_navire">Navire</label>
+                    </div>
                   </div>
                 </div>
                 <div class="mb-3">
@@ -678,6 +682,34 @@
                     @error('entreprise_numero_tva')
                       <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
+                  </div>
+                </div>
+
+                <!-- Champs navire (cachés sauf si type=navire) -->
+                <div id="navire-fields" style="display: none;">
+                  <div class="mb-3">
+                    <label for="navire_nom" class="form-label">Nom du navire</label>
+                    <input type="text" class="form-control" id="navire_nom" name="navire_nom" value="{{ old('navire_nom') }}">
+                  </div>
+                  <div class="mb-3">
+                    <label for="navire_imo" class="form-label">Numéro IMO</label>
+                    <input type="text" class="form-control" id="navire_imo" name="navire_imo" value="{{ old('navire_imo') }}">
+                  </div>
+                  <div class="mb-3">
+                    <label for="navire_commandant" class="form-label">Nom du commandant</label>
+                    <input type="text" class="form-control" id="navire_commandant" name="navire_commandant" value="{{ old('navire_commandant') }}">
+                  </div>
+                  <div class="mb-3">
+                    <label for="navire_email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="navire_email" name="navire_email" value="{{ old('navire_email') }}">
+                  </div>
+                  <div class="mb-3">
+                    <label for="navire_contact" class="form-label">Contact</label>
+                    <input type="text" class="form-control" id="navire_contact" name="navire_contact" value="{{ old('navire_contact') }}">
+                  </div>
+                  <div class="mb-3">
+                    <label for="navire_agence_sc" class="form-label">Nom Agence (S/C)</label>
+                    <input type="text" class="form-control" id="navire_agence_sc" name="navire_agence_sc" value="{{ old('navire_agence_sc') }}">
                   </div>
                 </div>
                             </div>
@@ -1061,18 +1093,23 @@ document.addEventListener('DOMContentLoaded', function () {
     recalcMontant();
   });
 
-  // Basculer affichage champs entreprise selon type client
-  function toggleEntrepriseFields() {
+  // Basculer affichage champs entreprise/navire selon type client
+  function toggleClientTypeFields() {
     const entrepriseFields = document.getElementById('entreprise-fields');
+    const navireFields = document.getElementById('navire-fields');
+    const typeParticulier = document.getElementById('type_particulier');
     const typeEntreprise = document.getElementById('type_entreprise');
-    if (!entrepriseFields || !typeEntreprise) return;
-    entrepriseFields.style.display = typeEntreprise.checked ? 'block' : 'none';
+    const typeNavire = document.getElementById('type_navire');
+
+    if (entrepriseFields) entrepriseFields.style.display = (typeEntreprise && typeEntreprise.checked) ? 'block' : 'none';
+    if (navireFields) navireFields.style.display = (typeNavire && typeNavire.checked) ? 'block' : 'none';
   }
 
-  document.getElementById('type_particulier')?.addEventListener('change', toggleEntrepriseFields);
-  document.getElementById('type_entreprise')?.addEventListener('change', toggleEntrepriseFields);
+  document.getElementById('type_particulier')?.addEventListener('change', toggleClientTypeFields);
+  document.getElementById('type_entreprise')?.addEventListener('change', toggleClientTypeFields);
+  document.getElementById('type_navire')?.addEventListener('change', toggleClientTypeFields);
   // initial
-  toggleEntrepriseFields();
+  toggleClientTypeFields();
 
   // Quand on change la sélection, remplir le prix par défaut
   serviceSelect.addEventListener('change', function () {

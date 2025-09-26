@@ -43,6 +43,14 @@
                             <input type="date" name="date" value="{{ $date }}" class="form-control" required>
                         </div>
                         <div class="mb-2">
+                            <label class="form-label">Catégorie</label>
+                            <select name="categorie" class="form-select" required>
+                                <option value="flooz">Flooz</option>
+                                <option value="tmoney">Tmoney</option>
+                                <option value="credit">Credit</option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
                             <label class="form-label">Type</label>
                             <select name="type" class="form-select" required>
                                 <option value="envoie">Envoie</option>
@@ -97,6 +105,7 @@
                                 <tr>
                                     <th>#</th>
                                     <th>Date</th>
+                                    <th>Catégorie</th>
                                     <th>Type</th>
                                     <th class="text-end">Montant</th>
                                     <th class="text-end">Commission</th>
@@ -110,6 +119,7 @@
                                     <tr>
                                         <td>{{ $item->id }}</td>
                                         <td>{{ $item->date->format('d/m/Y') }}</td>
+                                        <td class="text-uppercase">{{ $item->categorie }}</td>
                                         <td class="text-capitalize">{{ $item->type }}</td>
                                         <td class="text-end">{{ number_format($item->montant, 0, ',', ' ') }} FCFA</td>
                                         <td class="text-end">{{ number_format($item->commission, 0, ',', ' ') }} FCFA</td>
@@ -122,6 +132,7 @@
                                                     data-bs-toggle="modal" data-bs-target="#editTransfertModal"
                                                     data-id="{{ $item->id }}"
                                                     data-date="{{ $item->date->toDateString() }}"
+                                                    data-categorie="{{ $item->categorie }}"
                                                     data-type="{{ $item->type }}"
                                                     data-montant="{{ $item->getRawOriginal('montant') }}"
                                                     data-commission="{{ $item->getRawOriginal('commission') }}"
@@ -204,6 +215,14 @@
                                 <label class="form-label">Date</label>
                                 <input type="date" name="date" class="form-control" required>
                         </div>
+            <div class="mb-2">
+                <label class="form-label">Catégorie</label>
+                <select name="categorie" class="form-select" required>
+                    <option value="flooz">Flooz</option>
+                    <option value="tmoney">Tmoney</option>
+                    <option value="credit">Credit</option>
+                </select>
+            </div>
                         <div class="mb-2">
                                 <label class="form-label">Type</label>
                                 <select name="type" class="form-select" required>
@@ -266,6 +285,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 // Remplir les champs
                 form.querySelector('[name="date"]').value = date;
+                form.querySelector('[name="categorie"]').value = button.getAttribute('data-categorie') ?? '';
                 form.querySelector('[name="type"]').value = type;
                 form.querySelector('[name="montant"]').value = montant;
                 form.querySelector('[name="commission"]').value = commission ?? 0;

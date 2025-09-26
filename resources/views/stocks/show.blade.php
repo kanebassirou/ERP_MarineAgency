@@ -59,6 +59,12 @@
                                 </div>
 
                                 <div class="row">
+                                    @if($stock->code_article)
+                                    <div class="col-md-6">
+                                        <strong>Code article / référence interne :</strong>
+                                        <p>{{ $stock->code_article }}</p>
+                                    </div>
+                                    @endif
                                     <div class="col-md-6">
                                         <strong>Catégorie :</strong>
                                         <p>{{ $stock->categorie }}</p>
@@ -67,6 +73,24 @@
                                         <strong>Unité :</strong>
                                         <p>{{ $stock->unite }}</p>
                                     </div>
+                                    @if($stock->code_douanier)
+                                    <div class="col-md-6">
+                                        <strong>Code douanier (SH/HS) :</strong>
+                                        <p>{{ $stock->code_douanier }}</p>
+                                    </div>
+                                    @endif
+                                    @if($stock->numero_bl)
+                                    <div class="col-md-6">
+                                        <strong>Numéro BL :</strong>
+                                        <p>{{ $stock->numero_bl }}</p>
+                                    </div>
+                                    @endif
+                                    @if($stock->numero_manifeste)
+                                    <div class="col-md-6">
+                                        <strong>Manifeste (Numéro Manifeste) :</strong>
+                                        <p>{{ $stock->numero_manifeste }}</p>
+                                    </div>
+                                    @endif
                                 </div>
 
                                 @if($stock->description)
@@ -79,6 +103,12 @@
                                 @endif
 
                                 <div class="row">
+                                    @if($stock->origine_produit)
+                                    <div class="col-md-6">
+                                        <strong>Origine du produit :</strong>
+                                        <p>{{ $stock->origine_produit }}</p>
+                                    </div>
+                                    @endif
                                     <div class="col-md-6">
                                         <strong>Fournisseur :</strong>
                                         <p>{{ $stock->fournisseur ?? 'Non renseigné' }}</p>
@@ -88,17 +118,113 @@
                                         <p>{{ $stock->emplacement ?? 'Non renseigné' }}</p>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
 
-                                @if($stock->date_expiration)
+                        <!-- Quantités & logistique -->
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                <h5 class="mb-0">Quantités & logistique</h5>
+                            </div>
+                            <div class="card-body">
                                 <div class="row">
+                                    <div class="col-md-4">
+                                        <strong>Quantité attendue :</strong>
+                                        <p>{{ $stock->quantite_attendue ?? '—' }}</p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <strong>Quantité reçue :</strong>
+                                        <p>{{ $stock->quantite_recue ?? '—' }}</p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <strong>Quantité actuelle :</strong>
+                                        <p>{{ $stock->quantite_actuelle }} {{ $stock->unite }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Caractéristiques physiques -->
+                        @if($stock->volume_m3 || $stock->poids_brut || $stock->poids_net)
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                <h5 class="mb-0">Caractéristiques physiques</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    @if($stock->volume_m3)
+                                    <div class="col-md-4">
+                                        <strong>Volume :</strong>
+                                        <p>{{ number_format($stock->volume_m3, 3, ',', ' ') }} m³</p>
+                                    </div>
+                                    @endif
+                                    @if($stock->poids_brut)
+                                    <div class="col-md-4">
+                                        <strong>Poids brut :</strong>
+                                        <p>{{ number_format($stock->poids_brut, 3, ',', ' ') }} kg</p>
+                                    </div>
+                                    @endif
+                                    @if($stock->poids_net)
+                                    <div class="col-md-4">
+                                        <strong>Poids net :</strong>
+                                        <p>{{ number_format($stock->poids_net, 3, ',', ' ') }} kg</p>
+                                    </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                        @endif
+
+                        <!-- Traçabilité -->
+                        @if($stock->numero_lot || $stock->numero_serie || $stock->date_fabrication || $stock->date_expiration)
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                <h5 class="mb-0">Traçabilité</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    @if($stock->numero_lot)
+                                    <div class="col-md-6">
+                                        <strong>Numéro de lot / batch :</strong>
+                                        <p>{{ $stock->numero_lot }}</p>
+                                    </div>
+                                    @endif
+                                    @if($stock->numero_serie)
+                                    <div class="col-md-6">
+                                        <strong>Numéro de série :</strong>
+                                        <p>{{ $stock->numero_serie }}</p>
+                                    </div>
+                                    @endif
+                                </div>
+                                <div class="row">
+                                    @if($stock->date_fabrication)
+                                    <div class="col-md-6">
+                                        <strong>Date de fabrication :</strong>
+                                        <p>{{ $stock->date_fabrication->format('d/m/Y') }}</p>
+                                    </div>
+                                    @endif
+                                    @if($stock->date_expiration)
                                     <div class="col-md-6">
                                         <strong>Date d'expiration :</strong>
                                         <p>{{ $stock->date_expiration->format('d/m/Y') }}</p>
                                     </div>
+                                    @endif
                                 </div>
-                                @endif
                             </div>
                         </div>
+                        @endif
+
+                        <!-- Observations -->
+                        @if($stock->observations)
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                <h5 class="mb-0">Observations</h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-0">{{ $stock->observations }}</p>
+                            </div>
+                        </div>
+                        @endif
                     </div>
 
                     <div class="col-md-4">
@@ -157,7 +283,25 @@
                                 <div class="row">
                                     <div class="col-12 mb-2">
                                         <strong>Prix d'achat :</strong>
-                                        <p>{{ number_format($stock->prix_achat, 0, ',', ' ') }} FCFA</p>
+                                        <p>{{ number_format($stock->prix_achat, 0, ',', ' ') }} {{ $stock->monnaie ?? 'FCFA' }}</p>
+                                    </div>
+                                </div>
+                                @endif
+
+                                @if($stock->valeur_totale_achat)
+                                <div class="row">
+                                    <div class="col-12 mb-2">
+                                        <strong>Valeur totale (achat) :</strong>
+                                        <p>{{ number_format($stock->valeur_totale_achat, 0, ',', ' ') }} {{ $stock->monnaie ?? 'FCFA' }}</p>
+                                    </div>
+                                </div>
+                                @endif
+
+                                @if($stock->monnaie)
+                                <div class="row">
+                                    <div class="col-12 mb-2">
+                                        <strong>Monnaie :</strong>
+                                        <p>{{ $stock->monnaie }}</p>
                                     </div>
                                 </div>
                                 @endif

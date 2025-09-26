@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Mail;
 
 use App\Http\Controllers\FactureController;
 use App\Http\Controllers\StockController;
+use App\Http\Controllers\ShipChandlerEntryController;
 use App\Http\Controllers\MouvementController;
 use App\Http\Controllers\BonDeCommandeController;
 use App\Http\Controllers\NavireController;
@@ -404,6 +405,12 @@ Route::prefix('achats')->name('achats.')->group(function() {
     Route::resource('mouvements', MouvementController::class)->only(['index', 'show', 'store', 'destroy']);
     Route::get('/stocks/{stock}/historique-json', [MouvementController::class, 'getHistoriqueStock'])->name('stocks.historique-json');
 
+    // Ship Chandler - Bons d’entrée
+    Route::resource('ship-chandler', ShipChandlerEntryController::class)->only(['index','create','store','show','edit','update','destroy']);
+
+    // Bons de sortie (magasin vers une destination)
+    Route::resource('bons-de-sortie', \App\Http\Controllers\BonSortieController::class)->only(['index','create','store','show','edit','update','destroy']);
+
     // Routes pour les bons de commande (CRUD complet)
     Route::resource('bons-de-commande', BonDeCommandeController::class)->parameters([
         'bons-de-commande' => 'bonDeCommande'
@@ -479,18 +486,18 @@ Route::prefix('achats')->name('achats.')->group(function() {
 });
 
 
-    
+
    // Routes pour les Documents Officiels
 Route::prefix('documents-officiels')->group(function () {
     // Routes CRUD de base
     Route::get('/', [DocumentsOfficielsController::class, 'index'])->name('documents-officiels.index');
     Route::get('/create', [DocumentsOfficielsController::class, 'create'])->name('documents-officiels.create');
     Route::post('/', [DocumentsOfficielsController::class, 'store'])->name('documents-officiels.store');
-    
+
     // Actions en lot (DOIVENT être avant les routes avec paramètres)
     Route::post('/bulk-download', [DocumentsOfficielsController::class, 'bulkDownload'])->name('documents-officiels.bulk-download');
     Route::delete('/bulk-destroy', [DocumentsOfficielsController::class, 'bulkDestroy'])->name('documents-officiels.bulk-destroy');
-    
+
     // Routes avec paramètres (APRÈS les routes en lot)
     Route::get('/{documentsOfficiel}', [DocumentsOfficielsController::class, 'show'])->name('documents-officiels.show');
     Route::get('/{documentsOfficiel}/edit', [DocumentsOfficielsController::class, 'edit'])->name('documents-officiels.edit');

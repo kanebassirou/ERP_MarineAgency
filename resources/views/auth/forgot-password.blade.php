@@ -6,7 +6,7 @@
     <title>Mot de passe oublié - Marine Intelligence & Trade</title>
     @vite(['resources/css/app.scss', 'resources/js/app.js'])
     <style>
-        .auth-container {
+         .auth-container {
             min-height: 100vh;
             background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
         }
@@ -18,7 +18,7 @@
         }
 
         .promo-section {
-            background: linear-gradient(135deg, #20c997 0%, #198754 100%);
+            background: linear-gradient(135deg, #205D6D 0%, #205D6D 100%);
             position: relative;
             overflow: hidden;
         }
@@ -54,19 +54,22 @@
         }
 
         .form-control {
-            border-radius: 10px;
-            border: 2px solid #e9ecef;
-            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            padding: 6px 10px;
+            font-size: 14px;
             transition: all 0.3s ease;
         }
 
-        .form-control:focus {
-            border-color: #20c997;
-            box-shadow: 0 0 0 0.2rem rgba(32, 201, 151, 0.25);
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 0.5rem;
+            font-size: 14px;
         }
 
         .btn-reset {
-            background: linear-gradient(135deg, #20c997 0%, #198754 100%);
+            background: linear-gradient(135deg, #205D6D 0%, #205D6D 100%);
             border: none;
             border-radius: 25px;
             padding: 12px 30px;
@@ -76,7 +79,7 @@
 
         .btn-reset:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(32, 201, 151, 0.4);
+            /* box-shadow: 0 5px 15px rgba(32, 201, 151, 0.4); */
         }
     </style>
 </head>
@@ -88,14 +91,14 @@
                 <div class="col-lg-6 d-flex align-items-center justify-content-center p-4">
                     <div class="form-section p-5 w-100" style="max-width: 500px;">
                         <!-- Logo et Titre -->
-                        <div class="text-center mb-4">
-                            <div class="logo mb-3">
-                                <i class="bi bi-calculator-fill me-2"></i>
-                                Marine Intelligence & Trade
+                     <div class="text-center mb-4">
+                            <div class="logo ">
+                                <img src="{{ asset('images/logoMarineAgence-removebg-preview.png') }}" alt="Marine Intelligence & Trade" class="me-2" style="height: 100px; width: auto;">
+
                             </div>
-                            <h2 class="fw-bold text-dark mb-2">Mot de passe oublié</h2>
-                            <p class="text-muted">Pas de problème ! Entrez votre adresse e-mail et nous vous enverrons un lien de réinitialisation.</p>
-    </div>
+                            <h2 class="fw-bold text-dark mb-2">Connexion à votre compte</h2>
+                            <p class="text-muted">Bienvenue ! Connectez-vous pour accéder à votre espace personnel</p>
+                        </div>
 
                         <!-- Message de statut -->
                         @if (session('status'))
@@ -133,7 +136,7 @@
                         <!-- Liens de navigation -->
                         <div class="text-center">
                             <p class="mb-0">
-                                <a href="{{ route('login') }}" class="text-decoration-none fw-bold" style="color: #20c997;">
+                                <a href="{{ route('login') }}" class="text-decoration-none fw-bold" style="color: #205D6D;">
                                     <i class="bi bi-arrow-left me-1"></i>
                                     Retour à la connexion
                                 </a>

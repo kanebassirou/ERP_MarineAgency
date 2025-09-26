@@ -211,7 +211,7 @@ body {
     <div class="header-section">
         <div class="header-top">
             <div class="logo-company">
-                <img src="{{ asset('images/logoMarineAgence.jpg') }}" alt="Marine Intelligency & Trade" class="logo-img">
+                <img src="{{ asset('images/logoMarineAgence-removebg-preview.png') }}" alt="Marine Intelligency & Trade" class="logo-img">
                 <div class="company-title">Marine<br>Intelligency<br>& Trade</div>
             </div>
             <div class="invoice-title-section">

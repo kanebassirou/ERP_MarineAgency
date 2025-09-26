@@ -105,11 +105,13 @@ class NoteFraisController extends Controller
         }
     }   
 
-    public function show(NoteFrais $noteFrais)
-    {
-        $noteFrais->load(['employe', 'depenses.typeDepense', 'validateur']);
-        return view('notes-frais.show', compact('noteFrais'));
-    }
+  public function show($id)
+{
+    $noteFrais = \App\Models\NoteFrais::with('employe')->findOrFail($id);
+
+    return view('notes-frais.show', compact('noteFrais'));
+}
+
 
     public function edit(NoteFrais $noteFrais)
     {

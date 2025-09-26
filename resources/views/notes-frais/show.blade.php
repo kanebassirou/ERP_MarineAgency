@@ -146,19 +146,19 @@
                                 <div class="col-4">
                                     <div class="border rounded p-2 bg-light">
                                         <small class="text-muted d-block">HT</small>
-                                        <strong>{{ number_format($noteFrais->total_ht, 2, ',', ' ') }} €</strong>
+                                        <strong>{{ number_format($noteFrais->total_ht, 2, ',', ' ') }} FCFA</strong>
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="border rounded p-2 bg-light">
                                         <small class="text-muted d-block">TVA</small>
-                                        <strong>{{ number_format($noteFrais->total_tva, 2, ',', ' ') }} €</strong>
+                                        <strong>{{ number_format($noteFrais->total_tva, 2, ',', ' ') }} FCFA</strong>
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="border rounded p-2 bg-primary text-white">
                                         <small class="d-block opacity-75">TTC</small>
-                                        <strong>{{ number_format($noteFrais->total_ttc, 2, ',', ' ') }} €</strong>
+                                        <strong>{{ number_format($noteFrais->total_ttc, 2, ',', ' ') }} FCFA</strong>
                                     </div>
                                 </div>
                             </div>
@@ -263,17 +263,17 @@
                                     <div class="col-md-4 text-end">
                                         <div class="mb-1">
                                             <small class="text-muted">HT:</small>
-                                            <strong>{{ number_format($depense->montant_ht, 2, ',', ' ') }} €</strong>
+                                            <strong>{{ number_format($depense->montant_ht, 2, ',', ' ') }} FCFA</strong>
                                         </div>
                                         @if($depense->avec_tva && $depense->montant_tva > 0)
                                             <div class="mb-1">
                                                 <small class="text-muted">TVA ({{ $depense->taux_tva ?? 0 }}%):</small>
-                                                <span>{{ number_format($depense->montant_tva, 2, ',', ' ') }} €</span>
+                                                <span>{{ number_format($depense->montant_tva, 2, ',', ' ') }} FCFA</span>
                                             </div>
                                         @endif
                                         <div>
                                             <small class="text-muted">TTC:</small>
-                                            <strong class="fs-5 text-primary">{{ number_format($depense->montant_ttc, 2, ',', ' ') }} €</strong>
+                                            <strong class="fs-5 text-primary">{{ number_format($depense->montant_ttc, 2, ',', ' ') }} FCFA</strong>
                                         </div>
                                     </div>
                                 </div>
@@ -330,7 +330,7 @@
                         <div class="alert alert-info">
                             <i class="bi bi-info-circle me-2"></i>
                             Vous êtes sur le point de valider cette note de frais d'un montant de 
-                            <strong>{{ number_format($noteFrais->total_ttc, 2, ',', ' ') }} €</strong>.
+                            <strong>{{ number_format($noteFrais->total_ttc, 2, ',', ' ') }} FCFA</strong>.
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Commentaire (optionnel)</label>

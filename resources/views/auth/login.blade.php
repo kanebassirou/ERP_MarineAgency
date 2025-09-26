@@ -70,7 +70,7 @@
 
         .form-control:focus {
             border-color: #20c997;
-            box-shadow: 0 0 0 0.2rem rgba(32, 201, 151, 0.25);
+            
         }
 
         .btn-login {
@@ -123,7 +123,7 @@
                         <!-- Logo et Titre -->
                         <div class="text-center mb-4">
                             <div class="logo ">
-                                <img src="{{ asset('build/assets/logo.png') }}" alt="Marine Intelligence & Trade" class="me-2" style="height: 100px; width: auto;">
+                                <img src="{{ asset('images/logoMarineAgence.jpg') }}" alt="Marine Intelligence & Trade" class="me-2" style="height: 100px; width: auto;">
 
                             </div>
                             <h2 class="fw-bold text-dark mb-2">Connexion à votre compte</h2>

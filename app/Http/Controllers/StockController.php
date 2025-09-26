@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Stock;
 use App\Models\Mouvement;
+use App\Models\ShipChandlerEntry;
+use App\Models\BonSortie; // ajout
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
@@ -77,7 +79,13 @@ class StockController extends Controller
         // Calcul de la valorisation par emplacement
         $valorisationData = $this->calculateValorisationByEmplacement();
 
-        return view('stocks.index', compact('stocks', 'categories', 'derniersMovements', 'derniersBons', 'statsMovements', 'statsBons', 'valorisationData'));
+        $shipEntries = ShipChandlerEntry::orderByDesc('created_at')->paginate(10);
+        $bonsSortie = BonSortie::orderByDesc('created_at')->paginate(10);
+
+        return view('stocks.index', compact(
+            'stocks', 'categories', 'derniersMovements', 'derniersBons', 'statsMovements', 'statsBons', 'valorisationData',
+            'shipEntries', 'bonsSortie'
+        ));
     }
 
     /**
@@ -94,22 +102,43 @@ class StockController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'code_article' => 'nullable|string|max:100',
+            'code_douanier' => 'nullable|string|max:100',
             'nom_produit' => 'required|string|max:255',
             'description' => 'nullable|string',
             'categorie' => 'required|string|max:100',
             'unite' => 'required|string|max:50',
             'quantite_actuelle' => 'required|integer|min:0',
+            'quantite_attendue' => 'nullable|integer|min:0',
+            'quantite_recue' => 'nullable|integer|min:0',
             'quantite_min' => 'required|integer|min:0',
             'quantite_max' => 'nullable|integer|min:0',
             'prix_unitaire' => 'required|numeric|min:0',
             'prix_achat' => 'nullable|numeric|min:0',
+            'valeur_totale_achat' => 'nullable|numeric|min:0',
             'fournisseur' => 'nullable|string|max:255',
+            'numero_bl' => 'nullable|string|max:255',
+            'numero_manifeste' => 'nullable|string|max:255',
             'emplacement' => 'nullable|string|max:255',
             'date_expiration' => 'nullable|date|after:today',
+            'date_fabrication' => 'nullable|date|before_or_equal:today',
+            'volume_m3' => 'nullable|numeric|min:0',
+            'poids_brut' => 'nullable|numeric|min:0',
+            'poids_net' => 'nullable|numeric|min:0',
+            'numero_lot' => 'nullable|string|max:100',
+            'numero_serie' => 'nullable|string|max:100',
+            'monnaie' => 'nullable|string|max:10',
+            'origine_produit' => 'nullable|string|max:100',
+            'observations' => 'nullable|string',
         ]);
 
-        // Générer un code unique
+        // Générer un code unique si vide
         $validated['code'] = $this->generateUniqueCode($validated['nom_produit']);
+
+        // Calcul valeur totale d'achat si possible
+        if (empty($validated['valeur_totale_achat']) && isset($validated['prix_achat'], $validated['quantite_actuelle'])) {
+            $validated['valeur_totale_achat'] = (float)$validated['prix_achat'] * (int)$validated['quantite_actuelle'];
+        }
 
         Stock::create($validated);
 
@@ -149,10 +178,17 @@ class StockController extends Controller
             'prix_unitaire' => 'required|numeric|min:0',
             'prix_achat' => 'nullable|numeric|min:0',
             'fournisseur' => 'nullable|string|max:255',
+            'numero_bl' => 'nullable|string|max:255',
+            'numero_manifeste' => 'nullable|string|max:255',
             'emplacement' => 'nullable|string|max:255',
             'date_expiration' => 'nullable|date|after:today',
             'statut' => 'required|in:actif,inactif,rupture',
         ]);
+
+        // Recalculer la valeur totale d'achat si fournie ou calculable
+        if (empty($validated['valeur_totale_achat']) && isset($validated['prix_achat'], $validated['quantite_actuelle'])) {
+            $validated['valeur_totale_achat'] = (float)$validated['prix_achat'] * (int)$validated['quantite_actuelle'];
+        }
 
         $stock->update($validated);
 

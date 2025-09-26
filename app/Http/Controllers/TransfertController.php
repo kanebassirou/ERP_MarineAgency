@@ -68,6 +68,7 @@ class TransfertController extends Controller
         $validated = $request->validate([
             'date' => ['required', 'date'],
             'type' => ['required', 'in:envoie,retrait,apport'],
+            'categorie' => ['required', 'in:flooz,tmoney,credit'],
             'montant' => ['required', 'numeric', 'min:0'],
             'commission' => ['nullable', 'numeric', 'min:0'],
             'numero' => ['nullable', 'string', 'max:50'],
@@ -87,6 +88,7 @@ class TransfertController extends Controller
         $validated = $request->validate([
             'date' => ['required', 'date'],
             'type' => ['required', 'in:envoie,retrait,apport'],
+            'categorie' => ['required', 'in:flooz,tmoney,credit'],
             'montant' => ['required', 'numeric', 'min:0'],
             'commission' => ['nullable', 'numeric', 'min:0'],
             'numero' => ['nullable', 'string', 'max:50'],

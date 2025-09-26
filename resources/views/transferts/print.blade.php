@@ -31,6 +31,7 @@
             <tr>
                 <th>#</th>
                 <th>Date</th>
+                <th>Catégorie</th>
                 <th>Type</th>
                 <th class="text-end">Montant</th>
                 <th class="text-end">Commission</th>
@@ -44,6 +45,7 @@
                 <tr>
                     <td>{{ $item->id }}</td>
                     <td>{{ $item->date->format('d/m/Y') }}</td>
+                    <td class="text-uppercase">{{ $item->categorie }}</td>
                     <td class="text-capitalize">{{ $item->type }}</td>
                     <td class="text-end">{{ number_format($item->montant, 0, ',', ' ') }} FCFA</td>
                     <td class="text-end">{{ number_format($item->commission, 0, ',', ' ') }} FCFA</td>

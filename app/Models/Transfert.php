@@ -13,6 +13,7 @@ class Transfert extends Model
     protected $fillable = [
         'date',
         'type',
+        'categorie',
         'montant',
         'commission',
         'numero',

@@ -55,6 +55,31 @@
                                             <td><strong>Numéro TVA:</strong></td>
                                             <td>{{ $devis->entreprise_numero_tva ?? 'Non renseigné' }}</td>
                                         </tr>
+                                    @elseif(isset($devis->particulier_entreprise) && $devis->particulier_entreprise === 'navire')
+                                        <tr>
+                                            <td><strong>Nom du navire:</strong></td>
+                                            <td>{{ $devis->navire_nom ?? 'Non renseigné' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Numéro IMO:</strong></td>
+                                            <td>{{ $devis->navire_imo ?? 'Non renseigné' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Commandant:</strong></td>
+                                            <td>{{ $devis->navire_commandant ?? 'Non renseigné' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Email (navire):</strong></td>
+                                            <td>{{ $devis->navire_email ?? 'Non renseigné' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Contact navire:</strong></td>
+                                            <td>{{ $devis->navire_contact ?? 'Non renseigné' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Agence (S/C):</strong></td>
+                                            <td>{{ $devis->navire_agence_sc ?? 'Non renseigné' }}</td>
+                                        </tr>
                                     @endif
                                 </table>
                             </div>

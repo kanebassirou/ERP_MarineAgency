@@ -42,7 +42,7 @@
                aria-expanded="{{ request()->routeIs('admnistrateur.*') || request()->routeIs('courriers-entrants.*') ? 'true' : 'false' }}"
                aria-controls="adminMenu">
                 <span>
-                    <i class="bi bi-shield-check me-2"></i> Administrateur
+                    <i class="bi bi-shield-check me-2"></i> Administration
                 </span>
                 <i class="bi bi-chevron-down small"></i>
             </a>

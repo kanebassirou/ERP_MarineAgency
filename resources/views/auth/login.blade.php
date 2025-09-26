@@ -12,9 +12,9 @@
         }
 
         .form-section {
-            background: white;
+            /* background: white; */
             border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            /* box-shadow: 0 10px 30px rgba(0,0,0,0.1); */
         }
 
         .promo-section {
@@ -111,6 +111,31 @@
             border-color: #205D6D;
             box-shadow: 0 0 0 0.2rem rgba(32, 201, 151, 0.25);
         }
+        
+        /* Styles pour le pied de page */
+        .footer {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .footer a {
+            color: #20c997;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .footer a:hover {
+            color: #17a2b8;
+            text-decoration: underline;
+        }
+
+        .main-content {
+            min-height: calc(100vh - 60px);
+        }
     </style>
 </head>
 <body>
@@ -123,7 +148,7 @@
                         <!-- Logo et Titre -->
                         <div class="text-center mb-4">
                             <div class="logo ">
-                                <img src="{{ asset('images/logoMarineAgence.jpg') }}" alt="Marine Intelligence & Trade" class="me-2" style="height: 100px; width: auto;">
+                                <img src="{{ asset('images/logoMarineAgence-removebg-preview.png') }}" alt="Marine Intelligence & Trade" class="me-2" style="height: 100px; width: auto;">
 
                             </div>
                             <h2 class="fw-bold text-dark mb-2">Connexion à votre compte</h2>
@@ -223,7 +248,7 @@
 
                     <!-- Contenu promotionnel -->
                     <div class="text-center text-white position-relative" style="z-index: 2;">
-                        <h1 class="display-4  mb-4"> Marine Intelligence & Trade</h1>
+                        <h1 class="display-4  mb-4"> Marine Intelligency & Trade</h1>
                         <p class="lead mb-0">
                             Reconnectez-vous et reprenez le contrôle de vos finances.
                             Notre plateforme vous accompagne dans tous vos projets comptables.
@@ -233,6 +258,15 @@
             </div>
         </div>
     </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p class="mb-0">
+                Tous droits réservés © 
+                <a href="https://ingenieur-gbadamassi.com" target="_blank">ING GBAA</a>
+            </p>
+        </div>
+    </footer>
 
     <script>
         function togglePassword(fieldId) {

@@ -426,7 +426,7 @@ class NoteFraisController extends Controller
             $rules["depenses.$i.taux_tva"] = 'nullable|numeric|min:0|max:100';
             $rules["depenses.$i.avec_tva"] = 'nullable|in:0,1';
             $rules["depenses.$i.moyen_paiement"] = 'required|in:especes,carte_bancaire,virement,cheque,autre';
-            $rules["depenses.$i.justificatif"] = 'required|file|mimes:pdf,jpg,jpeg,png|max:5120';
+            $rules["depenses.$i.justificatif"] = 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120';
         }
 
         return $request->validate($rules, [

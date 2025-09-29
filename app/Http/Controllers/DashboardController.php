@@ -10,6 +10,7 @@ use App\Models\Stock;
 use App\Models\Mouvement;
 use App\Models\Pourboire;
 use App\Models\FactureStatusHistory;
+use App\Models\Tache;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -64,12 +65,11 @@ class DashboardController extends Controller
             ->where('statut_paiement', 'Payé')
             ->sum('montant_ttc');
 
-    // Chiffre d'affaires sur la période sélectionnée (ici on réutilise la clé 'mois')
-    $ventesMois = (float) Facture::whereBetween('date_facture', [$rangeStart, $rangeEnd])
+        $ventesMois = (float) Facture::whereBetween('date_facture', [$rangeStart, $rangeEnd])
             ->where('statut_paiement', 'Payé')
             ->sum('montant_ttc');
 
-    $ventesMoisPrec = (float) Facture::whereBetween('date_facture', [$prevRangeStart, $prevRangeEnd])
+        $ventesMoisPrec = (float) Facture::whereBetween('date_facture', [$prevRangeStart, $prevRangeEnd])
             ->where('statut_paiement', 'Payé')
             ->sum('montant_ttc');
 
@@ -77,7 +77,7 @@ class DashboardController extends Controller
 
         // Devis
         $devisTotal = (int) Devis::count();
-    $devisMois = (int) Devis::whereBetween('date', [$rangeStart, $rangeEnd])->count();
+        $devisMois = (int) Devis::whereBetween('date', [$rangeStart, $rangeEnd])->count();
         $devisValides = (int) Devis::where('statut', 'Validé')->count();
         $devisAttente = (int) Devis::where('statut', 'En attente')->count();
         $devisRefuses = (int) Devis::where('statut', 'Refusé')->count();
@@ -89,14 +89,12 @@ class DashboardController extends Controller
         $facturesTotal = (int) Facture::count();
         $facturesPayees = (int) Facture::where('statut_paiement', 'Payé')->count();
         $facturesEnAttente = (int) Facture::where('statut_paiement', '!=', 'Payé')->count();
-        // En retard (si date d'échéance disponible)
         $facturesEnRetard = (int) Facture::whereIn('statut_paiement', ['En attente', 'Partiel', 'Impayé'])
             ->where(function ($q) use ($today) {
                 $q->whereDate('date_echeance', '<', $today)
                   ->orWhereDate('due_date', '<', $today);
             })->count();
 
-        // Impayées > 30 jours (basé sur solde restant et due_date)
         $impayees30j = (int) Facture::where('solde_restant', '>', 0)
             ->whereDate('due_date', '<', $now->copy()->subDays(30))
             ->count();
@@ -112,17 +110,33 @@ class DashboardController extends Controller
             ->whereDate('date_expiration', '<=', $now->copy()->addDays(60))
             ->count();
 
-        // Paiements et pourboires de la période (à partir de l'historique et du modèle Pourboire)
+        // Tâches - AJOUTÉ
+        $tachesTotal = (int) Tache::count();
+        $tachesEnAttente = (int) Tache::where('statut', 'en_attente')->count();
+        $tachesEnCours = (int) Tache::where('statut', 'en_cours')->count();
+        $tachesTerminees = (int) Tache::where('statut', 'terminee')->count();
+        
+        // Tâches terminées récemment (dernières 7 jours) - AJOUTÉ
+        $tachesTermineesRecentes = (int) Tache::where('statut', 'terminee')
+            ->where('date_completion', '>=', $now->copy()->subDays(7))
+            ->count();
+
+        // Tâches récentes pour affichage détaillé
+        $tachesRecentes = Tache::with('employe')
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+
+        // Paiements et pourboires de la période
         $paiementsMois = (float) FactureStatusHistory::whereNotNull('montant_paiement')
             ->whereBetween('created_at', [$rangeStart, $rangeEnd])
             ->sum('montant_paiement');
         $pourboiresMois = (float) Pourboire::whereBetween('created_at', [$rangeStart, $rangeEnd])
             ->sum('montant');
 
-        // Données graphiques (CA par jour, encaissements par jour) avec cache (5 min)
+        // Données graphiques
         $cacheKeyCharts = sprintf('dashboard:charts:%s:%s:%s', $periode, $rangeStart->toDateString(), $rangeEnd->toDateString());
         $charts = Cache::remember($cacheKeyCharts, 300, function () use ($rangeStart, $rangeEnd) {
-            // Générer les labels jours
             $labels = [];
             $cursor = $rangeStart->copy()->startOfDay();
             while ($cursor->lte($rangeEnd)) {
@@ -130,7 +144,6 @@ class DashboardController extends Controller
                 $cursor->addDay();
             }
 
-            // CA par jour (factures payées)
             $caRaw = Facture::selectRaw('DATE(date_facture) as day, SUM(montant_ttc) as total')
                 ->whereBetween('date_facture', [$rangeStart, $rangeEnd])
                 ->where('statut_paiement', 'Payé')
@@ -142,7 +155,6 @@ class DashboardController extends Controller
                 return (float) ($caRaw[$d] ?? 0);
             }, $labels);
 
-            // Encaissements par jour (historiques de paiements)
             $encRaw = FactureStatusHistory::selectRaw('DATE(created_at) as day, SUM(montant_paiement) as total')
                 ->whereNotNull('montant_paiement')
                 ->whereBetween('created_at', [$rangeStart, $rangeEnd])
@@ -154,7 +166,6 @@ class DashboardController extends Controller
                 return (float) ($encRaw[$d] ?? 0);
             }, $labels);
 
-            // Labels au format lisible
             $labelsDisplay = array_map(function ($d) {
                 return Carbon::parse($d)->format('d/m');
             }, $labels);
@@ -166,7 +177,7 @@ class DashboardController extends Controller
             ];
         });
 
-        // Activités récentes: combiner historique factures et mouvements de stock
+        // Activités récentes
         $recentFactures = FactureStatusHistory::with(['facture'])
             ->orderBy('created_at', 'desc')
             ->limit(5)
@@ -204,7 +215,7 @@ class DashboardController extends Controller
             ->values()
             ->all();
 
-        // Extra: Top clients, stocks à réapprovisionner, derniers devis (cache léger)
+        // Extra: Top clients, stocks à réapprovisionner, derniers devis
         $extraCacheKey = sprintf('dashboard:extra:%s:%s:%s', $periode, $rangeStart->toDateString(), $rangeEnd->toDateString());
         [$topClients, $lowStocks, $recentDevis] = Cache::remember($extraCacheKey, 300, function () use ($rangeStart, $rangeEnd) {
             $topClients = Facture::select('client', DB::raw('SUM(montant_ttc) as total'))
@@ -238,6 +249,13 @@ class DashboardController extends Controller
                     'paiements_mois' => $paiementsMois,
                     'pourboires_mois' => $pourboiresMois,
                 ],
+                'taches' => [
+                    'total' => $tachesTotal,
+                    'en_attente' => $tachesEnAttente,
+                    'en_cours' => $tachesEnCours,
+                    'terminees' => $tachesTerminees,
+                    'terminees_recentes' => $tachesTermineesRecentes, // AJOUTÉ
+                ],
                 'devis' => [
                     'total' => $devisTotal,
                     'mois' => $devisMois,
@@ -263,14 +281,14 @@ class DashboardController extends Controller
                 ],
             ];
         } else {
-            // Mise en cache des KPIs (5 min) selon la période
             $cacheKeyStats = sprintf('dashboard:stats:%s:%s:%s', $periode, $rangeStart->toDateString(), $rangeEnd->toDateString());
             $stats = Cache::remember($cacheKeyStats, 300, function () use (
                 $ventesJour, $ventesMois, $ventesMoisPrec, $evolMoisPct,
                 $devisTotal, $devisMois, $devisValides, $devisAttente, $devisRefuses,
                 $servicesTotal, $facturesTotal, $facturesPayees, $facturesEnAttente, $facturesEnRetard,
                 $impayees30j, $montantEnRetard, $paiementsMois, $pourboiresMois,
-                $stocksRupture, $stocksFaibles, $stocksExpirant
+                $stocksRupture, $stocksFaibles, $stocksExpirant,
+                $tachesTotal, $tachesEnAttente, $tachesEnCours, $tachesTerminees, $tachesTermineesRecentes
             ) {
                 return [
                     'ventes' => [
@@ -280,6 +298,13 @@ class DashboardController extends Controller
                         'evol_mois_pct' => $evolMoisPct,
                         'paiements_mois' => $paiementsMois,
                         'pourboires_mois' => $pourboiresMois,
+                    ],
+                    'taches' => [
+                        'total' => $tachesTotal,
+                        'en_attente' => $tachesEnAttente,
+                        'en_cours' => $tachesEnCours,
+                        'terminees' => $tachesTerminees,
+                        'terminees_recentes' => $tachesTermineesRecentes, // AJOUTÉ
                     ],
                     'devis' => [
                         'total' => $devisTotal,
@@ -317,6 +342,7 @@ class DashboardController extends Controller
             'topClients' => $topClients,
             'lowStocks' => $lowStocks,
             'recentDevis' => $recentDevis,
+            'tachesRecentes' => $tachesRecentes,
         ]);
     }
 }

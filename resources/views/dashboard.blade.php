@@ -90,6 +90,63 @@
                 </div>
             </div>
 
+            <div class="row g-3 mb-4">
+    <!-- Statistiques des tâches -->
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted">Total des tâches</small>
+                <h4 class="mb-1">{{ $stats['taches']['total'] ?? 0 }}</h4>
+                <div class="mt-2">
+                    <span class="badge bg-secondary me-1">En attente: {{ $stats['taches']['en_attente'] ?? 0 }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted">Tâches en cours</small>
+                <h4 class="mb-1 text-warning">{{ $stats['taches']['en_cours'] ?? 0 }}</h4>
+                <small class="text-muted">Actuellement en traitement</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted">Tâches terminées</small>
+                <h4 class="mb-1 text-success">{{ $stats['taches']['terminees'] ?? 0 }}</h4>
+                <small class="text-muted">Complétées avec succès</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted">Taux de complétion</small>
+                @php
+                    $total = ($stats['taches']['total'] ?? 0);
+                    $terminees = ($stats['taches']['terminees'] ?? 0);
+                    $taux = $total > 0 ? round(($terminees / $total) * 100) : 0;
+                @endphp
+                <h4 class="mb-1">{{ $taux }}%</h4>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar bg-success" role="progressbar" 
+                         style="width: {{ $taux }}%" 
+                         aria-valuenow="{{ $taux }}" 
+                         aria-valuemin="0" 
+                         aria-valuemax="100">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
             <!-- Alerts -->
             <div class="mb-4">
                 <h6 class="mb-3">
@@ -113,6 +170,20 @@
                         <span class="badge bg-danger">Voir</span>
                     </div>
                 </a>
+                <!-- Alerte Tâches terminées - NOUVEAU -->
+@if(($stats['taches']['terminees_recentes'] ?? 0) > 0)
+    <a href="{{ route('agenda.index') }}?filtre=terminees" class="text-decoration-none">
+        <div class="alert alert-success d-flex justify-content-between align-items-center" role="alert">
+            <span>
+                <i class="bi bi-check-circle me-2"></i>
+                {{ $stats['taches']['terminees_recentes'] }} 
+                {{ $stats['taches']['terminees_recentes'] > 1 ? 'tâches terminées' : 'tâche terminée' }} 
+                cette semaine
+            </span>
+            <span class="badge bg-success">Voir</span>
+        </div>
+    </a>
+@endif
             </div>
 
             <!-- Graphiques: CA et Encaissements -->

@@ -15,8 +15,17 @@ use Illuminate\Support\Facades\Auth;
 
 class AgendaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $filtre = $request->get('filtre');
+    
+    // Si on filtre sur les terminées
+    if ($filtre === 'terminees') {
+        $tachesQuery = Tache::where('statut', 'terminee')
+            ->where('date_completion', '>=', now()->subDays(7));
+    } else {
+        $tachesQuery = Tache::query();
+    }
         try {
             // CHANGÉ : Récupérer les users actifs au lieu des employés
             // $employes = User::where('statut', true)->get();

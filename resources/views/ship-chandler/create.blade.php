@@ -42,16 +42,15 @@
               @csrf
               <div class="row">
                 <div class="col-md-4 mb-3">
-                  <label class="form-label">Numéro du bon d’entrée *</label>
-                  <input type="text" name="numero_bon" class="form-control" value="{{ old('numero_bon') }}" required>
-                </div>
-                <div class="col-md-4 mb-3">
                   <label class="form-label">Date d’émission *</label>
                   <input type="date" name="date_emission" class="form-control" value="{{ old('date_emission', date('Y-m-d')) }}" required>
                 </div>
                 <div class="col-md-4 mb-3">
                   <label class="form-label">Heure d’émission *</label>
                   <input type="time" name="heure_emission" class="form-control" value="{{ old('heure_emission', date('H:i')) }}" required>
+                </div>
+                <div class="col-md-4 mb-3 d-flex align-items-end">
+                  <div class="text-muted small">Le numéro du bon sera généré automatiquement</div>
                 </div>
               </div>
 
@@ -172,6 +171,28 @@
                 </div>
               </div>
 
+              <!-- Marchandises -->
+              <hr class="my-4">
+              <h5 class="mb-3">Marchandises</h5>
+              <div id="items-container">
+                <div class="row g-2 item-row mb-2">
+                  <div class="col-md-5">
+                    <input type="text" name="items[0][designation]" class="form-control" placeholder="Désignation *" required>
+                  </div>
+                  <div class="col-md-2">
+                    <input type="text" name="items[0][unite]" class="form-control" placeholder="Unité">
+                  </div>
+                  <div class="col-md-2">
+                    <input type="number" min="1" name="items[0][quantite]" class="form-control" placeholder="Quantité *" required>
+                  </div>
+                  <div class="col-md-3 d-flex gap-2">
+                    <input type="text" name="items[0][code_article]" class="form-control" placeholder="Code article">
+                    <button type="button" class="btn btn-outline-danger remove-item" disabled>&times;</button>
+                  </div>
+                </div>
+              </div>
+              <button type="button" id="add-item" class="btn btn-outline-primary btn-sm mb-3">Ajouter une ligne</button>
+
               <div class="d-flex justify-content-end gap-2">
                 <a href="{{ route('ship-chandler.index') }}" class="btn btn-secondary">Annuler</a>
                 <button type="submit" class="btn btn-primary">Enregistrer</button>
@@ -183,4 +204,37 @@
     </div>
   </div>
 </body>
+<script>
+  (function(){
+    const container = document.getElementById('items-container');
+    const addBtn = document.getElementById('add-item');
+    let index = 1;
+    addBtn.addEventListener('click', function(){
+      const row = document.createElement('div');
+      row.className = 'row g-2 item-row mb-2';
+      row.innerHTML = `
+        <div class="col-md-5">
+          <input type="text" name="items[${index}][designation]" class="form-control" placeholder="Désignation *" required>
+        </div>
+        <div class="col-md-2">
+          <input type="text" name="items[${index}][unite]" class="form-control" placeholder="Unité">
+        </div>
+        <div class="col-md-2">
+          <input type="number" min="1" name="items[${index}][quantite]" class="form-control" placeholder="Quantité *" required>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <input type="text" name="items[${index}][code_article]" class="form-control" placeholder="Code article">
+          <button type="button" class="btn btn-outline-danger remove-item">&times;</button>
+        </div>`;
+      container.appendChild(row);
+      index++;
+    });
+    container.addEventListener('click', function(e){
+      if(e.target.classList.contains('remove-item')){
+        const row = e.target.closest('.item-row');
+        row.parentNode.removeChild(row);
+      }
+    });
+  })();
+</script>
 </html>

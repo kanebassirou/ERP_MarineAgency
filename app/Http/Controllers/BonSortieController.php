@@ -21,7 +21,6 @@ class BonSortieController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'numero_bon' => 'required|string|max:100|unique:bons_sortie,numero_bon',
             'date_emission' => 'nullable|date',
             'heure_emission' => 'nullable|date_format:H:i',
             'type_sortie' => 'nullable|string|max:100',
@@ -41,10 +40,31 @@ class BonSortieController extends Controller
             'quai_chargement' => 'nullable|string|max:100',
             'moyen_chargement' => 'nullable|string|max:100',
             'heure_chargement' => 'nullable|date_format:H:i',
+            // Items
+            'items' => 'required|array|min:1',
+            'items.*.designation' => 'required|string|max:255',
+            'items.*.unite' => 'nullable|string|max:50',
+            'items.*.quantite' => 'required|integer|min:1',
         ]);
 
-        BonSortie::create($validated);
-        return redirect()->route('bons-de-sortie.index')->with('success', 'Bon de sortie créé avec succès.');
+        $bon = BonSortie::create($validated);
+
+        // Créer les items
+        if ($request->filled('items')) {
+            foreach ($request->input('items') as $row) {
+                $bon->items()->create([
+                    'code_article' => $row['code_article'] ?? null,
+                    'designation' => $row['designation'],
+                    'unite' => $row['unite'] ?? null,
+                    'quantite' => (int) $row['quantite'],
+                ]);
+            }
+        }
+        // Rediriger vers l'onglet sorties de Ship Chandler si présent, sinon vers l'index par défaut
+        $target = request('from') === 'ship-chandler'
+            ? route('ship-chandler.index', ['tab' => 'sorties'])
+            : route('bons-de-sortie.index');
+        return redirect($target)->with('success', 'Bon de sortie créé avec succès.');
     }
 
     public function show(BonSortie $bons_de_sortie)
@@ -85,12 +105,18 @@ class BonSortieController extends Controller
         ]);
 
         $bons_de_sortie->update($validated);
-        return redirect()->route('bons-de-sortie.index')->with('success', 'Bon de sortie mis à jour.');
+        $target = request('from') === 'ship-chandler'
+            ? route('ship-chandler.index', ['tab' => 'sorties'])
+            : route('bons-de-sortie.index');
+        return redirect($target)->with('success', 'Bon de sortie mis à jour.');
     }
 
     public function destroy(BonSortie $bons_de_sortie)
     {
         $bons_de_sortie->delete();
-        return redirect()->route('bons-de-sortie.index')->with('success', 'Bon de sortie supprimé.');
+        $target = request('from') === 'ship-chandler'
+            ? route('ship-chandler.index', ['tab' => 'sorties'])
+            : route('bons-de-sortie.index');
+        return redirect($target)->with('success', 'Bon de sortie supprimé.');
     }
 }

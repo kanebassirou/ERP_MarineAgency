@@ -52,4 +52,45 @@ class ShipChandlerEntry extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function items()
+    {
+        return $this->hasMany(ShipChandlerItem::class, 'ship_chandler_entry_id');
+    }
+
+    /**
+     * Génère un numéro de bon d'entrée unique du type SCEYYYYMMNNN
+     */
+    public function generateNumeroBon(): string
+    {
+        $year = date('Y');
+        $month = date('m');
+
+        $last = static::whereYear('created_at', $year)
+            ->whereMonth('created_at', $month)
+            ->latest('id')
+            ->first();
+
+        $seq = 1;
+        if ($last && preg_match('/(\d{3})$/', (string) $last->numero_bon, $m)) {
+            $seq = (int) $m[1] + 1;
+        } elseif ($last) {
+            // fallback si ancien format non conforme
+            $count = static::whereYear('created_at', $year)->whereMonth('created_at', $month)->count();
+            $seq = $count + 1;
+        }
+
+        return sprintf('SCE%s%s%03d', $year, $month, $seq);
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function (ShipChandlerEntry $entry) {
+            if (empty($entry->numero_bon)) {
+                $entry->numero_bon = $entry->generateNumeroBon();
+            }
+        });
+    }
 }

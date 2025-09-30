@@ -40,4 +40,38 @@ class BonSortie extends Model
         'heure_depart' => 'datetime:H:i',
         'heure_chargement' => 'datetime:H:i',
     ];
+
+    public function items()
+    {
+        return $this->hasMany(BonSortieItem::class);
+    }
+
+    public function generateNumeroBon(): string
+    {
+        $year = date('Y');
+        $month = date('m');
+        $last = static::whereYear('created_at', $year)
+            ->whereMonth('created_at', $month)
+            ->latest('id')
+            ->first();
+        $seq = 1;
+        if ($last && preg_match('/(\d{3})$/', (string) $last->numero_bon, $m)) {
+            $seq = (int) $m[1] + 1;
+        } elseif ($last) {
+            $count = static::whereYear('created_at', $year)->whereMonth('created_at', $month)->count();
+            $seq = $count + 1;
+        }
+        return sprintf('SCS%s%s%03d', $year, $month, $seq);
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function (BonSortie $bon) {
+            if (empty($bon->numero_bon)) {
+                $bon->numero_bon = $bon->generateNumeroBon();
+            }
+        });
+    }
 }

@@ -44,5 +44,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Fonction helper pour corriger l'encodage UTF-8
         require_once app_path('Helpers/Utf8Helper.php');
+
+        // Enregistrer le composant de notifications pour toutes les vues
+        View::composer('*', NotificationComposer::class);
     }
 }

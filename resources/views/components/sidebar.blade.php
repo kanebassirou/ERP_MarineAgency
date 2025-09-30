@@ -1,8 +1,20 @@
  <!-- Sidebar -->
+  <style>
+     .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #20c997;
+        }
+
+  </style>
 <div class="sidebar position-fixed top-0 start-0 h-100 bg-white border-end" style="width: 250px; z-index: 1000;">
     <div class="p-3">
-        <h4 class="mb-1">Marine Agency</h4>
-        <small class="text-muted">Admin</small>
+        <div class="logo ">
+         <img src="{{ asset('images/logoMarineAgence-removebg-preview.png') }}" alt="Marine Intelligence & Trade" class="me-2" style="height: 50px; width: auto;">
+
+       </div>
+        <!-- <h4 class="mb-1">Marine Agency</h4> -->
+        <!-- <small class="text-muted">Admin</small> -->
     </div>
     <hr class="mx-3">
 

@@ -240,11 +240,11 @@
                             <i class="fas fa-clock"></i> Vieillissement
                         </a>
                     </li>
-                    <li class="nav-item">
+                    {{-- <li class="nav-item">
                         <a class="nav-link" data-bs-toggle="tab" href="#ship-chandler">
                             <i class="fas fa-ship"></i> Ship Chandler
                         </a>
-                    </li>
+                    </li> --}}
                 </ul>
 
                 <!-- Contenus des onglets -->

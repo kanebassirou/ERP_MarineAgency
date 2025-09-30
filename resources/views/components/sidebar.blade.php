@@ -11,8 +11,11 @@
             <i class="bi bi-grid-3x3-gap me-2"></i> Tableau de bord
         </a>
         <a href="{{ route('stocks.index') }}"
-           class="nav-link text-dark {{ request()->routeIs('stocks.*') || request()->routeIs('ship-chandler.*') || request()->routeIs('bons-de-sortie.*') || request()->routeIs('gestion-stock') ? 'active bg-light border-start custom-border-color border-3' : '' }}">
+           class="nav-link text-dark {{ request()->routeIs('stocks.*') || request()->routeIs('bons-de-sortie.*') || request()->routeIs('gestion-stock') ? 'active bg-light border-start custom-border-color border-3' : '' }}">
             <i class="bi bi-box me-2"></i> Gestion Stock
+        </a>
+        <a href="{{ route('ship-chandler.index') }}" class="nav-link text-dark {{ request()->routeIs('ship-chandler.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-basket me-2"></i> Ship Chandler
         </a>
         <a href="{{ route('vent-module') }}" class="nav-link text-dark {{ request()->routeIs('vent-module') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-cart me-2"></i> Vente

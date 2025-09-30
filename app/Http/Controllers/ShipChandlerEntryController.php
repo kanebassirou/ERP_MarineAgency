@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\ShipChandlerEntry;
+use App\Models\BonSortie;
+use App\Models\ShipChandlerItem;
+use App\Models\BonSortieItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
@@ -12,7 +15,23 @@ class ShipChandlerEntryController extends Controller
     public function index()
     {
         $entries = ShipChandlerEntry::orderByDesc('created_at')->paginate(20);
-        return view('ship-chandler.index', compact('entries'));
+        $bonsSortie = BonSortie::orderByDesc('created_at')->paginate(20);
+
+        // Ne compter comme "livrées/expédiées" que les marchandises dont le bon parent est Validé ou Clôturé
+        $entryItems = ShipChandlerItem::with('entry')
+            ->whereHas('entry', function ($q) {
+                $q->whereIn('statut', ['valide', 'cloture']);
+            })
+            ->orderByDesc('created_at')
+            ->paginate(20);
+
+        $sortieItems = BonSortieItem::with('bonSortie')
+            ->whereHas('bonSortie', function ($q) {
+                $q->whereIn('statut', ['valide', 'cloture']);
+            })
+            ->orderByDesc('created_at')
+            ->paginate(20);
+        return view('ship-chandler.index', compact('entries', 'bonsSortie', 'entryItems', 'sortieItems'));
     }
 
     public function create()
@@ -36,7 +55,6 @@ class ShipChandlerEntryController extends Controller
         $request->replace($input);
 
         $validated = $request->validate([
-            'numero_bon' => 'required|string|max:255|unique:ship_chandler_entries,numero_bon',
             'date_emission' => 'required|date',
             'heure_emission' => 'required|date_format:H:i',
             'type_entree' => 'required|string|max:100',
@@ -61,11 +79,26 @@ class ShipChandlerEntryController extends Controller
             'quai_chargement' => 'nullable|string|max:100',
             'moyen_chargement' => 'nullable|string|max:100',
             'heure_chargement' => 'nullable|date_format:H:i',
+            // Items
+            'items' => 'required|array|min:1',
+            'items.*.designation' => 'required|string|max:255',
+            'items.*.unite' => 'nullable|string|max:50',
+            'items.*.quantite' => 'required|integer|min:1',
         ]);
 
         $validated['user_id'] = Auth::id();
 
-        ShipChandlerEntry::create($validated);
+        $entry = ShipChandlerEntry::create($validated);
+
+        foreach ($request->input('items', []) as $row) {
+            ShipChandlerItem::create([
+                'ship_chandler_entry_id' => $entry->id,
+                'code_article' => $row['code_article'] ?? null,
+                'designation' => $row['designation'],
+                'unite' => $row['unite'] ?? null,
+                'quantite' => (int) $row['quantite'],
+            ]);
+        }
 
         return redirect()->route('ship-chandler.index')->with('success', 'Bon d’entrée créé.');
     }

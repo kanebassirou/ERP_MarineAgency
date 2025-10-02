@@ -265,6 +265,7 @@ class NavireController extends Controller
                 'isPhpEnabled' => true,
                 'defaultMediaType' => 'print',
                 'isFontSubsettingEnabled' => true,
+                'isRemoteEnabled' => true,
             ]);
 
         $filename = 'Navire_' . str_replace(' ', '_', $navire->nom) . '_' . now()->format('Y-m-d') . '.pdf';

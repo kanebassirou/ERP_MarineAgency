@@ -49,7 +49,7 @@
         .logo-company {
             display: flex;
             align-items: center;
-            background: rgba(255,255,255,0.1);
+            {{-- background: rgba(255,255,255,0.1); --}}
             padding: 10px;
             border-radius: 8px;
             backdrop-filter: blur(10px);

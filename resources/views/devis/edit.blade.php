@@ -62,6 +62,10 @@
                                                         <input class="form-check-input" type="radio" name="particulier_entreprise" id="edit_type_entreprise" value="entreprise" {{ old('particulier_entreprise', $devis->particulier_entreprise) == 'entreprise' ? 'checked' : '' }}>
                                                         <label class="form-check-label" for="edit_type_entreprise">Entreprise</label>
                                                     </div>
+                                                    <div class="form-check form-check-inline">
+                                                        <input class="form-check-input" type="radio" name="particulier_entreprise" id="edit_type_navire" value="navire" {{ old('particulier_entreprise', $devis->particulier_entreprise) == 'navire' ? 'checked' : '' }}>
+                                                        <label class="form-check-label" for="edit_type_navire">Navire</label>
+                                                    </div>
                                                 </div>
                                             </div>
                                             <div class="mb-3">
@@ -103,6 +107,52 @@
                                                     <input type="text" class="form-control @error('entreprise_numero_tva') is-invalid @enderror"
                                                            id="entreprise_numero_tva" name="entreprise_numero_tva" value="{{ old('entreprise_numero_tva', $devis->entreprise_numero_tva) }}">
                                                     @error('entreprise_numero_tva')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                            </div>
+
+                                            <!-- Champs navire (affichés seulement si type = navire) -->
+                                            <div id="edit_navire_fields" style="display: none;">
+                                                <div class="mb-3">
+                                                    <label for="navire_nom" class="form-label">Nom du navire</label>
+                                                    <input type="text" class="form-control @error('navire_nom') is-invalid @enderror" id="navire_nom" name="navire_nom" value="{{ old('navire_nom', $devis->navire_nom) }}">
+                                                    @error('navire_nom')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="navire_imo" class="form-label">Numéro IMO</label>
+                                                    <input type="text" class="form-control @error('navire_imo') is-invalid @enderror" id="navire_imo" name="navire_imo" value="{{ old('navire_imo', $devis->navire_imo) }}">
+                                                    @error('navire_imo')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="navire_commandant" class="form-label">Nom du commandant</label>
+                                                    <input type="text" class="form-control @error('navire_commandant') is-invalid @enderror" id="navire_commandant" name="navire_commandant" value="{{ old('navire_commandant', $devis->navire_commandant) }}">
+                                                    @error('navire_commandant')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="navire_email" class="form-label">Email (navire)</label>
+                                                    <input type="email" class="form-control @error('navire_email') is-invalid @enderror" id="navire_email" name="navire_email" value="{{ old('navire_email', $devis->navire_email) }}">
+                                                    @error('navire_email')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="navire_contact" class="form-label">Contact</label>
+                                                    <input type="text" class="form-control @error('navire_contact') is-invalid @enderror" id="navire_contact" name="navire_contact" value="{{ old('navire_contact', $devis->navire_contact) }}">
+                                                    @error('navire_contact')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="navire_agence_sc" class="form-label">Agence (S/C)</label>
+                                                    <input type="text" class="form-control @error('navire_agence_sc') is-invalid @enderror" id="navire_agence_sc" name="navire_agence_sc" value="{{ old('navire_agence_sc', $devis->navire_agence_sc) }}">
+                                                    @error('navire_agence_sc')
                                                         <div class="invalid-feedback">{{ $message }}</div>
                                                     @enderror
                                                 </div>
@@ -286,17 +336,22 @@
             // initial calc
             recalcMontant();
 
-            // toggle entreprise fields
-            function toggleEditEntreprise() {
-                const cont = document.getElementById('edit_entreprise_fields');
-                const typeEnt = document.getElementById('edit_type_entreprise');
-                if (!cont || !typeEnt) return;
-                cont.style.display = typeEnt.checked ? 'block' : 'none';
+            // toggle entreprise/navire fields
+            function toggleClientTypeEdit() {
+                const entCont = document.getElementById('edit_entreprise_fields');
+                const navCont = document.getElementById('edit_navire_fields');
+                const isPart = document.getElementById('edit_type_particulier')?.checked;
+                const isEnt = document.getElementById('edit_type_entreprise')?.checked;
+                const isNav = document.getElementById('edit_type_navire')?.checked;
+
+                if (entCont) entCont.style.display = isEnt ? 'block' : 'none';
+                if (navCont) navCont.style.display = isNav ? 'block' : 'none';
             }
 
-            document.getElementById('edit_type_particulier')?.addEventListener('change', toggleEditEntreprise);
-            document.getElementById('edit_type_entreprise')?.addEventListener('change', toggleEditEntreprise);
-            toggleEditEntreprise();
+            document.getElementById('edit_type_particulier')?.addEventListener('change', toggleClientTypeEdit);
+            document.getElementById('edit_type_entreprise')?.addEventListener('change', toggleClientTypeEdit);
+            document.getElementById('edit_type_navire')?.addEventListener('change', toggleClientTypeEdit);
+            toggleClientTypeEdit();
         });
     </script>
 </body>

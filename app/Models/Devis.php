@@ -33,6 +33,13 @@ class Devis extends Model
         'entreprise_site_url',
         'entreprise_reference',
         'entreprise_numero_tva',
+        // Champs pour type de client = navire
+        'navire_nom',
+        'navire_imo',
+        'navire_commandant',
+        'navire_email',
+        'navire_contact',
+        'navire_agence_sc',
     ];
 
     protected $casts = [

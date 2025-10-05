@@ -240,6 +240,11 @@
                             <i class="fas fa-clock"></i> Vieillissement
                         </a>
                     </li>
+                    {{-- <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#ship-chandler">
+                            <i class="fas fa-ship"></i> Ship Chandler
+                        </a>
+                    </li> --}}
                 </ul>
 
                 <!-- Contenus des onglets -->
@@ -794,6 +799,213 @@
                                 <div class="alert alert-info mt-4">
                                     <i class="fas fa-info-circle"></i>
                                     <strong>Analyse du vieillissement :</strong> Le vieillissement permet d'identifier les produits à rotation lente pour optimiser les achats futurs et éviter l'obsolescence.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ship Chandler -->
+                    <div class="tab-pane fade" id="ship-chandler">
+                        <div class="card">
+                            <div class="card-body">
+                                <ul class="nav nav-pills mb-3">
+                                    <li class="nav-item">
+                                        <a class="nav-link active" data-bs-toggle="tab" href="#sc-entrees">
+                                            <i class="fas fa-download"></i> Bons d’entrée
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-bs-toggle="tab" href="#sc-sorties">
+                                            <i class="fas fa-upload"></i> Bons de sortie
+                                        </a>
+                                    </li>
+                                </ul>
+                                <div class="tab-content">
+                                    <div class="tab-pane fade show active" id="sc-entrees">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <h5 class="mb-0">Bons d’entrée (provenance navire)</h5>
+                                            <a href="{{ route('ship-chandler.create') }}" class="btn btn-sm btn-dark">
+                                                <i class="fas fa-plus"></i> Nouveau bon
+                                            </a>
+                                        </div>
+                                        <div class="table-responsive">
+                                            <table class="table table-hover mb-0">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Numéro</th>
+                                                        <th>Date/Heure</th>
+                                                        <th>Type</th>
+                                                        <th>Navire</th>
+                                                        <th>Manifeste</th>
+                                                        <th>BL</th>
+                                                        <th>Statut</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @forelse($shipEntries as $entry)
+                                                        <tr>
+                                                            <td><code>{{ $entry->numero_bon }}</code></td>
+                                                            <td>{{ optional($entry->date_emission)->format('d/m/Y') }} {{ optional($entry->heure_emission)->format('H:i') }}</td>
+                                                            <td>{{ ucfirst($entry->type_entree) }}</td>
+                                                            <td>{{ $entry->navire_nom ?? '-' }}</td>
+                                                            <td>{{ $entry->numero_manifeste_maritime ?? '-' }}</td>
+                                                            <td>{{ $entry->numero_connaissement ?? '-' }}</td>
+                                                            <td>
+                                                                <span class="badge bg-{{ $entry->statut=='brouillon'?'secondary':($entry->statut=='valide'?'success':'dark') }}">{{ ucfirst($entry->statut) }}</span>
+                                                            </td>
+                                                            <td>
+                                                                <a class="btn btn-sm btn-outline-primary" href="{{ route('ship-chandler.show', $entry) }}" title="Voir">
+                                                                    <i data-lucide="eye" class="h-4 w-4"></i>
+                                                                </a>
+                                                                <a class="btn btn-sm btn-outline-secondary" href="{{ route('ship-chandler.edit', $entry) }}" title="Modifier">
+                                                                    <i data-lucide="edit" class="h-4 w-4"></i>
+                                                                </a>
+                                                                <form method="POST" action="{{ route('ship-chandler.destroy', $entry) }}" class="d-inline" onsubmit="return confirm('Supprimer ce bon d\'entrée ?');">
+                                                                    @csrf
+                                                                    @method('DELETE')
+                                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                                                        <i data-lucide="trash-2" class="h-4 w-4"></i>
+                                                                    </button>
+                                                                </form>
+                                                            </td>
+                                                        </tr>
+                                                    @empty
+                                                        <tr>
+                                                            <td colspan="8" class="text-center py-4 text-muted">Aucun bon d’entrée</td>
+                                                        </tr>
+                                                    @endforelse
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="card-footer">
+                                            {{ $shipEntries->links() }}
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade" id="sc-sorties">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <h5 class="mb-0">Bons de sortie</h5>
+                                            <a href="{{ route('bons-de-sortie.create') }}" class="btn btn-sm btn-dark">
+                                                <i class="fas fa-plus"></i> Nouveau bon
+                                            </a>
+                                        </div>
+                                        <div class="table-responsive">
+                                            <table class="table table-hover mb-0">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Numéro</th>
+                                                        <th>Date/Heure</th>
+                                                        <th>Type</th>
+                                                        <th>Destination</th>
+                                                        <th>Destinataire</th>
+                                                        <th>Transporteur</th>
+                                                        <th>Statut</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @forelse($bonsSortie as $bon)
+                                                        <tr>
+                                                            <td><code>{{ $bon->numero_bon }}</code></td>
+                                                            <td>{{ optional($bon->date_emission)->format('d/m/Y') }} {{ optional($bon->heure_emission)->format('H:i') }}</td>
+                                                            <td>{{ ucfirst($bon->type_sortie ?? '-') }}</td>
+                                                            <td>{{ $bon->destination_finale ?? '-' }}</td>
+                                                            <td>{{ $bon->destinataire_nom ?? '-' }}</td>
+                                                            <td>{{ $bon->transporteur_externe ?? '-' }}</td>
+                                                            <td><span class="badge bg-secondary">{{ ucfirst(str_replace('_',' ', $bon->statut)) }}</span></td>
+                                                            <td>
+                                                                <a class="btn btn-sm btn-outline-primary" href="{{ route('bons-de-sortie.show', $bon) }}" title="Voir">
+                                                                    <i data-lucide="eye" class="h-4 w-4"></i>
+                                                                </a>
+                                                                <a class="btn btn-sm btn-outline-secondary" href="{{ route('bons-de-sortie.edit', $bon) }}" title="Modifier">
+                                                                    <i data-lucide="edit" class="h-4 w-4"></i>
+                                                                </a>
+                                                                <form method="POST" action="{{ route('bons-de-sortie.destroy', $bon) }}" class="d-inline" onsubmit="return confirm('Supprimer ce bon de sortie ?');">
+                                                                    @csrf
+                                                                    @method('DELETE')
+                                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                                                        <i data-lucide="trash-2" class="h-4 w-4"></i>
+                                                                    </button>
+                                                                </form>
+                                                            </td>
+                                                        </tr>
+                                                    @empty
+                                                        <tr>
+                                                            <td colspan="8" class="text-center py-4 text-muted">Aucun bon de sortie</td>
+                                                        </tr>
+                                                    @endforelse
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="card-footer">
+                                            {{ $bonsSortie->links() }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bons de sortie -->
+                    <div class="tab-pane fade" id="bons-sortie">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="mb-0">Bons de sortie</h5>
+                                    <a href="{{ route('bons-de-sortie.create') }}" class="btn btn-sm btn-dark">
+                                        <i class="fas fa-plus"></i> Nouveau bon
+                                    </a>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Numéro</th>
+                                                <th>Date/Heure</th>
+                                                <th>Type</th>
+                                                <th>Destination</th>
+                                                <th>Destinataire</th>
+                                                <th>Transporteur</th>
+                                                <th>Statut</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @forelse($bonsSortie as $bon)
+                                                <tr>
+                                                    <td><code>{{ $bon->numero_bon }}</code></td>
+                                                    <td>{{ optional($bon->date_emission)->format('d/m/Y') }} {{ optional($bon->heure_emission)->format('H:i') }}</td>
+                                                    <td>{{ ucfirst($bon->type_sortie ?? '-') }}</td>
+                                                    <td>{{ $bon->destination_finale ?? '-' }}</td>
+                                                    <td>{{ $bon->destinataire_nom ?? '-' }}</td>
+                                                    <td>{{ $bon->transporteur_externe ?? '-' }}</td>
+                                                    <td><span class="badge bg-secondary">{{ ucfirst(str_replace('_',' ', $bon->statut)) }}</span></td>
+                                                    <td>
+                                                        <a class="btn btn-sm btn-outline-primary" href="{{ route('bons-de-sortie.show', $bon) }}" title="Voir">
+                                                            <i data-lucide="eye" class="h-4 w-4"></i>
+                                                        </a>
+                                                        <a class="btn btn-sm btn-outline-secondary" href="{{ route('bons-de-sortie.edit', $bon) }}" title="Modifier">
+                                                            <i data-lucide="edit" class="h-4 w-4"></i>
+                                                        </a>
+                                                        <form method="POST" action="{{ route('bons-de-sortie.destroy', $bon) }}" class="d-inline" onsubmit="return confirm('Supprimer ce bon de sortie ?');">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                                                <i data-lucide="trash-2" class="h-4 w-4"></i>
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            @empty
+                                                <tr>
+                                                    <td colspan="8" class="text-center py-4 text-muted">Aucun bon de sortie</td>
+                                                </tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="card-footer">
+                                    {{ $bonsSortie->links() }}
                                 </div>
                             </div>
                         </div>

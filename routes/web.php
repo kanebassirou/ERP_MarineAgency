@@ -7,20 +7,41 @@ use App\Http\Controllers\ContractController;
 use App\Http\Controllers\ContractTypeController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeavesController;
-use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Route; 
+use Illuminate\Http\Request;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DevisController;
 use App\Http\Controllers\FournisseurController;
 use App\Http\Controllers\AchatController;
 use App\Http\Controllers\ServicesAchatController;
+use App\Http\Controllers\NoteFraisController;
+
+use App\Http\Controllers\TypeDepenseController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\AgendaController;
+use Illuminate\Support\Facades\Mail;
 
 use App\Http\Controllers\FactureController;
 use App\Http\Controllers\StockController;
+use App\Http\Controllers\ShipChandlerEntryController;
 use App\Http\Controllers\MouvementController;
 use App\Http\Controllers\BonDeCommandeController;
+use App\Http\Controllers\NavireController;
+use App\Http\Controllers\HoraireController;
+use App\Http\Controllers\ObservationController;
+use App\Http\Controllers\DailyStatusController;
+use App\Http\Controllers\CourrierEntrantController;
+use App\Http\Controllers\AdministrateurController;
+use App\Http\Controllers\DocumentsOfficielsController;
+
 
 use App\Http\Controllers\FactureAvoirController;
 use App\Http\Controllers\PourboireController;
+use App\Http\Controllers\AccountingController;
+use App\Http\Controllers\FactureAchatController;
+use App\Http\Controllers\TransfertController;
+
+
 
 use App\Http\Controllers\RhPaieController;
 
@@ -34,6 +55,7 @@ use App\Http\Controllers\RhPaieController;
 | Here is where you can register web routes for your application. These
 | routes are loaded by the RouteServiceProvider and all of them will
 | be assigned to the "web" middleware group. Make something great!
+use App\Http\Controllers\AccountingController;
 |
 */
 
@@ -69,6 +91,7 @@ Route::get('/test-achat', function () {
 })->name('test.achat');
 
 // Route de test simple pour l'ajout d'achat
+
 Route::post('/test-achat-store', function (Illuminate\Http\Request $request) {
     try {
         // Validation simple
@@ -120,9 +143,93 @@ Route::get('/billetterie', function () {
 
 
 Route::middleware('auth')->group(function () {
+    // Comptabilité
+    Route::get('/comptabilite', [AccountingController::class, 'index'])->name('comptabilite.index');
+    Route::get('/comptabilite/grand-livre', [App\Http\Controllers\EtatsComptablesController::class, 'grandLivre'])->name('comptabilite.grand-livre');
+    Route::get('/comptabilite/balance', [App\Http\Controllers\EtatsComptablesController::class, 'balance'])->name('comptabilite.balance');
+    Route::get('/comptabilite/journal-general', [App\Http\Controllers\EtatsComptablesController::class, 'journalGeneral'])->name('comptabilite.journal-general');
+    Route::get('/comptabilite/bilan', [App\Http\Controllers\EtatsComptablesController::class, 'bilan'])->name('comptabilite.bilan');
+    Route::get('/comptabilite/compte-resultat', [App\Http\Controllers\EtatsComptablesController::class, 'compteResultat'])->name('comptabilite.compte-resultat');
+
+    // Routes Export Excel
+    Route::get('/comptabilite/export/journal-excel', [AccountingController::class, 'exportJournalExcel'])->name('comptabilite.export.journal-excel');
+    Route::get('/comptabilite/export/grand-livre-excel', [AccountingController::class, 'exportGrandLivreExcel'])->name('comptabilite.export.grand-livre-excel');
+    Route::get('/comptabilite/export/balance-excel', [AccountingController::class, 'exportBalanceExcel'])->name('comptabilite.export.balance-excel');
+    Route::get('/comptabilite/export/compte-resultat-excel', [AccountingController::class, 'exportCompteResultatExcel'])->name('comptabilite.export.compte-resultat-excel');
+    Route::get('/comptabilite/export/bilan-excel', [AccountingController::class, 'exportBilanExcel'])->name('comptabilite.export.bilan-excel');
+    Route::get('/comptabilite/export/tous-etats-excel', [AccountingController::class, 'exportTousEtatsExcel'])->name('comptabilite.export.tous-etats-excel');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+// Routes pour les employés
+Route::middleware(['auth'])->group(function () {
+    Route::resource('employes', EmployeeController::class);
+    Route::patch('/employes/{employe}/toggle-status', [EmployeeController::class, 'toggleStatus'])->name('employes.toggle-status');
+});
+
+// Routes pour les types de dépenses
+Route::middleware(['auth'])->group(function () {
+    Route::resource('types-depenses', TypeDepenseController::class);
+    Route::patch('/types-depenses/{typeDepense}/toggle-status', [TypeDepenseController::class, 'toggleStatus'])->name('types-depenses.toggle-status');
+    Route::get('types-depenses/{id}', [TypeDepenseController::class, 'show']);
+Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
+});
+
+// Routes pour les notes de frais
+    // Routes CRUD de base
+    // Route::resource('notes-frais', NoteFraisController::class);
+
+   // Routes pour les notes de frais
+    Route::prefix('notes-frais')->name('notes-frais.')->group(function () {
+        Route::get('/', [NoteFraisController::class, 'index'])->name('index');
+        Route::get('/create', [NoteFraisController::class, 'create'])->name('create');
+        Route::post('/', [NoteFraisController::class, 'store'])->name('store');
+        Route::get('/{noteFrai}', [NoteFraisController::class, 'show'])->name('show');
+        Route::get('/{noteFrai}/edit', [NoteFraisController::class, 'edit'])->name('edit');
+        Route::put('/{noteFrai}', [NoteFraisController::class, 'update'])->name('update');
+        Route::delete('/{noteFrai}', [NoteFraisController::class, 'destroy'])->name('destroy');
+         Route::get('depenses/{depense}/justificatif/voir', [NoteFraisController::class, 'voirJustificatif'])
+        ->name('depenses.voir-justificatif');
+
+        // Actions spéciales
+        Route::post('/{noteFrais}/soumettre', [NoteFraisController::class, 'soumettre'])->name('soumettre');
+        Route::post('/{noteFrais}/valider', [NoteFraisController::class, 'valider'])->name('valider');
+        Route::post('/{noteFrais}/refuser', [NoteFraisController::class, 'refuser'])->name('refuser');
+        Route::post('/{noteFrais}/rembourser', [NoteFraisController::class, 'rembourser'])->name('rembourser');
+
+    });
+
+    Route::prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::get('/count', [NotificationController::class, 'countNonLues'])->name('count');
+    Route::get('/{notification}/marquer-lue', [NotificationController::class, 'marquerLue'])->name('marquer-lue');
+    Route::patch('/toutes-lues', [NotificationController::class, 'toutesLues'])->name('toutes-lues');
+    Route::delete('/{notification}', [NotificationController::class, 'supprimer'])->name('supprimer');
+    Route::delete('/lues/supprimer', [NotificationController::class, 'supprimerToutesLues'])->name('supprimer-lues');
+});
+    // Routes AJAX pour les formulaires dynamiques
+    Route::get('/api/employes/search', function(Request $request) {
+        $employes = \App\Models\Employee::where('actif', true)
+            ->where(function($query) use ($request) {
+                $query->where('nom', 'like', '%' . $request->q . '%')
+                      ->orWhere('prenom', 'like', '%' . $request->q . '%')
+                      ->orWhere('numero_employe', 'like', '%' . $request->q . '%');
+            })
+            ->limit(10)
+            ->get()
+            ->map(function($employe) {
+                return [
+                    'id' => $employe->id,
+                    'text' => $employe->nom_complet . ' (' . $employe->numero_employe . ')',
+                    'email' => $employe->email,
+                    'poste' => $employe->poste
+                ];
+            });
+
+        return response()->json($employes);
+    })->name('api.employes.search');
 
 
     // Routes pour les devis
@@ -158,6 +265,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/{serviceAchat}/edit', [ServicesAchatController::class, 'edit'])->name('edit');
         Route::put('/{serviceAchat}', [ServicesAchatController::class, 'update'])->name('update');
         Route::delete('/{serviceAchat}', [ServicesAchatController::class, 'destroy'])->name('destroy');
+
     });
 
 
@@ -177,9 +285,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/{achat}/edit', [AchatController::class, 'edit'])->name('edit');
         Route::put('/{achat}', [AchatController::class, 'update'])->name('update');
         Route::delete('/{achat}', [AchatController::class, 'destroy'])->name('destroy');
-
+        Route::get('/{achat}/voir-facture', [AchatController::class, 'voirFacture'])->name('voir-facture');
         // Routes d'actions spécifiques
-        Route::post('/achats/{achat}/valider', [AchatController::class, 'validerAchat'])->name('achats.valider');
+        Route::post('/{achat}/valider', [AchatController::class, 'validerAchat'])->name('valider');
 
         Route::patch('/{achat}/cancel', [AchatController::class, 'cancel'])->name('cancel');
 
@@ -192,6 +300,20 @@ Route::middleware('auth')->group(function () {
         Route::get('/reports/generate', [AchatController::class, 'report'])->name('report');
     });
 
+    // Routes pour les factures d'achat
+Route::prefix('factures-achats')->name('factures-achats.')->group(function () {
+    Route::get('/', [FactureAchatController::class, 'index'])->name('index');
+    Route::get('/{factureAchat}', [FactureAchatController::class, 'show'])->name('show');
+    Route::get('/{factureAchat}/edit', [FactureAchatController::class, 'edit'])->name('edit');
+    Route::put('/{factureAchat}', [FactureAchatController::class, 'update'])->name('update');
+    Route::delete('/{factureAchat}', [FactureAchatController::class, 'destroy'])->name('destroy');
+    Route::get('/{factureAchat}/telecharger', [FactureAchatController::class, 'telecharger'])->name('telecharger');
+     Route::post('/{factureAchat}/change-language', [FactureAchatController::class, 'changeLanguage'])->name('change-language');
+    Route::get('/{factureAchat}/print', [FactureAchatController::class, 'print'])->name('print');
+});
+
+// Route pour créer une facture à partir d'un achat
+Route::post('/achats/{achat}/creer-facture', [FactureAchatController::class, 'createFromAchat'])->name('achats.creer-facture');
 
     // Routes pour le module Achats
     // Route::resource('achats', AchatController::class);
@@ -210,7 +332,7 @@ Route::prefix('achats')->name('achats.')->group(function() {
     Route::delete('/{achat}', [AchatController::class, 'destroy'])->name('destroy');
 
     // Routes d'actions spécifiques
-  Route::post('/achats/{achat}/valider', [AchatController::class, 'validerAchat'])->name('achats.valider');
+  Route::post('/{achat}/valider', [AchatController::class, 'validerAchat'])->name('valider');
 
     Route::patch('/{achat}/cancel', [AchatController::class, 'cancel'])->name('cancel');
 
@@ -285,6 +407,12 @@ Route::prefix('achats')->name('achats.')->group(function() {
     Route::resource('mouvements', MouvementController::class)->only(['index', 'show', 'store', 'destroy']);
     Route::get('/stocks/{stock}/historique-json', [MouvementController::class, 'getHistoriqueStock'])->name('stocks.historique-json');
 
+    // Ship Chandler - Bons d’entrée
+    Route::resource('ship-chandler', ShipChandlerEntryController::class)->only(['index','create','store','show','edit','update','destroy']);
+
+    // Bons de sortie (magasin vers une destination)
+    Route::resource('bons-de-sortie', \App\Http\Controllers\BonSortieController::class)->only(['index','create','store','show','edit','update','destroy']);
+
     // Routes pour les bons de commande (CRUD complet)
     Route::resource('bons-de-commande', BonDeCommandeController::class)->parameters([
         'bons-de-commande' => 'bonDeCommande'
@@ -318,157 +446,229 @@ Route::prefix('achats')->name('achats.')->group(function() {
     // Routes pour les pourboires (entité indépendante liée aux factures)
     Route::resource('pourboires', PourboireController::class)->only(['index','create','store','show','destroy']);
 
+// Routes pour les courriers entrants - À ajouter dans web.php
+    // Routes pour les transferts (Envoies, Retraits, Apports)
+    Route::prefix('transferts')->name('transferts.')->group(function () {
+        Route::get('/', [TransfertController::class, 'index'])->name('index');
+        Route::post('/', [TransfertController::class, 'store'])->name('store');
+        Route::put('/{transfert}', [TransfertController::class, 'update'])->name('update');
+        Route::delete('/{transfert}', [TransfertController::class, 'destroy'])->name('destroy');
+        Route::get('/imprimer', [TransfertController::class, 'print'])->name('print');
+        Route::get('/pdf', [TransfertController::class, 'pdf'])->name('pdf');
+    });
 
 
+
+
+    // Routes CRUD pour les courriers entrants
+    Route::resource('courriers-entrants', CourrierEntrantController::class);
+     Route::get('administrateur', [AdministrateurController::class, 'index'])
+        ->name('administrateur.index');
+
+
+    // Routes supplémentaires pour les courriers entrants
+    Route::prefix('courriers-entrants')->name('courriers-entrants.')->group(function () {
+
+        // Télécharger une pièce jointe
+        Route::get('/{courriersEntrant}/piece-jointe/{index}/telecharger',
+            [CourrierEntrantController::class, 'telechargerPieceJointe'])
+            ->name('piece-jointe.telecharger');
+
+        // Supprimer une pièce jointe
+        Route::delete('/{courriersEntrant}/piece-jointe/{index}',
+            [CourrierEntrantController::class, 'supprimerPieceJointe'])
+            ->name('piece-jointe.supprimer');
+
+        // Changer le statut d'un courrier
+        Route::patch('/{courriersEntrant}/statut',
+            [CourrierEntrantController::class, 'changerStatut'])
+            ->name('changer-statut');
+    });
 
 });
 
 
+
+   // Routes pour les Documents Officiels
+Route::prefix('documents-officiels')->group(function () {
+    // Routes CRUD de base
+    Route::get('/', [DocumentsOfficielsController::class, 'index'])->name('documents-officiels.index');
+    Route::get('/create', [DocumentsOfficielsController::class, 'create'])->name('documents-officiels.create');
+    Route::post('/', [DocumentsOfficielsController::class, 'store'])->name('documents-officiels.store');
+
+    // Actions en lot (DOIVENT être avant les routes avec paramètres)
+    Route::post('/bulk-download', [DocumentsOfficielsController::class, 'bulkDownload'])->name('documents-officiels.bulk-download');
+    Route::delete('/bulk-destroy', [DocumentsOfficielsController::class, 'bulkDestroy'])->name('documents-officiels.bulk-destroy');
+
+    // Routes avec paramètres (APRÈS les routes en lot)
+    Route::get('/{documentsOfficiel}', [DocumentsOfficielsController::class, 'show'])->name('documents-officiels.show');
+    Route::get('/{documentsOfficiel}/edit', [DocumentsOfficielsController::class, 'edit'])->name('documents-officiels.edit');
+    Route::put('/{documentsOfficiel}', [DocumentsOfficielsController::class, 'update'])->name('documents-officiels.update');
+    Route::delete('/{documentsOfficiel}', [DocumentsOfficielsController::class, 'destroy'])->name('documents-officiels.destroy');
+
+    // Actions spéciales
+    Route::post('/{documentsOfficiel}/finalize', [DocumentsOfficielsController::class, 'finalize'])->name('documents-officiels.finalize');
+    Route::get('/{documentsOfficiel}/download', [DocumentsOfficielsController::class, 'download'])->name('documents-officiels.download');
+    Route::get('/{documentsOfficiel}/preview', [DocumentsOfficielsController::class, 'preview'])->name('documents-officiels.preview');
+    Route::post('/{documentsOfficiel}/mark-as-sent', [DocumentsOfficielsController::class, 'markAsSent'])->name('documents-officiels.mark-as-sent');
+    Route::get('/{documentsOfficiel}/duplicate', [DocumentsOfficielsController::class, 'duplicate'])->name('documents-officiels.duplicate');
+    Route::get('/{documentsOfficiel}/download-status', [DocumentsOfficielsController::class, 'downloadStatus'])->name('documents-officiels.download-status');
+    Route::get('/documents-officiels/{documentsOfficiel}/test-template', [DocumentsOfficielsController::class, 'testPdf']);
+});
 
 // Routes pour la gestion des navires
-Route::get('/gestion-navires', function () {
-    return view('navires.index');
-})->name('gestion-navires');
+Route::get('/gestion-navires', [NavireController::class, 'dashboard'])->name('gestion-navires');
 
-// Routes pour les sous-modules des navires (placeholders pour les CRUD)
+// Routes pour les sous-modules des navires
 Route::prefix('navires')->name('navires.')->group(function () {
-    // Routes pour les fiches navires avec données de démonstration
-    Route::get('/fiches', function () {
-        // Données de démonstration pour le développement
-        $navires = collect([
-            (object) [
-                'id' => 1,
-                'nom' => 'Atlantic Explorer',
-                'type' => 'Cargo',
-                'port_immatriculation' => 'Dakar',
-                'pavillon' => 'Sénégal',
-                'indicatif_appel' => 'ATL001',
-                'numero_omi' => '1234567',
-                'mmsi' => '987654321',
-                'numero_officiel' => 'SN-2025-001',
-                'loa' => '125.5',
-                'nom_capitaine' => 'Capitaine Diallo',
-                'email_capitaine' => 'diallo@atlantic.sn',
-                'telephone_capitaine' => '+221 77 123 45 67',
-                'soutes' => '450',
-                'fo' => '320',
-                'do' => '45',
-                'fw' => '85',
-                'drafts_av' => '8.2',
-                'drafts_aft' => '8.5',
-                'cargaison_totale' => '2500',
-                'cargaison_decharger' => '1800',
-            ],
-            (object) [
-                'id' => 2,
-                'nom' => 'Sahel Maritime',
-                'type' => 'Pétrolier',
-                'port_immatriculation' => 'Nouakchott',
-                'pavillon' => 'Mauritanie',
-                'indicatif_appel' => 'SAH002',
-                'numero_omi' => '2345678',
-                'mmsi' => '876543210',
-                'numero_officiel' => 'MR-2025-002',
-                'loa' => '180.3',
-                'nom_capitaine' => 'Capitaine Ould Sid',
-                'email_capitaine' => 'ouldsid@sahel.mr',
-                'telephone_capitaine' => '+222 36 789 012',
-                'soutes' => '680',
-                'fo' => '520',
-                'do' => '75',
-                'fw' => '120',
-                'drafts_av' => '12.1',
-                'drafts_aft' => '12.8',
-                'cargaison_totale' => '4200',
-                'cargaison_decharger' => '3500',
-            ]
-        ]);
+    // Routes pour les fiches navires (CRUD complet)
+    Route::resource('fiches', NavireController::class)->parameters(['fiches' => 'navire']);
 
-        return view('navires.fiches.index', compact('navires'));
-    })->name('fiches.index');
+    // PDF Export route for navire
+    Route::get('fiches/{navire}/export-pdf', [NavireController::class, 'exportPdf'])->name('fiches.export-pdf');
 
-    // Routes placeholder pour les autres sous-modules
-    Route::get('/fiches/create', function () {
-        return view('navires.fiches.create');
-    })->name('fiches.create');
+    // Routes pour les horaires (CRUD complet)
+    Route::resource('horaires', HoraireController::class);
 
-    Route::get('/fiches/{id}', function ($id) {
-        return view('navires.fiches.show', compact('id'));
-    })->name('fiches.show');
+    // Additional AJAX routes for horaires
+    Route::get('/horaires/navire/{navire}', [HoraireController::class, 'getByNavire'])->name('horaires.by_navire');
+    Route::patch('/horaires/{horaire}/status', [HoraireController::class, 'updateStatus'])->name('horaires.update_status');
+    Route::delete('/horaires/bulk', [HoraireController::class, 'bulkDelete'])->name('horaires.bulk_delete');
 
-    Route::get('/fiches/{id}/edit', function ($id) {
-        return view('navires.fiches.edit', compact('id'));
-    })->name('fiches.edit');
+    // Routes pour les observations et remarques opérationnelles (CRUD complet)
+    Route::resource('observations', ObservationController::class);
 
-    Route::get('/horaires', function () {
-        return view('navires.horaires.index');
-    })->name('horaires.index');
+    // Additional AJAX routes for observations
+    Route::get('/observations/navire/{navire}', [ObservationController::class, 'getByNavire'])->name('observations.by_navire');
+    Route::get('/observations/date-range', [ObservationController::class, 'getByDateRange'])->name('observations.by_date_range');
 
-    Route::get('/horaires/create', function () {
-        return view('navires.horaires.create');
-    })->name('horaires.create');
+    // Routes pour les rapports de statut journalier (CRUD complet)
+    Route::resource('daily-status', DailyStatusController::class, ['parameters' => ['daily-status' => 'dailyStatusReport']]);
 
-    Route::post('/horaires', function (Illuminate\Http\Request $request) {
-        // Placeholder pour traitement des données
-        // Plus tard, ceci sera géré par un contrôleur
-        return redirect()->route('navires.horaires.index')->with('success', 'Fiche horaire créée avec succès');
-    })->name('horaires.store');
-
-    Route::get('/observations', function () {
-        return view('navires.observations.index');
-    })->name('observations.index');
-
-    Route::get('/observations/create', function () {
-        return view('navires.observations.create');
-    })->name('observations.create');
-
-    Route::post('/observations', function (Illuminate\Http\Request $request) {
-        // Placeholder pour traitement des données
-        return redirect()->route('navires.observations.index')->with('success', 'Observations/Remarques créées avec succès');
-    })->name('observations.store');
-
-    Route::get('/observations/{id}/edit', function ($id) {
-        return view('navires.observations.edit', compact('id'));
-    })->name('observations.edit');
-
-    Route::put('/observations/{id}', function (Illuminate\Http\Request $request, $id) {
-        // Placeholder pour mise à jour des données
-        return redirect()->route('navires.observations.index')->with('success', 'Observations/Remarques mises à jour avec succès');
-    })->name('observations.update');
-
-    Route::delete('/observations/{id}', function ($id) {
-        // Placeholder pour suppression des données
-        return redirect()->route('navires.observations.index')->with('success', 'Observations/Remarques supprimées avec succès');
-    })->name('observations.destroy');
-
-    // Daily Status Report routes
-    Route::get('/daily-status', function () {
-        return view('navires.daily-status.index');
-    })->name('daily-status.index');
-
-    Route::get('/daily-status/create', function () {
-        return view('navires.daily-status.create');
-    })->name('daily-status.create');
-
-    Route::post('/daily-status', function (Illuminate\Http\Request $request) {
-        // Placeholder pour traitement des données
-        return redirect()->route('navires.daily-status.index')->with('success', 'Rapport journalier créé avec succès');
-    })->name('daily-status.store');
-
-    Route::get('/daily-status/{id}/edit', function ($id) {
-        return view('navires.daily-status.edit', compact('id'));
-    })->name('daily-status.edit');
-
-    Route::put('/daily-status/{id}', function (Illuminate\Http\Request $request, $id) {
-        // Placeholder pour mise à jour des données
-        return redirect()->route('navires.daily-status.index')->with('success', 'Rapport journalier mis à jour avec succès');
-    })->name('daily-status.update');
-
-    Route::delete('/daily-status/{id}', function ($id) {
-        // Placeholder pour suppression des données
-        return redirect()->route('navires.daily-status.index')->with('success', 'Rapport journalier supprimé avec succès');
-    })->name('daily-status.destroy');
+    // Additional AJAX routes for daily status
+    Route::get('/daily-status/navire/{navire}', [DailyStatusController::class, 'getByNavire'])->name('daily-status.by_navire');
+    Route::get('/daily-status/date-range', [DailyStatusController::class, 'getByDateRange'])->name('daily-status.by_date_range');
+    Route::get('/daily-status/summary-stats', [DailyStatusController::class, 'getSummaryStats'])->name('daily-status.summary_stats');
 });
+
+
+
+
+// Routes pour l'agenda des tâches
+Route::middleware(['auth', 'verified'])->group(function () {
+
+    // Routes agenda avec préfixe
+    Route::prefix('agenda')->name('agenda.')->group(function () {
+        Route::get('/', [AgendaController::class, 'index'])->name('index');
+        Route::post('/taches', [AgendaController::class, 'store'])->name('store');
+        Route::get('/taches/{tache}', [AgendaController::class, 'show'])->name('show');
+        Route::patch('/taches/{tache}/statut', [AgendaController::class, 'updateStatut'])->name('updateStatut');
+        Route::delete('/taches/{tache}', [AgendaController::class, 'destroy'])->name('destroy');
+    });
+
+    // Routes API pour les notifications (optionnel)
+    Route::prefix('api/agenda')->name('api.agenda.')->group(function () {
+        Route::get('/notifications/{userId}', [AgendaController::class, 'getNotifications'])->name('notifications');
+        Route::patch('/notifications/{notification}/lire', [AgendaController::class, 'marquerNotificationLue'])->name('notification.lire');
+
+        // Statistiques temps réel
+        Route::get('/stats', function() {
+            return response()->json([
+                'total' => \App\Models\Tache::count(),
+                'en_attente' => \App\Models\Tache::where('statut', 'en_attente')->count(),
+                'en_cours' => \App\Models\Tache::where('statut', 'en_cours')->count(),
+                'terminee' => \App\Models\Tache::where('statut', 'terminee')->count(),
+            ]);
+        })->name('stats');
+    });
+});
+
+
+// Routes de test pour les emails (à supprimer en production)
+Route::middleware(['auth'])->group(function () {
+
+    // Test email basique
+    Route::get('/test-email-basique', function() {
+        try {
+            Mail::raw('Test email basique depuis Laravel ERP - ' . now(), function ($message) {
+                $message->to(auth()->user()->email)
+                        ->subject('Test Email ERP');
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Email de test envoyé à ' . auth()->user()->email
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur: ' . $e->getMessage()
+            ]);
+        }
+    });
+
+    // Test email tâche assignée
+    Route::get('/test-email-assignation', [AgendaController::class, 'testEmailAssignation']);
+
+    // Test email tâche terminée
+    Route::get('/test-email-terminee', [AgendaController::class, 'testEmailTerminee']);
+
+    // Test complet création + terminaison
+    Route::get('/test-email-complet', function() {
+        try {
+            $user = auth()->user();
+            $employe = \App\Models\Employee::where('actif', true)->whereNotNull('email')->first();
+
+            if (!$employe) {
+                return response()->json([
+                    'error' => 'Aucun employé actif avec email trouvé'
+                ]);
+            }
+
+            // Créer tâche
+            $tache = \App\Models\Tache::create([
+                'titre' => 'Test Complet ' . time(),
+                'description' => 'Test complet des emails',
+                'employe_id' => $employe->id,
+                'assigneur_id' => $user->id,
+                'priorite' => 'normale',
+                'statut' => 'en_attente',
+                'date_assignation' => now()
+            ]);
+
+            $tache->load(['employe', 'assigneur']);
+
+            // Email 1: Assignation
+            Mail::to($tache->employe->email)->send(new \App\Mail\TacheAssignee($tache));
+
+            // Marquer comme terminée
+            $tache->update([
+                'statut' => 'terminee',
+                'date_completion' => now()
+            ]);
+
+            // Email 2: Terminée
+            Mail::to($tache->assigneur->email)->send(new \App\Mail\TacheTerminee($tache));
+
+            // Nettoyer
+            $tache->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => "Test complet réussi. Emails envoyés à {$employe->email} et {$user->email}"
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur: ' . $e->getMessage()
+            ]);
+        }
+    });
+});
+
+
+
 
 Route::prefix('rh-paie')->group(function () {
     Route::get('/employee', [EmployeeController::class, 'index'])->name('employees.index');
@@ -558,5 +758,6 @@ require __DIR__ . '/auth.php';
 
 
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
+
 

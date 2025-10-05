@@ -15,7 +15,7 @@
                         @else
                             <span class="badge bg-danger fs-6">{{ $achat->statut }}</span>
                         @endif
-                        
+
                         @if($achat->isExpired())
                             <span class="badge bg-danger fs-6 ms-2">Expiré</span>
                         @endif
@@ -90,7 +90,7 @@
                                             <i class="bi bi-telephone"></i> {{ $achat->fournisseur->telephone ?? 'N/A' }}<br>
                                             <i class="bi bi-geo-alt"></i> {{ $achat->fournisseur->ville ?? 'N/A' }}
                                         </p>
-                                        <a href="{{ route('fournisseurs.show', $achat->fournisseur) }}" 
+                                        <a href="{{ route('fournisseurs.show', $achat->fournisseur) }}"
                                            class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-eye"></i> Voir détails
                                         </a>
@@ -130,7 +130,7 @@
                                                     <div class="col-md-6">
                                                         <small class="text-muted">
                                                             <strong>Remise :</strong> {{ $achat->serviceAchat->remise ?? 0 }}%<br>
-                                                            <strong>Montant total :</strong> 
+                                                            <strong>Montant total :</strong>
                                                             <span class="fw-bold text-success">
                                                                 {{ number_format($achat->serviceAchat->montant, 0, ',', ' ') }} FCFA
                                                             </span>
@@ -146,7 +146,7 @@
                                             </div>
                                         </div>
                                         <div class="mt-3">
-                                            <a href="{{ route('services-achat.show', $achat->serviceAchat) }}" 
+                                            <a href="{{ route('services-achat.show', $achat->serviceAchat) }}"
                                                class="btn btn-sm btn-outline-success">
                                                 <i class="bi bi-eye"></i> Voir détails du service
                                             </a>
@@ -203,26 +203,32 @@
                         </a>
                         <div>
                             @if($achat->canBeValidated())
-                                <a href="{{ route('achats.validate', $achat) }}" 
-                                   class="btn btn-success me-2"
-                                   onclick="return confirm('Voulez-vous valider cet achat ?')">
-                                    <i class="bi bi-check-circle"></i> Valider
-                                </a>
+                                <form action="{{ route('achats.valider', $achat) }}" method="POST" style="display: inline;"
+                                      onsubmit="return confirm('Voulez-vous valider cet achat ?')">
+                                    @csrf
+                                    @method('POST')
+                                    <button type="submit" class="btn btn-success me-2">
+                                        <i class="bi bi-check-circle"></i> Valider
+                                    </button>
+                                </form>
                             @endif
-                            
+
                             @if($achat->canBeCanceled())
-                                <a href="{{ route('achats.cancel', $achat) }}" 
-                                   class="btn btn-warning me-2"
-                                   onclick="return confirm('Voulez-vous annuler cet achat ?')">
-                                    <i class="bi bi-x-circle"></i> Annuler
-                                </a>
+                                <form action="{{ route('achats.cancel', $achat) }}" method="POST" style="display: inline;"
+                                      onsubmit="return confirm('Voulez-vous annuler cet achat ?')">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="btn btn-warning me-2">
+                                        <i class="bi bi-x-circle"></i> Annuler
+                                    </button>
+                                </form>
                             @endif
-                            
+
                             <a href="{{ route('achats.edit', $achat) }}" class="btn btn-primary me-2">
                                 <i class="bi bi-pencil"></i> Modifier
                             </a>
-                            
-                            <form action="{{ route('achats.destroy', $achat) }}" method="POST" class="d-inline" 
+
+                            <form action="{{ route('achats.destroy', $achat) }}" method="POST" class="d-inline"
                                   onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet achat définitivement ?')">
                                 @csrf
                                 @method('DELETE')

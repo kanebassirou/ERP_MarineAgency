@@ -1,8 +1,12 @@
 <?php
 
+// Dans votre fichier app/Providers/AppServiceProvider.php
+
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\View;
+use App\View\Composers\NotificationComposer;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
 
@@ -40,5 +44,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Fonction helper pour corriger l'encodage UTF-8
         require_once app_path('Helpers/Utf8Helper.php');
+
+        // Enregistrer le composant de notifications pour toutes les vues
+        View::composer('*', NotificationComposer::class);
     }
 }

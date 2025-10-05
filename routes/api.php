@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ContractTypeController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\ContractController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;

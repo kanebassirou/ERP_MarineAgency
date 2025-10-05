@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Achat;
 use App\Models\Fournisseur;
 use App\Models\ServiceAchat;
+use App\Models\FactureAchat;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -12,38 +13,49 @@ class AchatController extends Controller
 {
     public function index()
     {
-        $achats = Achat::with(['fournisseur', 'servicesAchat'])
+        $achats = Achat::with(['fournisseur', 'servicesAchat', 'factureAchat'])
                       ->latest()
                       ->paginate(15);
-        $services = ServiceAchat::latest()->take(10)->get();
-        return view('achats.index', compact('achats' , 'services'));
+        $servicesAchat = ServiceAchat::latest()->get();
+        $factures = FactureAchat::with(['achat.fournisseur'])
+                               ->latest('date_facture')
+                               ->take(20)
+                               ->get();
+        return view('achats.index', compact('achats', 'servicesAchat', 'factures'));
     }
 
     public function module()
-    {
-        $achats = Achat::with(['fournisseur', 'servicesAchat'])
-                      ->latest()
-                      ->get();
+{
+    // Récupérer tous les achats avec leurs relations
+    $achats = Achat::with(['fournisseur', 'servicesAchat', 'factureAchat'])
+                  ->latest()
+                  ->get();
 
-        // CORRECTION: Suppression de la relation 'fournisseur' qui n'existe plus
-        $servicesAchat = ServiceAchat::latest()
-                                   ->take(10)
-                                   ->get();
+    // Récupérer TOUS les services d'achat (pas seulement 10)
+    $servicesAchat = ServiceAchat::latest()->get();
 
-        $stats = [
-            'total_achats' => $achats->count(),
-            'achats_en_attente' => $achats->where('statut', 'En attente')->count(),
-            'achats_valides' => $achats->where('statut', 'Validé')->count(),
-            'montant_total' => $achats->sum(fn($a) => $a->getMontantTotal()),
-        ];
+    // Récupérer les factures d'achat pour l'onglet facturation
+    $factures = FactureAchat::with(['achat.fournisseur'])
+                           ->latest('date_facture')
+                           ->take(20)
+                           ->get();
 
-        return view('achats.module', compact('achats', 'servicesAchat', 'stats'));
-    }
+    // Statistiques
+    $stats = [
+        'total_achats' => $achats->count(),
+        'achats_en_attente' => $achats->where('statut', 'En attente')->count(),
+        'achats_valides' => $achats->where('statut', 'Validé')->count(),
+        'montant_total' => $achats->sum(function($achat) {
+            return $achat->getMontantTotal();
+        }),
+    ];
+
+    return view('achats.module', compact('achats', 'servicesAchat', 'stats', 'factures'));
+}
 
     public function create()
     {
         $fournisseurs = Fournisseur::orderBy('nom')->get();
-        // CORRECTION: Suppression de la relation 'fournisseur' qui n'existe plus
         $servicesAchat = ServiceAchat::orderBy('produit_service')->get();
 
         return view('achats.create', compact('fournisseurs', 'servicesAchat'));
@@ -69,10 +81,10 @@ class AchatController extends Controller
         // Attacher les services
         foreach ($request->services_achat_ids as $serviceId) {
             $service = ServiceAchat::find($serviceId);
-            
+
             $quantite = $service->quantite;
             $prixUnitaire = $service->prix_unitaire;
-            
+
             $totalHT = $quantite * $prixUnitaire;
             $tva = $totalHT * ($service->tva / 100);
             $totalTTC = $totalHT + $tva;
@@ -93,7 +105,7 @@ class AchatController extends Controller
 
     public function show(Achat $achat)
     {
-        $achat->load(['fournisseur', 'servicesAchat']);
+        $achat->load(['fournisseur', 'servicesAchat', 'factureAchat']);
 
         return view('achats.show', compact('achat'));
     }
@@ -101,7 +113,6 @@ class AchatController extends Controller
     public function edit(Achat $achat)
     {
         $fournisseurs = Fournisseur::orderBy('nom')->get();
-        // CORRECTION: Suppression de la relation 'fournisseur' qui n'existe plus
         $servicesAchat = ServiceAchat::orderBy('produit_service')->get();
 
         return view('achats.edit', compact('achat', 'fournisseurs', 'servicesAchat'));
@@ -130,7 +141,7 @@ class AchatController extends Controller
             $service = ServiceAchat::find($serviceId);
             $quantite = $service->quantite;
             $prixUnitaire = $service->prix_unitaire;
-            
+
             $totalHT = $quantite * $prixUnitaire;
             $tva = $totalHT * ($service->tva / 100);
             $totalTTC = $totalHT + $tva;
@@ -159,5 +170,64 @@ class AchatController extends Controller
         return redirect()
             ->route('achats.module')
             ->with('success', 'Achat ' . $numero . ' supprimé avec succès.');
+    }
+
+    /**
+     * Valider un achat
+     */
+    public function validerAchat(Achat $achat)
+    {
+        // Vérifier si l'achat peut être validé
+        if (!$achat->canBeValidated()) {
+            return redirect()
+                ->route('achats.show', $achat)
+                ->with('error', 'Cet achat ne peut pas être validé.');
+        }
+
+        // Mettre à jour le statut
+        $achat->update(['statut' => 'Validé']);
+
+        return redirect()
+            ->route('achats.show', $achat)
+            ->with('success', 'Achat ' . $achat->numero . ' validé avec succès.');
+    }
+
+    /**
+     * Annuler un achat
+     */
+    public function cancel(Achat $achat)
+    {
+        // Vérifier si l'achat peut être annulé
+        if (!$achat->canBeCanceled()) {
+            return redirect()
+                ->route('achats.show', $achat)
+                ->with('error', 'Cet achat ne peut pas être annulé.');
+        }
+
+        // Mettre à jour le statut
+        $achat->update(['statut' => 'Annulé']);
+
+        return redirect()
+            ->route('achats.show', $achat)
+            ->with('success', 'Achat ' . $achat->numero . ' annulé avec succès.');
+    }
+
+    /**
+     * Voir la facture d'un achat
+     */
+    public function voirFacture(Achat $achat)
+    {
+        // Charger la relation factureAchat
+        $achat->load(['factureAchat']);
+
+        // Vérifier si l'achat a une facture
+        if (!$achat->factureAchat) {
+            return redirect()
+                ->route('achats.show', $achat)
+                ->with('error', 'Cet achat n\'a pas de facture associée.');
+        }
+
+        // Rediriger vers la page de détails de la facture
+        return redirect()->route('factures-achats.show', $achat->factureAchat);
     }
 }

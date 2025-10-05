@@ -53,10 +53,17 @@ class DevisController extends Controller
             'email'     => 'nullable|email|max:255',
             'date'      => 'required|date',
             'statut'    => 'nullable|string|max:50',
-            'particulier_entreprise' => 'required|in:particulier,entreprise',
+            'particulier_entreprise' => 'required|in:particulier,entreprise,navire',
             'entreprise_site_url' => 'nullable|url|max:255',
             'entreprise_reference' => 'nullable|string|max:255',
             'entreprise_numero_tva' => 'nullable|string|max:100',
+            // Champs navire
+            'navire_nom' => 'nullable|string|max:255',
+            'navire_imo' => 'nullable|string|max:50',
+            'navire_commandant' => 'nullable|string|max:255',
+            'navire_email' => 'nullable|email|max:255',
+            'navire_contact' => 'nullable|string|max:50',
+            'navire_agence_sc' => 'nullable|string|max:255',
             'services' => 'nullable|array',
             'services.*.service_id' => 'required_with:services|exists:services,id',
             'services.*.quantite' => 'required_with:services|numeric|min:1',
@@ -75,6 +82,11 @@ class DevisController extends Controller
             return isset($input->particulier_entreprise) && $input->particulier_entreprise === 'entreprise';
         });
 
+        // Si client = navire, infos navire requises
+        $validator->sometimes(['navire_nom','navire_imo','navire_commandant','navire_email','navire_contact','navire_agence_sc'], 'required', function ($input) {
+            return isset($input->particulier_entreprise) && $input->particulier_entreprise === 'navire';
+        });
+
         $validated = $validator->validate();
 
         // Nettoyer les champs non pertinents selon le type de client
@@ -83,10 +95,32 @@ class DevisController extends Controller
             $validated['entreprise_site_url'] = null;
             $validated['entreprise_reference'] = null;
             $validated['entreprise_numero_tva'] = null;
+            // supprimer champs navire
+            $validated['navire_nom'] = null;
+            $validated['navire_imo'] = null;
+            $validated['navire_commandant'] = null;
+            $validated['navire_email'] = null;
+            $validated['navire_contact'] = null;
+            $validated['navire_agence_sc'] = null;
         } else {
-            // supprimer les champs particulier
+            // supprimer les champs particulier (si non pertinents)
             $validated['telephone'] = $validated['telephone'] ?? null;
             $validated['email'] = $validated['email'] ?? null;
+
+            if ($validated['particulier_entreprise'] === 'entreprise') {
+                // supprimer champs navire
+                $validated['navire_nom'] = null;
+                $validated['navire_imo'] = null;
+                $validated['navire_commandant'] = null;
+                $validated['navire_email'] = null;
+                $validated['navire_contact'] = null;
+                $validated['navire_agence_sc'] = null;
+            } elseif ($validated['particulier_entreprise'] === 'navire') {
+                // supprimer champs entreprise
+                $validated['entreprise_site_url'] = null;
+                $validated['entreprise_reference'] = null;
+                $validated['entreprise_numero_tva'] = null;
+            }
         }
 
         // Générer automatiquement le numéro de devis séquentiel
@@ -156,10 +190,17 @@ class DevisController extends Controller
             'email'     => 'nullable|email|max:255',
             'date'      => 'required|date',
             'statut'    => 'nullable|string|max:50',
-            'particulier_entreprise' => 'required|in:particulier,entreprise',
+            'particulier_entreprise' => 'required|in:particulier,entreprise,navire',
             'entreprise_site_url' => 'nullable|url|max:255',
             'entreprise_reference' => 'nullable|string|max:255',
             'entreprise_numero_tva' => 'nullable|string|max:100',
+            // Champs navire
+            'navire_nom' => 'nullable|string|max:255',
+            'navire_imo' => 'nullable|string|max:50',
+            'navire_commandant' => 'nullable|string|max:255',
+            'navire_email' => 'nullable|email|max:255',
+            'navire_contact' => 'nullable|string|max:50',
+            'navire_agence_sc' => 'nullable|string|max:255',
         ];
 
         $validator = Validator::make($request->all(), $baseRules);
@@ -172,6 +213,10 @@ class DevisController extends Controller
             return isset($input->particulier_entreprise) && $input->particulier_entreprise === 'entreprise';
         });
 
+        $validator->sometimes(['navire_nom','navire_imo','navire_commandant','navire_email','navire_contact','navire_agence_sc'], 'required', function ($input) {
+            return isset($input->particulier_entreprise) && $input->particulier_entreprise === 'navire';
+        });
+
         $validated = $validator->validate();
 
         // Nettoyer les champs non pertinents
@@ -179,9 +224,28 @@ class DevisController extends Controller
             $validated['entreprise_site_url'] = null;
             $validated['entreprise_reference'] = null;
             $validated['entreprise_numero_tva'] = null;
+            $validated['navire_nom'] = null;
+            $validated['navire_imo'] = null;
+            $validated['navire_commandant'] = null;
+            $validated['navire_email'] = null;
+            $validated['navire_contact'] = null;
+            $validated['navire_agence_sc'] = null;
         } else {
             $validated['telephone'] = $validated['telephone'] ?? null;
             $validated['email'] = $validated['email'] ?? null;
+
+            if ($validated['particulier_entreprise'] === 'entreprise') {
+                $validated['navire_nom'] = null;
+                $validated['navire_imo'] = null;
+                $validated['navire_commandant'] = null;
+                $validated['navire_email'] = null;
+                $validated['navire_contact'] = null;
+                $validated['navire_agence_sc'] = null;
+            } elseif ($validated['particulier_entreprise'] === 'navire') {
+                $validated['entreprise_site_url'] = null;
+                $validated['entreprise_reference'] = null;
+                $validated['entreprise_numero_tva'] = null;
+            }
         }
 
         $originalStatus = $devis->statut;

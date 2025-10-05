@@ -34,4 +34,29 @@ return new class extends Migration
     {
         Schema::dropIfExists('users');
     }
+     public function tachesCreees()
+    {
+        return $this->hasMany(Tache::class, 'assigneur_id');
+    }
+
+    // Méthodes utilitaires
+    public function getNomCompletAttribute()
+    {
+        return ($this->prenom ?? '') . ' ' . ($this->name ?? '');
+    }
+
+    public function getTachesEnAttenteCount()
+    {
+        return $this->tachesCreees()->enAttente()->count();
+    }
+
+    public function getTachesEnCoursCount()
+    {
+        return $this->tachesCreees()->enCours()->count();
+    }
+
+    public function getTachesTermineesCount()
+    {
+        return $this->tachesCreees()->terminee()->count();
+    }
 };

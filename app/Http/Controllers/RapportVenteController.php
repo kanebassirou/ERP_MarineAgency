@@ -34,11 +34,11 @@ class RapportVenteController extends Controller
             if (!in_array($periode, ['mois', 'trimestre', 'annee'])) {
                 throw new \InvalidArgumentException("Période non valide: {$periode}");
             }
-            
+
             if (!is_numeric($annee) || $annee < 2000 || $annee > 2100) {
                 throw new \InvalidArgumentException("Année non valide: {$annee}");
             }
-            
+
             if (!is_numeric($mois) || $mois < 1 || $mois > 12) {
                 throw new \InvalidArgumentException("Mois non valide: {$mois}");
             }
@@ -77,7 +77,7 @@ class RapportVenteController extends Controller
             ];
         } catch (\Exception $e) {
             Log::error('Erreur dans RapportVenteController::index: ' . $e->getMessage());
-            
+
             // En cas d'erreur, retourner des données vides
             return [
                 'stats' => [
@@ -330,11 +330,11 @@ class RapportVenteController extends Controller
     {
         try {
             $data = $this->index($request);
-            
+
                 // Vérifier si une erreur est présente dans les données
             if (isset($data['erreur'])) {
                 Log::error('Erreur lors du chargement des rapports: ' . $data['erreur']);
-                
+
                 if ($request->ajax() || $request->wantsJson()) {
                     return response()->json([
                         'success' => false,
@@ -345,7 +345,7 @@ class RapportVenteController extends Controller
             }            // Si c'est une demande d'export, exporter en Excel par défaut
             if ($request->has('export')) {
                 $format = $request->get('format', 'excel'); // 'excel' est maintenant la valeur par défaut
-                
+
                 switch ($format) {
                     case 'pdf':
                         return $this->exportPdf($data);
@@ -361,7 +361,7 @@ class RapportVenteController extends Controller
             return response()->json($data);
         } catch (\Exception $e) {
             Log::error('Exception lors de l\'exportation des rapports: ' . $e->getMessage());
-            
+
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
                     'success' => false,
@@ -369,11 +369,11 @@ class RapportVenteController extends Controller
                     'erreur' => $e->getMessage()
                 ], 500);
             }
-            
+
             throw $e;
         }
     }
-    
+
     /**
      * Exporter les données au format Excel
      */
@@ -383,33 +383,33 @@ class RapportVenteController extends Controller
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Rapport de Ventes');
-        
+
         // En-têtes du document
         $sheet->setCellValue('A1', 'RAPPORT DE VENTES');
         $sheet->mergeCells('A1:G1');
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(16);
         $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-        
+
         // Période
         $periodeLabel = $this->getPeriodeLabel($data);
         $sheet->setCellValue('A2', $periodeLabel);
         $sheet->mergeCells('A2:G2');
         $sheet->getStyle('A2')->getFont()->setBold(true);
-        
+
         // Date de génération
         $sheet->setCellValue('A3', 'Généré le: ' . Carbon::now()->translatedFormat('d F Y à H:i'));
         $sheet->mergeCells('A3:G3');
-        
+
         // Statistiques générales
         $sheet->setCellValue('A5', 'STATISTIQUES GÉNÉRALES');
         $sheet->mergeCells('A5:G5');
         $sheet->getStyle('A5')->getFont()->setBold(true);
         $sheet->getStyle('A5')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('DDDDDD');
-        
+
         $sheet->setCellValue('A6', 'Indicateur');
         $sheet->setCellValue('B6', 'Valeur');
         $sheet->getStyle('A6:B6')->getFont()->setBold(true);
-        
+
         $row = 7;
         $stats = [
             'Nombre total de devis' => $data['stats']['totalDevis'],
@@ -422,45 +422,45 @@ class RapportVenteController extends Controller
             'Services au catalogue' => $data['stats']['servicesCatalogue'] ?? 0,
             'Services vendus' => $data['stats']['servicesVendus'] ?? 0
         ];
-        
+
         foreach ($stats as $label => $value) {
             $sheet->setCellValue('A' . $row, $label);
             $sheet->setCellValue('B' . $row, $value);
             $row++;
         }
-        
+
         // Évolution des ventes
         $row += 2;
         $sheet->setCellValue('A' . $row, 'ÉVOLUTION DES VENTES');
         $sheet->mergeCells('A' . $row . ':G' . $row);
         $sheet->getStyle('A' . $row)->getFont()->setBold(true);
         $sheet->getStyle('A' . $row)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('DDDDDD');
-        
+
         $row++;
         $sheet->setCellValue('A' . $row, 'Mois');
         $sheet->setCellValue('B' . $row, 'Montant (FCFA)');
         $sheet->getStyle('A' . $row . ':B' . $row)->getFont()->setBold(true);
-        
+
         $row++;
         foreach ($data['evolutionVentes'] as $item) {
             $sheet->setCellValue('A' . $row, $item['nom_mois']);
             $sheet->setCellValue('B' . $row, $item['montant']);
             $row++;
         }
-        
+
         // Top clients
         $row += 2;
         $sheet->setCellValue('A' . $row, 'TOP 10 CLIENTS');
         $sheet->mergeCells('A' . $row . ':G' . $row);
         $sheet->getStyle('A' . $row)->getFont()->setBold(true);
         $sheet->getStyle('A' . $row)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('DDDDDD');
-        
+
         $row++;
         $sheet->setCellValue('A' . $row, 'Client');
         $sheet->setCellValue('B' . $row, 'Nombre de Devis');
         $sheet->setCellValue('C' . $row, 'Montant Total (FCFA)');
         $sheet->getStyle('A' . $row . ':C' . $row)->getFont()->setBold(true);
-        
+
         $row++;
         if (isset($data['topClients']) && count($data['topClients']) > 0) {
             foreach ($data['topClients'] as $client) {
@@ -470,20 +470,20 @@ class RapportVenteController extends Controller
                 $row++;
             }
         }
-        
+
         // Répartition par service
         $row += 2;
         $sheet->setCellValue('A' . $row, 'RÉPARTITION PAR SERVICE');
         $sheet->mergeCells('A' . $row . ':G' . $row);
         $sheet->getStyle('A' . $row)->getFont()->setBold(true);
         $sheet->getStyle('A' . $row)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('DDDDDD');
-        
+
         $row++;
         $sheet->setCellValue('A' . $row, 'Service');
         $sheet->setCellValue('B' . $row, 'Nombre de Ventes');
         $sheet->setCellValue('C' . $row, 'Montant Total (FCFA)');
         $sheet->getStyle('A' . $row . ':C' . $row)->getFont()->setBold(true);
-        
+
         $row++;
         if (isset($data['repartitionServices']) && count($data['repartitionServices']) > 0) {
             foreach ($data['repartitionServices'] as $service) {
@@ -493,23 +493,23 @@ class RapportVenteController extends Controller
                 $row++;
             }
         }
-        
+
         // Ajustement automatique de la largeur des colonnes
         foreach (range('A', 'G') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
-        
+
         // Créer le fichier Excel
         $writer = new Xlsx($spreadsheet);
         $fileName = 'rapport_ventes_' . Carbon::now()->format('Y-m-d_His') . '.xlsx';
         $tempFile = tempnam(sys_get_temp_dir(), 'report_');
         $writer->save($tempFile);
-        
+
         return response()->download($tempFile, $fileName, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ])->deleteFileAfterSend(true);
     }
-    
+
     /**
      * Exporter les données au format PDF
      */
@@ -521,15 +521,15 @@ class RapportVenteController extends Controller
             'periodeLabel' => $this->getPeriodeLabel($data),
             'dateGeneration' => Carbon::now()->translatedFormat('d F Y à H:i')
         ];
-        
+
         // Générer le PDF avec la vue
         $pdf = PDF::loadView('rapports.export-pdf', $viewData);
         $pdf->setPaper('a4', 'portrait');
-        
+
         $fileName = 'rapport_ventes_' . Carbon::now()->format('Y-m-d_His') . '.pdf';
         return $pdf->download($fileName);
     }
-    
+
     /**
      * Obtenir le libellé de la période
      */

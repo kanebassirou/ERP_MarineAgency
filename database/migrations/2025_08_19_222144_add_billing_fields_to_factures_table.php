@@ -22,7 +22,7 @@ return new class extends Migration
 
             // Index et contraintes
             $table->foreign('devis_id')->references('id')->on('devis')->onDelete('set null');
-            $table->index(['type', 'statut_facture']);
+            // $table->index(['type', 'statut_facture']);
         });
     }
 

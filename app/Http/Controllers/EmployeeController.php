@@ -63,27 +63,30 @@ class EmployeeController extends Controller
 
     public function edit(User $employee)
     {
-        return view('rh-paie.employee.edit', compact('employee'));
+        $roles = Role::all();
+        return view('rh-paie.employee.edit', compact('employee', 'roles'));
     }
+
 
     public function update(Request $request, User $employee)
     {
         $validated = $request->validate([
-            'matricule' => 'required|unique:employees,matricule,' . $employee->id,
-            'nom' => 'required|string|max:100',
+            'name' => 'required|string|max:100',
             'prenom' => 'required|string|max:100',
-            'email' => 'nullable|email|unique:employees,email,' . $employee->id,
+            'email' => 'nullable|email|unique:users,email,' . $employee->id,
             'telephone' => 'nullable|string|max:50',
             'date_naissance' => 'nullable|date',
             'date_arrivee' => 'required|date',
             'date_depart' => 'nullable|date',
             'salaire_base' => 'nullable|numeric',
             'statut' => 'nullable|boolean',
+            'role' => 'required|string',
         ]);
 
         $validated['statut'] = $request->has('statut');
 
         $employee->update($validated);
+        $employee->syncRoles($validated['role']); // Met à jour le rôle
 
         return redirect()->route('employees.index')->with('success', 'Employé mis à jour avec succès');
     }

@@ -120,14 +120,33 @@
                             </div>
 
                             <div class="row">
-                                <div class="mb-3">
-                                <label for="salaire_base" class="form-label">Salaire de base (FCFA)</label>
-                                <input type="number" step="0.01" name="salaire_base" id="salaire_base"
-                                       class="form-control @error('salaire_base') is-invalid @enderror"
-                                       value="{{ old('salaire_base', $employee->salaire_base) }}">
-                                @error('salaire_base')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                                <div class="mb-3 col-md-6">
+                                    <label for="salaire_base" class="form-label">Salaire de base (FCFA)</label>
+                                    <input type="number" step="0.01" name="salaire_base" id="salaire_base"
+                                           class="form-control @error('salaire_base') is-invalid @enderror"
+                                           value="{{ old('salaire_base', $employee->salaire_base) }}">
+                                    @error('salaire_base')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="role" class="form-label">Rôle *</label>
+                                        <select class="form-select @error('role') is-invalid @enderror" name="role" required>
+                                            <option value="" disabled>-- Sélectionnez un rôle --</option>
+                                            @foreach($roles as $role)
+                                                <option value="{{ $role->name }}"
+                                                    {{ in_array($role->name, $employee->getRoleNames()->toArray()) ? 'selected' : '' }}>
+                                                    {{ $role->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('role')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
                             </div>
 
                             <div class="form-check form-switch mb-3">

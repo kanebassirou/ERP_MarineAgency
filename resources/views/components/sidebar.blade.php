@@ -108,7 +108,7 @@
             </div>
         </li>
 
-
+        
         <a href="{{ route('check.index') }}" class="nav-link text-dark {{ request()->routeIs('chequier.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-receipt me-2"></i> Chequier
         </a>

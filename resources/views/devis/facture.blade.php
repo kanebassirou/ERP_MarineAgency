@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Facture Proformat {{ $devis->numero }}</title>
+    <title>{{ __('invoice.invoice_title') }} {{ $devis->numero }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
     <style>
@@ -129,6 +129,10 @@
 </head>
 <body>
 @php
+    $lang = request('lang', 'en');
+    app()->setLocale($lang);
+@endphp
+@php
     // Calculs pour multiples services
     $sousTotal = 0;
     $totalRemise = 0;
@@ -179,10 +183,12 @@
 
 <div class="row mb-4 no-print">
     <div class="col-12 d-flex justify-content-between align-items-center">
-        <a href="{{ route('vent-module') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Retour aux devis</a>
+        <a href="{{ route('vent-module') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> {{ __('invoice.back_to_quotes') }}</a>
         <div>
-            <button onclick="window.print()" class="btn btn-primary me-2"><i class="bi bi-printer"></i> Imprimer</button>
-            <a href="{{ route('devis.edit', $devis->id) }}" class="btn btn-warning"><i class="bi bi-pencil"></i> Modifier le devis</a>
+            <a href="?lang=en" class="btn btn-outline-secondary me-2">EN</a>
+            <a href="?lang=fr" class="btn btn-outline-secondary me-2">FR</a>
+            <button onclick="window.print()" class="btn btn-primary me-2"><i class="bi bi-printer"></i> {{ __('invoice.print') }}</button>
+            <a href="{{ route('devis.edit', $devis->id) }}" class="btn btn-warning"><i class="bi bi-pencil"></i> {{ __('invoice.edit_quote') }}</a>
         </div>
     </div>
 </div>
@@ -196,21 +202,21 @@
                 <div class="company-title">Marine<br>Intelligency<br>& Trade</div>
             </div>
             <div class="invoice-title-section">
-                <div style="font-size: 18px; font-weight: bold; text-transform: uppercase;">Facture Standard</div>
+                <div style="font-size: 18px; font-weight: bold; text-transform: uppercase;">{{ __('invoice.invoice_title') }}</div>
                 <div class="invoice-number" style="font-size: 14px;">
-                    <strong>N° Devis</strong> :
+                    <strong>{{ __('invoice.quote_number') }}</strong> :
                     <span style="color:#fff; background:#0d6efd; padding:1px 6px; border-radius:3px;">{{ $devis->numero }}</span>
                 </div>
             </div>
         </div>
         <div class="services-banner">
-            EXPERTISE - CONTROL - INSPECTION<br>
-            - Recognized Security Organism -<br>
-            Marine Policy & Governance Consultancy
+            {{ __('invoice.banner_line1') }}<br>
+            {{ __('invoice.banner_line2') }}<br>
+            {{ __('invoice.banner_line3') }}
         </div>
         <div class="contact-info">
-            Port Area – facing Port the Office of Lomé Office<br>
-            Lomé, 09 Po Box: 9081 Phone: (228) 9056-0797 / 9087 – 8797 email: infos@marine-intelligency.com; www.marine-intelligency.com
+            {{ __('invoice.contact_line1') }}<br>
+            {{ __('invoice.contact_line2') }}
         </div>
     </div>
 
@@ -219,74 +225,74 @@
         <div class="client-info-row">
             <div class="client-left">
                 <h6 style="color: #20b2aa; font-weight: bold; margin-bottom: 15px; font-size: 12px; border-bottom: 2px solid #20b2aa; padding-bottom: 5px;">
-                    <i class="bi bi-person-circle"></i> Informations Client
+                    <i class="bi bi-person-circle"></i> {{ __('invoice.client_info') }}
                 </h6>
                 <div class="field-row">
-                    <span class="field-label">Type:</span>
+                    <span class="field-label">{{ __('invoice.type') }}:</span>
                     <span>{{ ucfirst($devis->particulier_entreprise ?? 'particulier') }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Nom:</span>
+                    <span class="field-label">{{ __('invoice.name') }}:</span>
                     <span style="font-weight: 600; color: #2c3e50;">{{ $devis->client }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Email:</span>
-                    <span style="color: #3498db;">{{ $devis->email ?? 'Non renseigné' }}</span>
+                    <span class="field-label">{{ __('invoice.email') }}:</span>
+                    <span style="color: #3498db;">{{ $devis->email ?? __('invoice.not_provided') }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Téléphone:</span>
-                    <span>{{ $devis->telephone ?? 'Non renseigné' }}</span>
+                    <span class="field-label">{{ __('invoice.phone') }}:</span>
+                    <span>{{ $devis->telephone ?? __('invoice.not_provided') }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Adresse:</span>
-                    <span>{{ $devis->adress ?? 'Non renseignée' }}</span>
+                    <span class="field-label">{{ __('invoice.address') }}:</span>
+                    <span>{{ $devis->adress ?? __('invoice.not_provided') }}</span>
                 </div>
                 @if(isset($devis->particulier_entreprise) && $devis->particulier_entreprise === 'entreprise')
                     <div class="field-row">
-                        <span class="field-label">Site entreprise:</span>
-                        <span>{{ $devis->entreprise_site_url ?? 'Non renseigné' }}</span>
+                        <span class="field-label">{{ __('invoice.company_site') }}:</span>
+                        <span>{{ $devis->entreprise_site_url ?? __('invoice.not_provided') }}</span>
                     </div>
                     <div class="field-row">
-                        <span class="field-label">Référence entreprise:</span>
-                        <span>{{ $devis->entreprise_reference ?? 'Non renseigné' }}</span>
+                        <span class="field-label">{{ __('invoice.company_ref') }}:</span>
+                        <span>{{ $devis->entreprise_reference ?? __('invoice.not_provided') }}</span>
                     </div>
                     <div class="field-row">
-                        <span class="field-label">Numéro TVA:</span>
-                        <span>{{ $devis->entreprise_numero_tva ?? 'Non renseigné' }}</span>
+                        <span class="field-label">{{ __('invoice.vat_number') }}:</span>
+                        <span>{{ $devis->entreprise_numero_tva ?? __('invoice.not_provided') }}</span>
                     </div>
                 @endif
             </div>
             <div class="client-right">
                 <h6 style="color: #20b2aa; font-weight: bold; margin-bottom: 15px; font-size: 12px; border-bottom: 2px solid #20b2aa; padding-bottom: 5px;">
-                    <i class="bi bi-file-earmark-text"></i> Informations Devis
+                    <i class="bi bi-file-earmark-text"></i> {{ __('invoice.invoice_info') }}
                 </h6>
                 <div class="field-row">
-                    <span class="field-label">N° Devis:</span>
+                    <span class="field-label">{{ __('invoice.quote_number') }}:</span>
                     <span style="font-weight: 600; color: #e74c3c;">{{ $devis->numero }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Date de validité:</span>
+                    <span class="field-label">{{ __('invoice.valid_until') }}:</span>
                     <span>{{ date('d/m/Y', strtotime($devis->date)) }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Statut:</span>
+                    <span class="field-label">{{ __('invoice.status') }}:</span>
                     <span style="background: #808e9b; color: white; padding: 2px 8px; border-radius: 4px; font-size: 9px; font-weight: bold;">{{ $devis->statut }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Date de création:</span>
+                    <span class="field-label">{{ __('invoice.created_at') }}:</span>
                     <span>{{ \Carbon\Carbon::parse($devis->created_at)->format('d/m/Y') }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Date de validation:</span>
+                    <span class="field-label">{{ __('invoice.invoice_date') }}</span>
                     <span>{{ \Carbon\Carbon::now()->format('d/m/Y') }}</span>
                 </div>
                 <div class="field-row">
-                    <span class="field-label">Devise:</span>
+                    <span class="field-label">{{ __('invoice.currency') }}:</span>
                     <span style="font-weight: 600;">{{ $devis->devise ?? 'FCFA' }}</span>
                 </div>
                 @if(!empty($devis->description))
                 <div class="field-row">
-                    <span class="field-label">Réf./Objet:</span>
+                    <span class="field-label">{{ __('invoice.subject') }}:</span>
                     <span style="font-style: italic;">{{ $devis->description }}</span>
                 </div>
                 @endif
@@ -298,12 +304,12 @@
     <div class="order-table">
         <div class="order-header">
             <div class="order-row">
-                <div class="order-cell date-cell">P.O. DATE</div>
-                <div class="order-cell req-cell">REQUISITIONER</div>
-                <div class="order-cell exec-cell">DATE EXC.</div>
-                <div class="order-cell ship-cell">SHIPPING DATE</div>
-                <div class="order-cell terms-cell">TERMS</div>
-                <div class="order-cell currency-cell">Currency / Monnaie</div>
+                <div class="order-cell date-cell">{{ __('invoice.po_date') }}</div>
+                <div class="order-cell req-cell">{{ __('invoice.requisitioner') }}</div>
+                <div class="order-cell exec-cell">{{ __('invoice.exec_date') }}</div>
+                <div class="order-cell ship-cell">{{ __('invoice.shipping_date') }}</div>
+                <div class="order-cell terms-cell">{{ __('invoice.terms') }}</div>
+                <div class="order-cell currency-cell">{{ __('invoice.currency_label') }}</div>
             </div>
         </div>
         <div class="order-row">
@@ -311,8 +317,8 @@
             <div class="order-cell req-cell">{{ $devis->client }}</div>
             <div class="order-cell exec-cell"></div>
             <div class="order-cell ship-cell">{{ \Carbon\Carbon::parse($devis->created_at)->format('d/m/Y') }}</div>
-            <div class="order-cell terms-cell">-</div>
-            <div class="order-cell currency-cell">Euros (1€) = 656,957 XoF = 0,975 USD</div>
+            <div class="order-cell terms-cell">{{ __('invoice.terms_value') }}</div>
+            <div class="order-cell currency-cell">{{ __('invoice.currency_line', ['devise' => ($devis->devise ?? 'XOF')]) }}</div>
         </div>
     </div>
 
@@ -320,11 +326,11 @@
     <table class="services-table">
         <thead>
             <tr>
-                <th style="width: 8%;">N°</th>
-                <th style="width: 8%;">QTY</th>
-                <th style="width: 54%;">DESCRIPTION</th>
-                <th style="width: 15%;">UNIT PRICE<br>(FCFA)</th>
-                <th style="width: 15%;">TOTAL (FCFA)</th>
+                <th style="width: 8%;">{{ __('invoice.col_no') }}</th>
+                <th style="width: 8%;">{{ __('invoice.col_qty') }}</th>
+                <th style="width: 54%;">{{ __('invoice.col_desc') }}</th>
+                <th style="width: 15%;">{{ __('invoice.col_unit_price') }}</th>
+                <th style="width: 15%;">{{ __('invoice.col_total') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -348,7 +354,7 @@
                 @endforeach
             @else
                 <tr>
-                    <td colspan="5" style="text-align: center;">Aucun service lié à ce devis.</td>
+                    <td colspan="5" style="text-align: center;">{{ __('invoice.no_services') }}</td>
                 </tr>
             @endif
         </tbody>
@@ -359,21 +365,21 @@
         <div class="empty-space"></div>
         <table class="totals-table">
             <tr>
-                <td class="total-label">Total</td>
+                <td class="total-label">{{ __('invoice.total') }}</td>
                 <td class="total-value">{{ number_format($sousTotal, 2, ',', ' ') }} FCFA</td>
             </tr>
             <tr>
-                <td class="total-label">VAT</td>
+                <td class="total-label">{{ __('invoice.vat') }}</td>
                 <td class="total-percent">{{ $tvaPct }}%</td>
                 <td class="total-value">{{ number_format($montantTVA, 2, ',', ' ') }} FCFA</td>
             </tr>
             <tr>
-                <td class="total-label">TF</td>
-                <td class="total-percent">N/A</td>
+                <td class="total-label">{{ __('invoice.ir') }}</td>
+                <td class="total-percent">-</td>
                 <td class="total-value">0,00</td>
             </tr>
             <tr class="final-total-row">
-                <td class="total-label">TOTAL GENERAL TVAT</td>
+                <td class="total-label">{{ __('invoice.total_general_tvat') }}</td>
                 <td class="total-percent">HT + TVA</td>
                 <td class="total-value">{{ number_format($totalTTC, 2, ',', ' ') }} FCFA</td>
             </tr>
@@ -382,29 +388,29 @@
 
     <!-- Amount in Words -->
     <div class="amount-words">
-        <strong>Total Amount:</strong> {{ strtoupper(nombreEnLettresFR((int)round($totalTTC))) }} ( {{ number_format($totalTTC, 0, ',', ' ') }} ) Francs CFA
+        <strong>{{ __('invoice.total_amount_words') }}</strong> {{ strtoupper(nombreEnLettresFR((int)round($totalTTC))) }} ( {{ number_format($totalTTC, 0, ',', ' ') }} ) Francs CFA
     </div>
 
     <!-- Notes and Bank Information -->
     <div class="notes-section">
-        <div><strong>Nota:</strong></div>
-        <div>1.- 70% = prefunding, 30% = balance after job completion</div>
-        <div>2.- All other charges at shipowner care</div>
-        <br>
-        <div>3.- NIF: 1001722163 RCCM : TG-LFW1-2020-B13-00102</div>
-        <div class="bank-highlight"> VEUILLEZ PAYER PAR VIREMENT BANCAIRE SUR LE COMPTE: </div>
+    <div><strong>{{ __('invoice.note_title') }}</strong></div>
+    <div>{{ __('invoice.note_line1') }}</div>
+    <div>{{ __('invoice.note_line2') }}</div>
+    <br>
+    <div>{{ __('invoice.note_line3') }}</div>
+    <div class="bank-highlight">{{ __('invoice.bank_highlight') }}</div>
         <div class="bank-details">
             <div class="bank-left">
-                <div><strong>BANK NAME:</strong> BSIC TOGO</div>
-                <div><strong>CODE BANK:</strong> TG133</div>
-                <div><strong>SWIFT code:</strong> QRBTGTG</div>
-                <div><strong>Code Guichet:</strong> 01001</div>
-                <div><strong>Bank Account Num:</strong> 78574400501 &nbsp;&nbsp;&nbsp; <strong>RIB:</strong> 60</div>
-                <div><strong>Code IBAN:</strong> TG53TG1160100707857440050192</div>
+                <div><strong>{{ __('invoice.bank_name') }}</strong> BSIC TOGO</div>
+                <div><strong>{{ __('invoice.bank_code') }}</strong> TG133</div>
+                <div><strong>{{ __('invoice.swift_code') }}</strong> QRBTGTG</div>
+                <div><strong>{{ __('invoice.branch_code') }}</strong> 01001</div>
+                <div><strong>{{ __('invoice.account_num') }}</strong> 78574400501 &nbsp;&nbsp;&nbsp; <strong>{{ __('invoice.rib') }}</strong> 60</div>
+                <div><strong>{{ __('invoice.iban') }}</strong> TG53TG1160100707857440050192</div>
             </div>
             <div class="bank-right">
                 <div style="height: 80px;"></div>
-                    <small>Date, Signature et Cachet</small>
+                    <small>{{ __('invoice.date_signature_stamp') }}</small>
                 </div>
             </div>
         </div>

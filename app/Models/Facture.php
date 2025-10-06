@@ -423,30 +423,59 @@ class Facture extends Model
 
         static::creating(function ($facture) {
             if (empty($facture->numero_facture)) {
-                $prefix = match($facture->type) {
-                    self::TYPE_PRO_FORMA => 'PF',
-                    self::TYPE_AVEC_TVA => 'FTV',
-                    self::TYPE_SANS_TVA => 'FST',
-                    default => 'FAC'
+                // Génération du numéro au format: INV-{codeType}-{MMM}-{YYY}/MIT-{YYYY}
+                // Exemple: INV-N-047-160/MIT-2025
+                $typeCode = match($facture->type) {
+                    self::TYPE_PRO_FORMA => 'P',    // Pro Forma
+                    self::TYPE_AVEC_TVA => 'N',     // Normal (Avec TVA)
+                    self::TYPE_SANS_TVA => 'S',     // Sans TVA
+                    self::TYPE_AVOIR => 'A',        // Avoir
+                    default => 'N'
                 };
 
-                // Utiliser une transaction et lock pour Ã©viter les doublons en concurrence
-                $numero = DB::transaction(function () use ($prefix) {
-                    // Verrouiller la table pour la lecture du dernier numÃ©ro
-                    $last = DB::table('factures')
-                              ->where('numero_facture', 'like', $prefix . '%')
-                              ->orderBy('numero_facture', 'desc')
-                              ->lockForUpdate()
-                              ->first();
+                $now = now();
+                $year = (int) $now->year;
+                $month = (int) $now->month;
 
-                    $lastNumber = 0;
-                    if ($last && !empty($last->numero_facture)) {
-                        // Extraire la partie numÃ©rique
-                        $lastNumber = (int) substr($last->numero_facture, strlen($prefix));
+                $numero = DB::transaction(function () use ($facture, $typeCode, $year, $month) {
+                    // Verrouiller les lignes pertinentes pour éviter les collisions
+                    // Compteur mensuel (par type et mois)
+                    $lastMonthly = DB::table('factures')
+                        ->where('type', $facture->type)
+                        ->whereYear('created_at', $year)
+                        ->whereMonth('created_at', $month)
+                        ->orderByDesc('id')
+                        ->lockForUpdate()
+                        ->first();
+
+                    $monthlySeq = 0;
+                    if ($lastMonthly && !empty($lastMonthly->numero_facture)) {
+                        // Essayer d'extraire la première séquence (MMM)
+                        if (preg_match('/^INV-[A-Z] ?-(\d{3})-\d{3}\/MIT-\d{4}$/', (string) $lastMonthly->numero_facture, $m)) {
+                            $monthlySeq = (int) $m[1];
+                        }
                     }
 
-                    // IncrÃ©menter et formater
-                    return $prefix . str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+                    // Compteur annuel (par type et année)
+                    $lastYearly = DB::table('factures')
+                        ->where('type', $facture->type)
+                        ->whereYear('created_at', $year)
+                        ->orderByDesc('id')
+                        ->lockForUpdate()
+                        ->first();
+
+                    $yearlySeq = 0;
+                    if ($lastYearly && !empty($lastYearly->numero_facture)) {
+                        if (preg_match('/^INV-[A-Z] ?-\d{3}-(\d{3})\/MIT-\d{4}$/', (string) $lastYearly->numero_facture, $m2)) {
+                            $yearlySeq = (int) $m2[1];
+                        }
+                    }
+
+                    $monthlySeq++;
+                    $yearlySeq++;
+
+                    $num = sprintf('INV-%s-%03d-%03d/MIT-%d', $typeCode, $monthlySeq, $yearlySeq, $year);
+                    return $num;
                 });
 
                 $facture->numero_facture = $numero;

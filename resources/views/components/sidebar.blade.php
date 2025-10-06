@@ -108,7 +108,7 @@
             </div>
         </li>
 
-
+        
         <a href="{{ route('check.index') }}" class="nav-link text-dark {{ request()->routeIs('chequier.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-receipt me-2"></i> Chequier
         </a>
@@ -154,6 +154,18 @@
                         <a href="{{ route('leave.admin.index') }}"
                            class="nav-link text-dark {{ request()->routeIs('leave.admin.*') ? 'active' : '' }}">
                             <i class="bi bi-card-list me-2"></i> Demande de congé
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('role.index') }}"
+                           class="nav-link text-dark {{ request()->routeIs('leave.admin.*') ? 'active' : '' }}">
+                            <i class="bi bi-card-list me-2"></i> Rôles
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('permission.index') }}"
+                           class="nav-link text-dark {{ request()->routeIs('leave.admin.*') ? 'active' : '' }}">
+                            <i class="bi bi-card-list me-2"></i> Permission
                         </a>
                     </li>
                 </ul>

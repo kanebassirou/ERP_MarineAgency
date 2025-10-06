@@ -7,7 +7,9 @@ use App\Http\Controllers\ContractController;
 use App\Http\Controllers\ContractTypeController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeavesController;
-use Illuminate\Support\Facades\Route; 
+use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\RoleController;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DevisController;
@@ -743,6 +745,20 @@ Route::prefix('account')->group(function () {
 
 
 });
+
+
+
+Route::get('/roles', [RoleController::class, 'index'])->name('role.index');
+Route::post('/roles/store', [RoleController::class, 'store'])->name('role.store');
+Route::put('/roles/update/{id}', [RoleController::class, 'update'])->name('role.update');
+Route::delete('/roles/delete/{id}', [RoleController::class, 'destroy'])->name('role.destroy');
+Route::post('/roles/{id}/permissions', [RoleController::class, 'assignPermissions'])->name('role.assignPermissions');
+
+Route::get('/permissions', [PermissionController::class, 'index'])->name('permission.index');
+Route::post('/permissions/store', [PermissionController::class, 'store'])->name('permission.store');
+Route::post('/permissions/update/{id}', [PermissionController::class, 'update'])->name('permission.update');
+Route::delete('/permissions/delete/{id}', [PermissionController::class, 'destroy'])->name('permission.destroy');
+
 
 
 require __DIR__ . '/auth.php';

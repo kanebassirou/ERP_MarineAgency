@@ -332,32 +332,76 @@
 </head>
 
 <body>
-    <!-- Global Header -->
+    <!-- Global Header (with logo) -->
     <header class="dompdf-header">
-        <div class="company-info">
-            <div class="company-name">Marine Intelligence & Trade</div>
-            <div class="company-tagline">
-                Zone portuaire, Port Franc,<br />Face à la DG du P.A.L.,
-                09 BP 9081
-            </div>
-            <div class="company-details">
-                <strong>Tél :</strong> (228) 22277777 / 90878797<br />
-                <strong>Email :</strong> infos@marine-intelligency.com
-                <strong>Site web</strong><br />
-                : www.marine-intelligency.com <em>Insourcé</em> -<br />
-                <em>Satisfaire - Progresser</em>
-            </div>
-        </div>
+        @php
+            // Path to logo in public/images
+            $logoFile = public_path('images/logoMarineAgence.jpg');
+            $logoUrl = null;
+            $logoData = null;
 
-        <div class="report-info">
-            <div class="report-box">
-                <div class="report-title">
-                    Rapport° : SOF/011-057/25/MIT
-                </div>
-                <div style="font-size: 9px">Page <span class="pagenum"></span></div>
-            </div>
-            <div class="location-info">Lomé,</div>
-        </div>
+            if (file_exists($logoFile) && is_readable($logoFile)) {
+                // Create a file:// URL with forward slashes (Dompdf prefers forward slashes)
+                $logoUrl = 'file:///' . str_replace('\\', '/', $logoFile);
+
+                // Also prepare a base64 fallback in case Dompdf can't load the file:// URL
+                try {
+                    $contents = file_get_contents($logoFile);
+                    if ($contents !== false) {
+                        $ext = strtolower(pathinfo($logoFile, PATHINFO_EXTENSION));
+                        $mime = in_array($ext, ['jpg','jpeg']) ? 'image/jpeg' : 'image/png';
+                        $logoData = 'data:' . $mime . ';base64,' . base64_encode($contents);
+                    }
+                } catch (\Throwable $e) {
+                    // ignore, fallback handled below
+                }
+            }
+        @endphp
+
+        <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+            <tr>
+                <td style="width:90px; vertical-align:top; padding-right:8px;">
+                    {{-- Prefer base64 data URI because Dompdf reliably renders embedded data URIs; fallback to file:// URL if needed. --}}
+                    @if(!empty($logoData))
+                        <!-- DEBUG: using embedded base64 logo -->
+                        <img src="{{ $logoData }}" alt="Logo" style="height:64px; display:block;" />
+                    @elseif(!empty($logoUrl))
+                        <!-- DEBUG: using file URL logo -->
+                        <img src="{{ $logoUrl }}" alt="Logo" style="height:64px; display:block;" />
+                    @else
+                        <!-- DEBUG: no logo available -->
+                        <div style="height:64px; display:block;"></div>
+                    @endif
+                </td>
+                <td style="vertical-align:top;">
+                    <div class="company-info" style="width:100%; display:inline-block;">
+                        <div class="company-name">Marine Intelligence & Trade</div>
+                        <div class="company-tagline">
+                            Zone portuaire, Port Franc,<br />Face à la DG du P.A.L.,
+                            09 BP 9081
+                        </div>
+                        <div class="company-details">
+                            <strong>Tél :</strong> (228) 22277777 / 90878797<br />
+                            <strong>Email :</strong> infos@marine-intelligency.com
+                            <strong>Site web</strong><br />
+                            : www.marine-intelligency.com <em>Insourcé</em> -<br />
+                            <em>Satisfaire - Progresser</em>
+                        </div>
+                    </div>
+                </td>
+                <td style="width:350px; vertical-align:top; text-align:right;">
+                    <div class="report-info">
+                        <div class="report-box">
+                            <div class="report-title">
+                                Rapport° : SOF/011-057/25/MIT
+                            </div>
+                            <div style="font-size: 9px">Page <span class="pagenum"></span></div>
+                        </div>
+                        <div class="location-info">Lomé,</div>
+                    </div>
+                </td>
+            </tr>
+        </table>
     </header>
 
     <!-- Global Footer -->
@@ -526,126 +570,102 @@
             <div style="margin-top: 24px; margin-bottom: 8px; font-size: 15px; font-weight: bold; color: #0066cc;">
                 {{ $dateLabel }}
             </div>
-            @foreach ($items as $entry)
-                @if ($entry['type'] === 'horaire')
-                    {{-- FICHE HORAIRE --}}
-                    <div class="schedule-section">
-                        <div class="schedule-title">FICHE HORAIRE</div>
-                        <div class="schedule-date">
-                            {{ \Carbon\Carbon::parse($entry['model']->date)->format('d/m/Y') }}
-                            @if ($entry['model']->time)
-                                à {{ $entry['model']->time }}
-                            @endif
-                        </div>
+            @php
+                // Separate items by type for this date so we can print the section title once
+                $horaireItems = array_filter($items, function ($e) { return $e['type'] === 'horaire'; });
+                $dailyItems = array_filter($items, function ($e) { return $e['type'] === 'daily'; });
+                $obsItems = array_filter($items, function ($e) { return $e['type'] === 'observation'; });
+            @endphp
+
+            {{-- FICHE HORAIRE (once per date) --}}
+            @if(count($horaireItems) > 0)
+                <div class="schedule-section">
+                    <div class="schedule-title">FICHE HORAIRE</div>
+                    <div class="schedule-date">{{ $dateLabel }}</div>
+
+                    @foreach($horaireItems as $entry)
                         <div class="schedule-entry">
                             <span class="time-bold">{{ $entry['model']->time }}</span>
                             : {{ $entry['model']->getFormattedTypeAttribute() }} - {{ $entry['model']->description }}
                             @if ($entry['model']->location)
-                                <br><span style="font-size:9px;color:#555;">Lieu :
-                                    {{ $entry['model']->location }}</span>
+                                <br><span style="font-size:9px;color:#555;">Lieu : {{ $entry['model']->location }}</span>
                             @endif
                             @if ($entry['model']->remarks)
-                                <br><span style="font-size:9px;color:#555;">Remarques :
-                                    {{ $entry['model']->remarks }}</span>
+                                <br><span style="font-size:9px;color:#555;">Remarques : {{ $entry['model']->remarks }}</span>
                             @endif
                         </div>
-                    </div>
-                @elseif($entry['type'] === 'daily')
-                    {{-- ETAT JOURNALIER --}}
-                    <div class="daily-status-section">
-                        <div class="daily-status-title">
-                            ÉTAT JOURNALIER POUR LES DERNIÈRES 24 HEURES le
-                            {{ \Carbon\Carbon::parse($entry['model']->report_date)->format('d/m/Y') }}
-                        </div>
+                    @endforeach
+                </div>
+            @endif
+
+            {{-- ETAT JOURNALIER (once per date) --}}
+            @if(count($dailyItems) > 0)
+                <div class="daily-status-section">
+                    <div class="daily-status-title">ÉTAT JOURNALIER POUR LES DERNIÈRES 24 HEURES - {{ $dateLabel }}</div>
+
+                    @foreach($dailyItems as $entry)
                         <div class="manifest-section">
-                            <div class="manifest-title">
-                                QUANTITÉ FAISANT L'OBJET D'UN MANIFESTAT
-                            </div>
+                            <div class="manifest-title">QUANTITÉ FAISANT L'OBJET D'UN MANIFESTAT</div>
                             <div class="quantity-line">
                                 Total : {{ number_format($entry['model']->new_cumulative_sacks, 0, '.', ' ') }} sacs
                                 ({{ number_format($entry['model']->new_cumulative_weight, 3, '.', ' ') }} MT)
                             </div>
                             <div class="total-line">
-                                • Sacs de 25 kg :
-                                {{ number_format($entry['model']->details->where('bag_type', '25')->sum('sacks'), 0, '.', ' ') }}
-                                sacs
-                                ({{ number_format($entry['model']->details->where('bag_type', '25')->sum('weight'), 3, '.', ' ') }}
-                                MT)
+                                • Sacs de 25 kg : {{ number_format($entry['model']->details->where('bag_type', '25')->sum('sacks'), 0, '.', ' ') }} sacs
+                                ({{ number_format($entry['model']->details->where('bag_type', '25')->sum('weight'), 3, '.', ' ') }} MT)
                             </div>
                             <div class="total-line">
-                                • Sacs de 50 kg :
-                                {{ number_format($entry['model']->details->where('bag_type', '50')->sum('sacks'), 0, '.', ' ') }}
-                                sacs
-                                ({{ number_format($entry['model']->details->where('bag_type', '50')->sum('weight'), 3, '.', ' ') }}
-                                MT)
+                                • Sacs de 50 kg : {{ number_format($entry['model']->details->where('bag_type', '50')->sum('sacks'), 0, '.', ' ') }} sacs
+                                ({{ number_format($entry['model']->details->where('bag_type', '50')->sum('weight'), 3, '.', ' ') }} MT)
                             </div>
                         </div>
                         <div class="section-subtitle">DÉCHARGEMENT QUOTIDIEN</div>
                         <div class="cargo-detail">
-                            • Sacs de 25 kg :
-                            {{ number_format($entry['model']->dischargedDetails->where('bag_type', '25')->sum('sacks'), 0, '.', ' ') }}
-                            sacs
-                            ({{ number_format($entry['model']->dischargedDetails->where('bag_type', '25')->sum('weight'), 3, '.', ' ') }}
-                            MT)
+                            • Sacs de 25 kg : {{ number_format($entry['model']->dischargedDetails->where('bag_type', '25')->sum('sacks'), 0, '.', ' ') }} sacs
+                            ({{ number_format($entry['model']->dischargedDetails->where('bag_type', '25')->sum('weight'), 3, '.', ' ') }} MT)
                         </div>
                         <div class="cargo-detail">
-                            • Sacs de 50 kg :
-                            {{ number_format($entry['model']->dischargedDetails->where('bag_type', '50')->sum('sacks'), 0, '.', ' ') }}
-                            sacs
-                            ({{ number_format($entry['model']->dischargedDetails->where('bag_type', '50')->sum('weight'), 3, '.', ' ') }}
-                            MT)
+                            • Sacs de 50 kg : {{ number_format($entry['model']->dischargedDetails->where('bag_type', '50')->sum('sacks'), 0, '.', ' ') }} sacs
+                            ({{ number_format($entry['model']->dischargedDetails->where('bag_type', '50')->sum('weight'), 3, '.', ' ') }} MT)
                         </div>
                         <div class="cargo-detail">
                             • <span class="text-bold">Total journalier déchargé (TDD) :</span>
-                            {{ number_format($entry['model']->total_discharged_sacks, 0, '.', ' ') }}
-                            sacs ({{ number_format($entry['model']->total_discharged_weight, 3, '.', ' ') }} MT)
+                            {{ number_format($entry['model']->total_discharged_sacks, 0, '.', ' ') }} sacs ({{ number_format($entry['model']->total_discharged_weight, 3, '.', ' ') }} MT)
                         </div>
                         <div class="cargo-detail">
-                            • Total décharge précédent :
-                            {{ number_format($entry['model']->previous_cumulative_sacks, 0, '.', ' ') }}
-                            sacs ({{ number_format($entry['model']->previous_cumulative_weight, 3, '.', ' ') }} MT)
+                            • Total décharge précédent : {{ number_format($entry['model']->previous_cumulative_sacks, 0, '.', ' ') }} sacs ({{ number_format($entry['model']->previous_cumulative_weight, 3, '.', ' ') }} MT)
                         </div>
                         <div class="cargo-detail">
-                            • <span class="text-bold">Cumul à ce jour :</span>
-                            {{ number_format($entry['model']->new_cumulative_sacks, 0, '.', ' ') }}
-                            sacs ({{ number_format($entry['model']->new_cumulative_weight, 3, '.', ' ') }} MT)
+                            • <span class="text-bold">Cumul à ce jour :</span> {{ number_format($entry['model']->new_cumulative_sacks, 0, '.', ' ') }} sacs ({{ number_format($entry['model']->new_cumulative_weight, 3, '.', ' ') }} MT)
                         </div>
                         <div class="section-subtitle">RESTANT À BORD (ROB)</div>
                         <div class="cargo-detail">
-                            • Total restant :
-                            {{ number_format($entry['model']->total_remaining_sacks, 0, '.', ' ') }}
-                            sacs ({{ number_format($entry['model']->total_remaining_weight, 3, '.', ' ') }} MT)
+                            • Total restant : {{ number_format($entry['model']->total_remaining_sacks, 0, '.', ' ') }} sacs ({{ number_format($entry['model']->total_remaining_weight, 3, '.', ' ') }} MT)
                         </div>
                         <div class="cargo-detail">
-                            • Sacs de 25 kg :
-                            {{ number_format($entry['model']->remainingDetails->where('bag_type', '25')->sum('sacks'), 0, '.', ' ') }}
-                            sacs
-                            ({{ number_format($entry['model']->remainingDetails->where('bag_type', '25')->sum('weight'), 3, '.', ' ') }}
-                            MT)
+                            • Sacs de 25 kg : {{ number_format($entry['model']->remainingDetails->where('bag_type', '25')->sum('sacks'), 0, '.', ' ') }} sacs ({{ number_format($entry['model']->remainingDetails->where('bag_type', '25')->sum('weight'), 3, '.', ' ') }} MT)
                         </div>
                         <div class="cargo-detail">
-                            • Sacs de 50 kg :
-                            {{ number_format($entry['model']->remainingDetails->where('bag_type', '50')->sum('sacks'), 0, '.', ' ') }}
-                            sacs
-                            ({{ number_format($entry['model']->remainingDetails->where('bag_type', '50')->sum('weight'), 3, '.', ' ') }}
-                            MT)
+                            • Sacs de 50 kg : {{ number_format($entry['model']->remainingDetails->where('bag_type', '50')->sum('sacks'), 0, '.', ' ') }} sacs ({{ number_format($entry['model']->remainingDetails->where('bag_type', '50')->sum('weight'), 3, '.', ' ') }} MT)
                         </div>
-                    </div>
-                @elseif($entry['type'] === 'observation')
-                    {{-- OBSERVATION --}}
-                    <div class="observations-section">
-                        <div class="observations-title">
-                            OBSERVATIONS/REMARQUES OPERATIONNELLES :
-                        </div>
+                    @endforeach
+                </div>
+            @endif
+
+            {{-- OBSERVATIONS (once per date) --}}
+            @if(count($obsItems) > 0)
+                <div class="observations-section">
+                    <div class="observations-title">OBSERVATIONS/REMARQUES OPERATIONNELLES :</div>
+                    @foreach($obsItems as $entry)
                         <div class="observation-item">
                             - {{ $entry['model']->getFormattedDateTimeAttribute() }} :
                             <span class="text-bold">{{ $entry['model']->title }}</span>
                             <br>
                             {{ $entry['model']->description }}
                         </div>
-                    </div>
-                @endif
-            @endforeach
+                    @endforeach
+                </div>
+            @endif
         @endforeach
     </div>
 </body>

@@ -25,6 +25,7 @@ class User extends Authenticatable
         'date_depart',
         'salaire_base',
         'statut',
+        'role',
     ];
 
     protected $hidden = [

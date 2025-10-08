@@ -92,11 +92,9 @@
                         Liste des Factures
                     </h4>
                     <div class="btn-group">
-                        <a href="{{ route('factures.create') }}" class="btn btn-primary">
-                            <i class="bi bi-plus-circle"></i> Nouvelle Facture
-                        </a>
+
                         <a href="{{ route('vent-module') }}" class="btn btn-success">
-                            <i class="bi bi-receipt"></i> Depuis Devis
+                            <i class="bi bi-receipt"></i> Nouvelle Facture Depuis Devis
                         </a>
                     </div>
                 </div>

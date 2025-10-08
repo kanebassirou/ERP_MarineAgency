@@ -8,8 +8,8 @@
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
         @page {
-            margin: 1.2cm;
-            size: A4;
+            size: A4 portrait;
+            margin: 15mm 12mm 18mm 12mm; /* marges harmonisées pour éviter rognage */
         }
 
         * {
@@ -41,6 +41,7 @@
             justify-content: space-between;
             align-items: flex-start;
             max-width: 100%;
+            gap: 1.5rem;
         }
 
         .company-section {
@@ -247,6 +248,8 @@
         .items-table {
             width: 100%;
             border-collapse: collapse;
+            table-layout: fixed; /* stabilité largeurs pour impression */
+            word-wrap: break-word;
         }
 
         .items-table thead {
@@ -255,10 +258,10 @@
         }
 
         .items-table th {
-            padding: 1rem 0.8rem;
+            padding: 0.7rem 0.6rem;
             text-align: left;
             font-weight: 600;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             color: #374151;
             text-transform: uppercase;
             letter-spacing: 0.05em;
@@ -273,9 +276,10 @@
         }
 
         .items-table td {
-            padding: 1.2rem 0.8rem;
+            padding: 0.65rem 0.6rem;
             vertical-align: top;
-            font-size: 0.85rem;
+            font-size: 0.78rem;
+            line-height: 1.35;
         }
 
         .item-ref {
@@ -318,8 +322,9 @@
             border: 1px solid #e2e8f0;
             border-radius: 8px;
             padding: 0;
-            min-width: 400px;
+            min-width: 360px;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            page-break-inside: avoid;
         }
 
         .totals-header {
@@ -529,11 +534,33 @@
         @media print {
             body {
                 margin: 0;
-                font-size: 12px;
+                font-size: 11px;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
             .no-print { display: none !important; }
-            .invoice-header { border-bottom: 2px solid #2563eb; }
+            .invoice-header { border-bottom: 2px solid #2563eb; padding: 1.2rem 0 1.4rem 0; }
+            .company-logo { width: 85px; height: 85px; }
+            .company-info h1 { font-size: 1.45rem; }
+            .invoice-meta { padding: 1rem 1.1rem; min-width: 280px; }
+            .billing-section { grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+            .info-card { padding: 1rem 1.1rem; page-break-inside: avoid; }
+            .items-section { margin-bottom: 1.4rem; }
+            .items-table th, .items-table td { font-size: 0.72rem; }
+            .items-table th:nth-child(1) { width: 7%; }
+            .items-table th:nth-child(2) { width: 47%; }
+            .items-table th:nth-child(3) { width: 9%; }
+            .items-table th:nth-child(4) { width: 18%; }
+            .items-table th:nth-child(5) { width: 19%; }
+            /* Ajuster pour que la somme + padding n'excède pas 100% */
+            .totals-section { margin-bottom: 1.2rem; }
+            .totals-container { min-width: 340px; }
+            .totals-row { padding: 0.55rem 0; }
+            .totals-row:last-child { font-size: 0.95rem; }
+            .notes-container, .payment-terms, .legal-footer { page-break-inside: avoid; }
             .action-buttons { display: none !important; }
+            /* Neutraliser certains effets pouvant causer des décalages */
+            .items-container, .info-card, .totals-container, .notes-container, .payment-terms, .legal-footer { box-shadow: none !important; }
         }
 
         /* Responsive */
@@ -691,11 +718,11 @@
             <table class="items-table">
                 <thead>
                     <tr>
-                        <th style="width: 8%;">Réf.</th>
-                        <th style="width: 50%;">Description des services</th>
-                        <th style="width: 10%;" class="text-center">Qté</th>
-                        <th style="width: 16%;" class="text-right">Prix unitaire HT</th>
-                        <th style="width: 16%;" class="text-right">Total HT</th>
+                        <th style="width:7%;">Réf.</th>
+                        <th style="width:48%;">Description des services</th>
+                        <th style="width:9%;" class="text-center">Qté</th>
+                        <th style="width:18%;" class="text-right">Prix unitaire HT</th>
+                        <th style="width:18%;" class="text-right">Total HT</th>
                     </tr>
                 </thead>
                 <tbody>

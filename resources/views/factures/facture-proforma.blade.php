@@ -7,10 +7,21 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
     <style>
+        @page { size: A4 portrait; margin: 14mm 10mm 18mm 10mm; }
         @media print {
             .no-print { display: none !important; }
-            body { margin: 0; padding: 10px; }
-            .container { max-width: 100% !important; margin: 0; }
+            body { margin: 0; padding: 0; font-size: 10.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .invoice-container { border: none; box-shadow: none; }
+            .services-table th, .services-table td { font-size: 9.5px !important; padding: 6px 5px !important; }
+            .services-table { table-layout: fixed; }
+            .services-table th:nth-child(1){width:7%;}
+            .services-table th:nth-child(2){width:9%;}
+            .services-table th:nth-child(3){width:51%;}
+            .services-table th:nth-child(4){width:16%;}
+            .services-table th:nth-child(5){width:17%;}
+            .empty-space { height: 60px; }
+            .totals-table td { font-size: 10px; }
+            .amount-words { page-break-inside: avoid; }
         }
         body {
             font-family: Arial, sans-serif;
@@ -85,16 +96,16 @@
         .ship-cell { width: 15%; }
         .terms-cell { width: 12%; }
         .currency-cell { width: 25%; }
-        .services-table { width: 100%; border-collapse: collapse; border-bottom: 1px solid #000; }
+    .services-table { width: 100%; border-collapse: collapse; border-bottom: 1px solid #000; table-layout: fixed; word-wrap: break-word; }
         .services-table th {
             background: #e6e6fa;
             border: 1px solid #000;
-            padding: 8px;
+            padding: 8px 6px;
             text-align: center;
             font-weight: bold;
             font-size: 10px;
         }
-        .services-table td { border: 1px solid #000; padding: 8px; font-size: 11px; }
+    .services-table td { border: 1px solid #000; padding: 7px 6px; font-size: 10.5px; line-height: 1.35; }
         .service-desc { text-align: left; padding-left: 10px; }
         .service-amount { text-align: right; padding-right: 10px; }
         .totals-section { border-bottom: 1px solid #000; }

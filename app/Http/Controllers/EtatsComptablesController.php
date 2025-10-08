@@ -134,8 +134,9 @@ class EtatsComptablesController extends Controller
     public function bilan(Request $request)
     {
         $au = $request->get('au', now()->format('Y-m-d'));
+        $du = now()->startOfYear()->format('Y-m-d'); // Pour le calcul du résultat
 
-        // Actif
+        // ACTIF
         $clients = EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '411000')->first()?->id)
             ->whereDate('date_ecriture', '<=', $au)->sum('montant') -
             EcritureComptable::where('compte_credit_id', CompteComptable::where('code', '411000')->first()?->id)
@@ -146,31 +147,73 @@ class EtatsComptablesController extends Controller
             EcritureComptable::where('compte_credit_id', CompteComptable::where('code', '512000')->first()?->id)
             ->whereDate('date_ecriture', '<=', $au)->sum('montant');
 
-        // Passif
+        $caisse = EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '530000')->first()?->id)
+            ->whereDate('date_ecriture', '<=', $au)->sum('montant') -
+            EcritureComptable::where('compte_credit_id', CompteComptable::where('code', '530000')->first()?->id)
+            ->whereDate('date_ecriture', '<=', $au)->sum('montant');
+
+        $stocks = EcritureComptable::whereHas('compteDebit', fn($q) => $q->where('code', 'like', '3%'))
+            ->whereDate('date_ecriture', '<=', $au)->sum('montant') -
+            EcritureComptable::whereHas('compteCredit', fn($q) => $q->where('code', 'like', '3%'))
+            ->whereDate('date_ecriture', '<=', $au)->sum('montant');
+
+        // PASSIF
         $fournisseurs = EcritureComptable::where('compte_credit_id', CompteComptable::where('code', '401000')->first()?->id)
             ->whereDate('date_ecriture', '<=', $au)->sum('montant') -
             EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '401000')->first()?->id)
             ->whereDate('date_ecriture', '<=', $au)->sum('montant');
 
-        // Résultat (Produits - Charges)
-        $ventes = EcritureComptable::where('compte_credit_id', CompteComptable::where('code', '706000')->first()?->id)
+        $personnelDu = EcritureComptable::where('compte_credit_id', CompteComptable::where('code', '421000')->first()?->id)
+            ->whereDate('date_ecriture', '<=', $au)->sum('montant') -
+            EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '421000')->first()?->id)
             ->whereDate('date_ecriture', '<=', $au)->sum('montant');
 
-        $charges = EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '606000')->first()?->id)
-            ->whereDate('date_ecriture', '<=', $au)->sum('montant');
+        // RÉSULTAT (TOUS les produits - TOUTES les charges)
+        // Produits (Classe 7)
+        $totalProduits = EcritureComptable::whereHas('compteCredit', function($q) {
+                $q->where('code', 'like', '7%');
+            })
+            ->whereBetween('date_ecriture', [$du, $au])
+            ->sum('montant');
 
-        $resultat = $ventes - $charges;
+        // Charges (Classe 6) - INCLUT maintenant salaires, frais divers, etc.
+        $achats = EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '606000')->first()?->id)
+            ->whereBetween('date_ecriture', [$du, $au])->sum('montant');
+
+        $fraisDivers = EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '625000')->first()?->id)
+            ->whereBetween('date_ecriture', [$du, $au])->sum('montant');
+
+        $salaires = EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '641000')->first()?->id)
+            ->whereBetween('date_ecriture', [$du, $au])->sum('montant');
+
+        $chargesSociales = EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '645000')->first()?->id)
+            ->whereBetween('date_ecriture', [$du, $au])->sum('montant');
+
+        $totalCharges = $achats + $fraisDivers + $salaires + $chargesSociales;
+
+        $resultat = $totalProduits - $totalCharges;
 
         $bilan = [
             'actif' => [
                 'clients' => max(0, $clients),
                 'banque' => max(0, $banque),
-                'total_actif' => max(0, $clients) + max(0, $banque),
+                'caisse' => max(0, $caisse),
+                'stocks' => max(0, $stocks),
+                'total_actif' => max(0, $clients) + max(0, $banque) + max(0, $caisse) + max(0, $stocks),
             ],
             'passif' => [
                 'fournisseurs' => max(0, $fournisseurs),
+                'personnel_du' => max(0, $personnelDu),
                 'resultat' => $resultat,
-                'total_passif' => max(0, $fournisseurs) + $resultat,
+                'total_passif' => max(0, $fournisseurs) + max(0, $personnelDu) + $resultat,
+            ],
+            'detail_resultat' => [
+                'produits' => $totalProduits,
+                'achats' => $achats,
+                'frais_divers' => $fraisDivers,
+                'salaires' => $salaires,
+                'charges_sociales' => $chargesSociales,
+                'total_charges' => $totalCharges,
             ]
         ];
 
@@ -185,24 +228,50 @@ class EtatsComptablesController extends Controller
         $du = $request->get('du', now()->startOfYear()->format('Y-m-d'));
         $au = $request->get('au', now()->format('Y-m-d'));
 
-        // Produits
-        $ventes = EcritureComptable::where('compte_credit_id', CompteComptable::where('code', '706000')->first()?->id)
+        // PRODUITS (Classe 7) - Tous les comptes commençant par 7
+        $ventes = EcritureComptable::whereHas('compteCredit', function($q) {
+                $q->where('code', 'like', '7%');
+            })
+            ->whereBetween('date_ecriture', [$du, $au])
+            ->sum('montant');
+
+        // Détail des ventes
+        $ventesDetail = EcritureComptable::where('compte_credit_id', CompteComptable::where('code', '706000')->first()?->id)
             ->whereBetween('date_ecriture', [$du, $au])->sum('montant');
 
-        // Charges
+        $prestations = EcritureComptable::where('compte_credit_id', CompteComptable::where('code', '707000')->first()?->id)
+            ->whereBetween('date_ecriture', [$du, $au])->sum('montant');
+
+        // CHARGES (Classe 6) - Tous les comptes commençant par 6
         $achats = EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '606000')->first()?->id)
             ->whereBetween('date_ecriture', [$du, $au])->sum('montant');
 
-        $resultat = $ventes - $achats;
+        $fraisDivers = EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '625000')->first()?->id)
+            ->whereBetween('date_ecriture', [$du, $au])->sum('montant');
+
+        $salaires = EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '641000')->first()?->id)
+            ->whereBetween('date_ecriture', [$du, $au])->sum('montant');
+
+        $chargesSociales = EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '645000')->first()?->id)
+            ->whereBetween('date_ecriture', [$du, $au])->sum('montant');
+
+        // Total des charges
+        $totalCharges = $achats + $fraisDivers + $salaires + $chargesSociales;
+
+        $resultat = $ventes - $totalCharges;
 
         $compteResultat = [
             'produits' => [
-                'ventes' => $ventes,
+                'ventes' => $ventesDetail,
+                'prestations' => $prestations,
                 'total_produits' => $ventes,
             ],
             'charges' => [
                 'achats' => $achats,
-                'total_charges' => $achats,
+                'frais_divers' => $fraisDivers,
+                'salaires' => $salaires,
+                'charges_sociales' => $chargesSociales,
+                'total_charges' => $totalCharges,
             ],
             'resultat' => $resultat,
         ];

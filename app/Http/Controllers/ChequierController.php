@@ -68,6 +68,42 @@ class ChequierController extends Controller
         return redirect()->route('check.index')->with('success', 'Chèque supprimé avec succès.');
     }
 
+    /**
+     * Afficher la balance du compte chèque
+     */
+    public function balance()
+    {
+        // Récupérer tous les chèques
+        $cheques = Check::orderBy('date_emission', 'desc')->get();
 
+        // Calculer les soldes
+        $entrees = Check::where('type', 'entrant')->sum('montant');
+        $sorties = Check::where('type', 'sortant')->sum('montant');
+        $solde = $entrees - $sorties;
+
+        // Statistiques détaillées
+        $stats = [
+            'total_cheques' => $cheques->count(),
+            'cheques_entrants' => Check::where('type', 'entrant')->count(),
+            'cheques_sortants' => Check::where('type', 'sortant')->count(),
+            'total_entrees' => $entrees,
+            'total_sorties' => $sorties,
+            'solde' => $solde,
+
+            // Statistiques par statut (si le champ existe)
+            'cheques_encaisses' => Check::where('statut', 'encaisse')->count(),
+            'cheques_en_attente' => Check::where('statut', 'en_attente')->count(),
+            'cheques_annules' => Check::where('statut', 'annule')->count(),
+
+            // Montants par statut
+            'montant_encaisse' => Check::where('statut', 'encaisse')->sum('montant'),
+            'montant_en_attente' => Check::where('statut', 'en_attente')->sum('montant'),
+        ];
+
+        // Chèques récents
+        $chequesRecents = Check::orderBy('date_emission', 'desc')->take(10)->get();
+
+        return view('check.balance', compact('cheques', 'stats', 'chequesRecents'));
+    }
 
 }

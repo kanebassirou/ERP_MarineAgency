@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdvancesController;
 use App\Http\Controllers\ChequierController;
+use App\Http\Controllers\CompteComptableController;
 use App\Http\Controllers\ContractController;
 use App\Http\Controllers\ContractTypeController;
 use App\Http\Controllers\EmployeeController;
@@ -160,6 +161,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/comptabilite/export/compte-resultat-excel', [AccountingController::class, 'exportCompteResultatExcel'])->name('comptabilite.export.compte-resultat-excel');
     Route::get('/comptabilite/export/bilan-excel', [AccountingController::class, 'exportBilanExcel'])->name('comptabilite.export.bilan-excel');
     Route::get('/comptabilite/export/tous-etats-excel', [AccountingController::class, 'exportTousEtatsExcel'])->name('comptabilite.export.tous-etats-excel');
+
+    // Gestion des Comptes Comptables
+    Route::resource('comptes-comptables', CompteComptableController::class);
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -714,6 +718,7 @@ Route::prefix('rh-paie')->group(function () {
 
 Route::prefix('chequier')->group(function () {
     Route::get('/', [ChequierController::class, 'index'])->name('check.index');
+    Route::get('/balance', [ChequierController::class, 'balance'])->name('check.balance');
     Route::get('/cheque', [ChequierController::class, 'create'])->name('check.create');
     Route::post('/cheque', [ChequierController::class, 'store'])->name('check.store');
     Route::get('/cheque/{check}/edit', [ChequierController::class, 'edit'])->name('check.edit');

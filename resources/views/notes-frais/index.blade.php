@@ -1,17 +1,7 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Notes de Frais - MarineAgencie</title>
+@extends('layouts.app')
 
-    <!-- Bootstrap CSS et JS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <style>
+@section('content')
+<style>
         .custom-border-color { border-color: #0d6efd !important; }
         .gradient-header {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -122,23 +112,10 @@
     background-color: #0d6efd !important;
     color: #fff !important;
 }
-    </style>
-</head>
-<body class="bg-light">
+</style>
 
-    <!-- Sidebar -->
-    <!-- Sidebar -->
-    <x-sidebar />
-
-    <!-- Main Content -->
-    <div class="main-content" style="margin-left: 250px;">
-        <!-- Fixed Top Header -->
-        <x-header />
-
-        <!-- Scrollable Content Area -->
-        <div class="content-area p-4" style="margin-top: 100px; min-height: calc(100vh - 100px);">
-
-            <!-- Messages de succès/erreur -->
+<div class="container-fluid">
+    <!-- Messages de succès/erreur -->
             @if(session('success'))
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
@@ -221,7 +198,7 @@
                         <i class="bi bi-receipt-cutoff me-2"></i>Notes de Frais
                     </a>
                 </li>
-               
+
                 <li class="nav-item">
                     <a class="nav-link btn-outline-primary " data-bs-toggle="tab" href="#depenses-tab" style="border-radius: 25px; border: 2px solid #667eea;">
                         <i class="bi bi-tags me-2"></i>Types de Dépenses
@@ -310,8 +287,8 @@
                                        @if(!$loop->last)<br>@endif
                                              @endif
                                                @endforeach
-                                              </td>   
-                                              <td>          
+                                              </td>
+                                              <td>
                                                 <span class="badge status-badge {{ $note->statut_badge }}">
                                                         {{ ucfirst($note->statut) }}
                                                     </span>
@@ -372,9 +349,9 @@
                     </div>
                 </div>
 
-               
-            
-      
+
+
+
     <!-- Modal Nouvelle Note de Frais pour ajouter -->
    <!-- Modal Nouvelle Note de Frais - Version sans JavaScript -->
 <div class="modal fade" id="nouvelleNoteFraisModal" tabindex="-1">
@@ -384,12 +361,12 @@
                 <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Nouvelle Note de Frais</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-            
+
             <form method="POST" action="{{ route('notes-frais.store') }}" enctype="multipart/form-data">
                 @csrf
                 <!-- Champ hidden pour compter les dépenses -->
                 <input type="hidden" name="depense_count" value="{{ request('depense_count', 1) }}">
-                
+
                 <div class="modal-body" style="max-height: 80vh; overflow-y: auto;">
                     <div class="row">
                         <!-- Informations générales (colonne gauche) -->
@@ -410,12 +387,12 @@
                                             @endforeach
                                         </select>
                                     </div>
-                                    
+
                                     <div class="mb-3">
                                         <label class="form-label">Date *</label>
                                         <input type="date" name="date" class="form-control" value="{{ old('date', date('Y-m-d')) }}" required>
                                     </div>
-                                    
+
                                     <div class="mb-3">
                                         <label class="form-label">Objet</label>
                                         <textarea name="objet" class="form-control" rows="3" placeholder="Objet de la note de frais (optionnel)">{{ old('objet') }}</textarea>
@@ -428,7 +405,7 @@
                                             <button type="submit" name="action" value="add_depense" class="btn btn-success btn-sm">
                                                 <i class="bi bi-plus-circle me-1"></i>Ajouter une dépense
                                             </button>
-                                            
+
                                             @if(request('depense_count', 1) > 1)
                                             <!-- Bouton pour supprimer la dernière dépense -->
                                             <button type="submit" name="action" value="remove_depense" class="btn btn-warning btn-sm">
@@ -451,22 +428,22 @@
                                     @php
                                         $depenseCount = request('depense_count', 1);
                                     @endphp
-                                    
+
                                     @for($i = 1; $i <= $depenseCount; $i++)
                                     <div class="depense-item">
                                         <div class="depense-header">
                                             <h6 class="mb-0">Dépense #{{ $i }}</h6>
                                         </div>
-                                        
+
                                         <div class="row">
                                             <div class="col-md-6 mb-3">
                                                 <label class="form-label">Type de dépense</label>
-                                            <select name="depenses[{{ $i }}][type_depense_id]" 
+                                            <select name="depenses[{{ $i }}][type_depense_id]"
                                         class="form-select type-depense" data-index="{{ $i }}" required>
               <option value="">Sélectionner un type</option>
     @foreach($typesDepenses as $type)
-        <option value="{{ $type->id }}" 
-                data-plafond="{{ $type->plafond_montant }}" 
+        <option value="{{ $type->id }}"
+                data-plafond="{{ $type->plafond_montant }}"
                 data-tva="{{ $type->taux_tva_defaut ?? 0 }}">
             {{ $type->nom }}
         </option>
@@ -476,24 +453,24 @@
                                                     <div class="text-danger small">{{ $message }}</div>
                                                 @enderror
                                             </div>
-                                            
+
                                             <div class="col-md-6 mb-3">
                                                 <label class="form-label">Date de la dépense *</label>
-                                                <input type="date" name="depenses[{{ $i }}][date_depense]" 
-                                                       class="form-control" 
+                                                <input type="date" name="depenses[{{ $i }}][date_depense]"
+                                                       class="form-control"
                                                        value="{{ old("depenses.$i.date_depense", date('Y-m-d')) }}" required>
                                                 @error("depenses.$i.date_depense")
                                                     <div class="text-danger small">{{ $message }}</div>
                                                 @enderror
                                             </div>
                                         </div>
-                                        
-                                        <div class="row"> 
+
+                                        <div class="row">
 
                                         <div class="col-md-6  mb-3">
                                             <label class="form-label">Description *</label>
-                                            <textarea name="depenses[{{ $i }}][description]" 
-                                                    class="form-control" rows="2" 
+                                            <textarea name="depenses[{{ $i }}][description]"
+                                                    class="form-control" rows="2"
                                                     placeholder="Décrivez la dépense..." required>{{ old("depenses.$i.description") }}</textarea>
                                             @error("depenses.$i.description")
                                                 <div class="text-danger small">{{ $message }}</div>
@@ -503,12 +480,12 @@
                                         <label class="form-label">Plafond Montant</label>
                                               <input type="text" class="form-control plafond-montant"  id="montant_ttc_{{ $i }}" readonly>
                                               <input type="hidden" name="depenses[{{ $i }}][montant_ht]" id="montant_ht_{{ $i }}">
-                                            </div> 
+                                            </div>
 
                                             </div>
-                                            
-                                          
-                                        
+
+
+
                                         <div class="row">
                                             <div class="col-md-6 mb-3">
                                                 <label class="form-label">Moyen de Paiement *</label>
@@ -524,10 +501,10 @@
                                                     <div class="text-danger small">{{ $message }}</div>
                                                 @enderror
                                             </div>
-                                            
+
                                             <div class="col-md-6 mb-3">
                                                 <label class="form-label">Justificatif</label>
-                                                <input type="file" name="depenses[{{ $i }}][justificatif]" 
+                                                <input type="file" name="depenses[{{ $i }}][justificatif]"
                                                        class="form-control" accept=".pdf,.jpg,.jpeg,.png">
                                                 <small class="text-muted">Formats: PDF, JPG, PNG (Max: 5MB)</small>
                                                 @error("depenses.$i.justificatif")
@@ -535,7 +512,7 @@
                                                 @enderror
                                             </div>
                                         </div>
-                                        
+
                                         @if($i < $depenseCount)
                                         <hr class="my-4">
                                         @endif
@@ -546,7 +523,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
                     <button type="submit" name="action" value="save" class="btn btn-outline-primary">
@@ -562,7 +539,7 @@
 </div>
 
 
-   
+
 
 <!-- Types de Dépenses -->
 <div class="tab-pane fade" id="depenses-tab">
@@ -719,7 +696,7 @@
                                         <strong class="text-primary">{{ $type->nom }}</strong>
                                     </td>
                                     <td>
-                                        <span class="text-truncate d-inline-block" style="max-width: 200px;" 
+                                        <span class="text-truncate d-inline-block" style="max-width: 200px;"
                                               title="{{ $type->description }}">
                                             {{ $type->description ?? '-' }}
                                         </span>
@@ -761,19 +738,19 @@
                                             </button>
                                         </form>
                                     </td>
-                                
+
                                     <td>
                                         <div class="btn-group" role="group">
-                                            <a href="{{ route('types-depenses.show', $type->id) }}" 
+                                            <a href="{{ route('types-depenses.show', $type->id) }}"
                                                class="btn btn-sm btn-outline-primary" title="Voir détails">
                                                 <i class="bi bi-eye"></i>
                                             </a>
-                                            <a href="{{ route('types-depenses.edit', $type->id) }}" 
+                                            <a href="{{ route('types-depenses.edit', $type->id) }}"
                                                class="btn btn-sm btn-outline-warning" title="Modifier">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
                                             @if($type->depenses()->count() == 0)
-                                                <form action="{{ route('types-depenses.destroy', $type->id) }}" 
+                                                <form action="{{ route('types-depenses.destroy', $type->id) }}"
                                                       method="POST" class="d-inline"
                                                       onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce type de dépense ?')">
                                                     @csrf
@@ -857,7 +834,7 @@
     padding: 5px;
     margin-top: 5px;
 }
-</style>  
+</style>
 
 </div>
 
@@ -896,26 +873,26 @@
         // Ouvrir le modal automatiquement
         var modal = new bootstrap.Modal(document.getElementById('nouvelleNoteFraisModal'));
         modal.show();
-        
+
         // Restaurer les valeurs des champs si elles existent
         @if(old())
             @php
                 $oldData = old();
             @endphp
-            
+
             // Restaurer les valeurs des champs principaux
             @if(isset($oldData['employe_id']))
                 document.querySelector('[name="employe_id"]').value = '{{ $oldData['employe_id'] }}';
             @endif
-            
+
             @if(isset($oldData['date']))
                 document.querySelector('[name="date"]').value = '{{ $oldData['date'] }}';
             @endif
-            
+
             @if(isset($oldData['objet']))
                 document.querySelector('[name="objet"]').value = '{{ $oldData['objet'] }}';
             @endif
-            
+
             // Restaurer les valeurs des dépenses
             @if(isset($oldData['depenses']))
                 @foreach($oldData['depenses'] as $index => $depense)
@@ -923,32 +900,32 @@
                         const typeSelect{{ $index }} = document.querySelector('[name="depenses[{{ $index }}][type_depense_id]"]');
                         if(typeSelect{{ $index }}) typeSelect{{ $index }}.value = '{{ $depense['type_depense_id'] }}';
                     @endif
-                    
+
                     @if(isset($depense['date_depense']))
                         const dateInput{{ $index }} = document.querySelector('[name="depenses[{{ $index }}][date_depense]"]');
                         if(dateInput{{ $index }}) dateInput{{ $index }}.value = '{{ $depense['date_depense'] }}';
                     @endif
-                    
+
                     @if(isset($depense['description']))
                         const descInput{{ $index }} = document.querySelector('[name="depenses[{{ $index }}][description]"]');
                         if(descInput{{ $index }}) descInput{{ $index }}.value = '{{ $depense['description'] }}';
                     @endif
-                    
+
                     @if(isset($depense['montant_ht']))
                         const montantInput{{ $index }} = document.querySelector('[name="depenses[{{ $index }}][montant_ht]"]');
                         if(montantInput{{ $index }}) montantInput{{ $index }}.value = '{{ $depense['montant_ht'] }}';
                     @endif
-                    
+
                     @if(isset($depense['taux_tva']))
                         const tvaInput{{ $index }} = document.querySelector('[name="depenses[{{ $index }}][taux_tva]"]');
                         if(tvaInput{{ $index }}) tvaInput{{ $index }}.value = '{{ $depense['taux_tva'] }}';
                     @endif
-                    
+
                     @if(isset($depense['avec_tva']))
                         const avecTvaCheck{{ $index }} = document.querySelector('[name="depenses[{{ $index }}][avec_tva]"]');
                         if(avecTvaCheck{{ $index }}) avecTvaCheck{{ $index }}.checked = {{ $depense['avec_tva'] ? 'true' : 'false' }};
                     @endif
-                    
+
                     @if(isset($depense['moyen_paiement']))
                         const paiementSelect{{ $index }} = document.querySelector('[name="depenses[{{ $index }}][moyen_paiement]"]');
                         if(paiementSelect{{ $index }}) paiementSelect{{ $index }}.value = '{{ $depense['moyen_paiement'] }}';
@@ -991,41 +968,41 @@ function modifierNote(noteId) {
 
         const typesDepenses = [
             {
-                id: 1, 
-                nom: 'Frais de déplacement', 
-                avec_tva_obligatoire: false, 
+                id: 1,
+                nom: 'Frais de déplacement',
+                avec_tva_obligatoire: false,
                 taux_tva_defaut: 20,
                 plafond_montant: null,
                 justificatif_obligatoire: false
             },
             {
-                id: 2, 
-                nom: 'Repas clients', 
-                avec_tva_obligatoire: true, 
+                id: 2,
+                nom: 'Repas clients',
+                avec_tva_obligatoire: true,
                 taux_tva_defaut: 20,
                 plafond_montant: 150,
                 justificatif_obligatoire: true
             },
             {
-                id: 3, 
-                nom: 'Hébergement', 
-                avec_tva_obligatoire: true, 
+                id: 3,
+                nom: 'Hébergement',
+                avec_tva_obligatoire: true,
                 taux_tva_defaut: 20,
                 plafond_montant: 200,
                 justificatif_obligatoire: true
             },
             {
-                id: 4, 
-                nom: 'Fournitures bureau', 
-                avec_tva_obligatoire: false, 
+                id: 4,
+                nom: 'Fournitures bureau',
+                avec_tva_obligatoire: false,
                 taux_tva_defaut: 20,
                 plafond_montant: null,
                 justificatif_obligatoire: false
             },
             {
-                id: 5, 
-                nom: 'Transport public', 
-                avec_tva_obligatoire: false, 
+                id: 5,
+                nom: 'Transport public',
+                avec_tva_obligatoire: false,
                 taux_tva_defaut: 10,
                 plafond_montant: 100,
                 justificatif_obligatoire: false
@@ -1055,22 +1032,22 @@ function modifierNote(noteId) {
         function ajouterDepense() {
             depenseCount++;
             const container = document.getElementById('depensesContainer');
-            
+
             const depenseHtml = `
                 <div class="depense-item position-relative" data-index="${depenseCount}">
                     <div class="depense-header">
                         <h6 class="mb-0">Dépense #${depenseCount}</h6>
                         ${depenseCount > 1 ? `<button type="button" class="btn btn-sm btn-light remove-depense" onclick="supprimerDepense(${depenseCount})"><i class="bi bi-trash"></i></button>` : ''}
                     </div>
-                    
+
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Type de Dépense *</label>
                             <select name="depenses[${depenseCount}][type_depense_id]" class="form-select type-depense" required onchange="changerTypeDepense(${depenseCount})">
                                 <option value="">Sélectionner un type</option>
-                                ${typesDepenses.map(type => 
-                                    `<option value="${type.id}" 
-                                        data-tva-obligatoire="${type.avec_tva_obligatoire}" 
+                                ${typesDepenses.map(type =>
+                                    `<option value="${type.id}"
+                                        data-tva-obligatoire="${type.avec_tva_obligatoire}"
                                         data-taux-tva="${type.taux_tva_defaut}"
                                         data-plafond="${type.plafond_montant || ''}"
                                         data-justificatif="${type.justificatif_obligatoire}">
@@ -1079,18 +1056,18 @@ function modifierNote(noteId) {
                                 ).join('')}
                             </select>
                         </div>
-                        
+
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Date de la dépense *</label>
                             <input type="date" name="depenses[${depenseCount}][date_depense]" class="form-control" value="2024-01-15" required>
                         </div>
                     </div>
-                    
+
                     <div class="mb-3">
                         <label class="form-label">Description *</label>
                         <textarea name="depenses[${depenseCount}][description]" class="form-control" rows="2" placeholder="Décrivez la dépense..." required></textarea>
                     </div>
-                    
+
                     <div class="row">
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Montant HT *</label>
@@ -1102,7 +1079,7 @@ function modifierNote(noteId) {
                                 <small class="text-warning"></small>
                             </div>
                         </div>
-                        
+
                         <div class="col-md-4 mb-3 tva-section-${depenseCount}" style="display: none;">
                             <label class="form-label">TVA</label>
                             <div class="input-group">
@@ -1112,7 +1089,7 @@ function modifierNote(noteId) {
                             <small class="text-muted">Montant TVA: <span class="montant-tva-${depenseCount}">0.00 FCFA</span></small>
                             <input type="hidden" name="depenses[${depenseCount}][avec_tva]" class="avec-tva" value="0">
                         </div>
-                        
+
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Montant TTC</label>
                             <div class="input-group">
@@ -1121,7 +1098,7 @@ function modifierNote(noteId) {
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Moyen de Paiement *</label>
@@ -1134,7 +1111,7 @@ function modifierNote(noteId) {
                                 <option value="autre">Autre</option>
                             </select>
                         </div>
-                        
+
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Justificatif <span class="justificatif-requis-${depenseCount}" style="display: none;">(Obligatoire) *</span></label>
                             <input type="file" name="depenses[${depenseCount}][justificatif]" class="form-control justificatif-input" accept=".pdf,.jpg,.jpeg,.png">
@@ -1143,7 +1120,7 @@ function modifierNote(noteId) {
                     </div>
                 </div>
             `;
-            
+
             container.insertAdjacentHTML('beforeend', depenseHtml);
         }
 
@@ -1151,19 +1128,19 @@ function modifierNote(noteId) {
         function changerTypeDepense(index) {
             const select = document.querySelector(`[name="depenses[${index}][type_depense_id]"]`);
             const selectedOption = select.options[select.selectedIndex];
-            
+
             if (!selectedOption.value) return;
-            
+
             const tvaObligatoire = selectedOption.dataset.tvaObligatoire === 'true';
             const tauxTva = parseFloat(selectedOption.dataset.tauxTva) || 20;
             const plafond = selectedOption.dataset.plafond;
             const justificatifObligatoire = selectedOption.dataset.justificatif === 'true';
-            
+
             // Gestion TVA
             const tvaSection = document.querySelector(`.tva-section-${index}`);
             const tauxTvaInput = document.querySelector(`[name="depenses[${index}][taux_tva]"]`);
             const avecTvaInput = document.querySelector(`[name="depenses[${index}][avec_tva]"]`);
-            
+
             if (tvaObligatoire) {
                 tvaSection.style.display = 'block';
                 tauxTvaInput.value = tauxTva;
@@ -1175,7 +1152,7 @@ function modifierNote(noteId) {
                 tauxTvaInput.required = false;
                 avecTvaInput.value = '0';
             }
-            
+
             // Gestion plafond
             const plafondInfo = document.querySelector(`.plafond-info-${index}`);
             if (plafond) {
@@ -1184,11 +1161,11 @@ function modifierNote(noteId) {
             } else {
                 plafondInfo.style.display = 'none';
             }
-            
+
             // Gestion justificatif obligatoire
             const justificatifRequis = document.querySelector(`.justificatif-requis-${index}`);
             const justificatifInput = document.querySelector(`[name="depenses[${index}][justificatif]"]`);
-            
+
             if (justificatifObligatoire) {
                 justificatifRequis.style.display = 'inline';
                 justificatifInput.required = true;
@@ -1196,7 +1173,7 @@ function modifierNote(noteId) {
                 justificatifRequis.style.display = 'none';
                 justificatifInput.required = false;
             }
-            
+
             calculerMontants(index);
         }
 
@@ -1205,29 +1182,29 @@ function modifierNote(noteId) {
             const montantHT = parseFloat(document.querySelector(`[name="depenses[${index}][montant_ht]"]`).value) || 0;
             const tauxTva = parseFloat(document.querySelector(`[name="depenses[${index}][taux_tva]"]`).value) || 0;
             const avecTva = document.querySelector(`[name="depenses[${index}][avec_tva]"]`).value === '1';
-            
+
             let montantTVA = 0;
             if (avecTva && tauxTva > 0) {
                 montantTVA = montantHT * tauxTva / 100;
             }
-            
+
             const montantTTC = montantHT + montantTVA;
-            
+
             // Mise à jour de l'affichage
             document.querySelector(`[name="depenses[${index}][montant_ht]"]`).closest('.depense-item').querySelector('.montant-ttc').value = montantTTC.toFixed(2);
             document.querySelector(`.montant-tva-${index}`).textContent = montantTVA.toFixed(2) + ' FCFA';
-            
+
             // Vérifier le plafond
             const select = document.querySelector(`[name="depenses[${index}][type_depense_id]"]`);
             const selectedOption = select.options[select.selectedIndex];
             const plafond = parseFloat(selectedOption.dataset.plafond);
-            
+
             if (plafond && montantTTC > plafond) {
                 const plafondInfo = document.querySelector(`.plafond-info-${index} small`);
                 plafondInfo.textContent = `⚠️ Montant supérieur au plafond (${plafond} FCFA)`;
                 plafondInfo.className = 'text-danger';
             }
-            
+
             calculerTotaux();
         }
 
@@ -1236,18 +1213,18 @@ function modifierNote(noteId) {
             let totalHT = 0;
             let totalTVA = 0;
             let totalTTC = 0;
-            
+
             document.querySelectorAll('.depense-item').forEach((item, index) => {
                 const montantHT = parseFloat(item.querySelector('.montant-ht').value) || 0;
                 const montantTTC = parseFloat(item.querySelector('.montant-ttc').value) || 0;
                 const montantTVAText = item.querySelector('[class*="montant-tva-"]');
                 const montantTVA = montantTVAText ? parseFloat(montantTVAText.textContent.replace(' FCFA', '')) : 0;
-                
+
                 totalHT += montantHT;
                 totalTVA += montantTVA;
                 totalTTC += montantTTC;
             });
-            
+
             document.getElementById('total-ht').textContent = totalHT.toFixed(2) + ' FCFA';
             document.getElementById('total-tva').textContent = totalTVA.toFixed(2) + ' FCFA';
             document.getElementById('total-ttc').textContent = totalTTC.toFixed(2) + ' FCFA';
@@ -1258,7 +1235,7 @@ function modifierNote(noteId) {
             if (confirm('Êtes-vous sûr de vouloir supprimer cette dépense ?')) {
                 document.querySelector(`[data-index="${index}"]`).remove();
                 calculerTotaux();
-                
+
                 // Renuméroter les dépenses
                 document.querySelectorAll('.depense-item').forEach((item, newIndex) => {
                     const actualIndex = newIndex + 1;
@@ -1278,7 +1255,7 @@ function modifierNote(noteId) {
                 alert('Vous devez ajouter au moins une dépense.');
                 return false;
             }
-            
+
             // Vérifier que chaque dépense est complète
             let valid = true;
             depenses.forEach((depense, index) => {
@@ -1292,14 +1269,14 @@ function modifierNote(noteId) {
                     }
                 });
             });
-            
+
             if (!valid) {
                 e.preventDefault();
                 alert('Veuillez remplir tous les champs obligatoires.');
                 return false;
             }
         });
-        
+
     </script>
     <script>
 document.querySelectorAll('.type-depense').forEach(select => {
@@ -1361,13 +1338,13 @@ function calculerEtAfficherTotal() {
             }
         }
     @endphp
-    
+
     const total = {{ $montantTotal }};
-    
-    document.getElementById('montant-total-display').innerHTML = 
-        new Intl.NumberFormat('fr-FR', { 
-            minimumFractionDigits: 2, 
-            maximumFractionDigits: 2 
+
+    document.getElementById('montant-total-display').innerHTML =
+        new Intl.NumberFormat('fr-FR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
         }).format(total) + ' FCFA';
 }
 
@@ -1377,5 +1354,5 @@ function actualiserTotal() {
     location.reload(); // Simple mais pas optimal
 }
 </script>
-</body>
-</html>
+</div>
+@endsection

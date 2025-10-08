@@ -78,6 +78,79 @@
         });
     </script>
 
+    <!-- Script pour le toggle de la sidebar sur mobile -->
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+
+            sidebar.classList.toggle('show');
+
+            // Créer l'overlay s'il n'existe pas
+            if (!overlay) {
+                const newOverlay = document.createElement('div');
+                newOverlay.id = 'sidebar-overlay';
+                newOverlay.className = 'sidebar-overlay';
+                newOverlay.onclick = toggleSidebar;
+                document.body.appendChild(newOverlay);
+                setTimeout(() => newOverlay.classList.add('show'), 10);
+            } else {
+                if (sidebar.classList.contains('show')) {
+                    overlay.classList.add('show');
+                } else {
+                    overlay.classList.remove('show');
+                    setTimeout(() => overlay.remove(), 300);
+                }
+            }
+        }
+
+        // Fermer la sidebar quand on clique sur un lien (sur mobile)
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.innerWidth <= 768) {
+                const sidebarLinks = document.querySelectorAll('.sidebar a.nav-link');
+                sidebarLinks.forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        // Ne pas fermer si c'est un lien avec collapse
+                        if (!this.hasAttribute('data-bs-toggle')) {
+                            setTimeout(toggleSidebar, 200);
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+
+    <!-- Style pour l'overlay de la sidebar -->
+    <style>
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: none;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                margin-left: 0 !important;
+            }
+
+            .sidebar {
+                z-index: 1050 !important;
+            }
+        }
+    </style>
+
     {{-- Modals pushed by views will be rendered here to avoid z-index / clipping issues --}}
     @stack('modals')
 

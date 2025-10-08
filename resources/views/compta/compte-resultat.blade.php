@@ -42,14 +42,35 @@
 
             <div class="space-y-3">
                 <div class="flex justify-between items-center">
-                    <span>Achats et charges (606000)</span>
-                    <span class="font-semibold text-red-600">{{ number_format($compteResultat['charges']['achats'], 2, ',', ' ') }} FCFA</span>
+                    <span class="flex items-center gap-2">
+                        <i class="bi bi-cart text-red-500"></i>
+                        Achats (606000)
+                    </span>
+                    <span class="font-semibold text-red-600">{{ number_format($compteResultat['charges']['achats'] ?? 0, 2, ',', ' ') }} FCFA</span>
                 </div>
 
-                <!-- Espace pour futures charges -->
-                <div class="flex justify-between items-center text-gray-400">
-                    <span>Autres charges</span>
-                    <span class="font-semibold">0,00 FCFA</span>
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center gap-2">
+                        <i class="bi bi-receipt-cutoff text-orange-500"></i>
+                        Frais divers (625000)
+                    </span>
+                    <span class="font-semibold text-red-600">{{ number_format($compteResultat['charges']['frais_divers'] ?? 0, 2, ',', ' ') }} FCFA</span>
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center gap-2">
+                        <i class="bi bi-people text-blue-500"></i>
+                        Salaires (641000)
+                    </span>
+                    <span class="font-semibold text-red-600">{{ number_format($compteResultat['charges']['salaires'] ?? 0, 2, ',', ' ') }} FCFA</span>
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center gap-2">
+                        <i class="bi bi-shield-check text-purple-500"></i>
+                        Charges sociales (645000)
+                    </span>
+                    <span class="font-semibold text-red-600">{{ number_format($compteResultat['charges']['charges_sociales'] ?? 0, 2, ',', ' ') }} FCFA</span>
                 </div>
 
                 <hr class="my-3">
@@ -67,14 +88,19 @@
 
             <div class="space-y-3">
                 <div class="flex justify-between items-center">
-                    <span>Ventes (706000)</span>
-                    <span class="font-semibold text-green-600">{{ number_format($compteResultat['produits']['ventes'], 2, ',', ' ') }} FCFA</span>
+                    <span class="flex items-center gap-2">
+                        <i class="bi bi-cart-check text-green-500"></i>
+                        Ventes (706000)
+                    </span>
+                    <span class="font-semibold text-green-600">{{ number_format($compteResultat['produits']['ventes'] ?? 0, 2, ',', ' ') }} FCFA</span>
                 </div>
 
-                <!-- Espace pour futurs produits -->
-                <div class="flex justify-between items-center text-gray-400">
-                    <span>Autres produits</span>
-                    <span class="font-semibold">0,00 FCFA</span>
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center gap-2">
+                        <i class="bi bi-briefcase text-teal-500"></i>
+                        Prestations (707000)
+                    </span>
+                    <span class="font-semibold text-green-600">{{ number_format($compteResultat['produits']['prestations'] ?? 0, 2, ',', ' ') }} FCFA</span>
                 </div>
 
                 <hr class="my-3">

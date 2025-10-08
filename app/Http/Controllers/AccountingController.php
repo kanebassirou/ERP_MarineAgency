@@ -155,26 +155,40 @@ class AccountingController extends Controller
         $du = $request->input('du', now()->startOfYear()->format('Y-m-d'));
         $au = $request->input('au', now()->format('Y-m-d'));
 
-        // Calculer le compte de résultat (logique simplifiée)
+        // PRODUITS (Classe 7)
+        $ventes = EcritureComptable::whereHas('compteCredit', fn($q) => $q->where('code', 'like', '7%'))
+            ->whereBetween('date_ecriture', [$du, $au])
+            ->sum('montant');
+
+        // CHARGES (Classe 6) - TOUTES les charges
+        $achats = EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '606000')->first()?->id)
+            ->whereBetween('date_ecriture', [$du, $au])->sum('montant');
+
+        $fraisDivers = EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '625000')->first()?->id)
+            ->whereBetween('date_ecriture', [$du, $au])->sum('montant');
+
+        $salaires = EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '641000')->first()?->id)
+            ->whereBetween('date_ecriture', [$du, $au])->sum('montant');
+
+        $chargesSociales = EcritureComptable::where('compte_debit_id', CompteComptable::where('code', '645000')->first()?->id)
+            ->whereBetween('date_ecriture', [$du, $au])->sum('montant');
+
+        $totalCharges = $achats + $fraisDivers + $salaires + $chargesSociales;
+
         $compteResultat = [
             'charges' => [
-                'achats' => EcritureComptable::whereHas('compteDebit', fn($q) => $q->where('code', 'like', '606%'))
-                    ->whereBetween('date_ecriture', [$du, $au])
-                    ->sum('montant'),
-                'total_charges' => 0
+                'achats' => $achats,
+                'frais_divers' => $fraisDivers,
+                'salaires' => $salaires,
+                'charges_sociales' => $chargesSociales,
+                'total_charges' => $totalCharges
             ],
             'produits' => [
-                'ventes' => EcritureComptable::whereHas('compteCredit', fn($q) => $q->where('code', 'like', '706%'))
-                    ->whereBetween('date_ecriture', [$du, $au])
-                    ->sum('montant'),
-                'total_produits' => 0
+                'ventes' => $ventes,
+                'total_produits' => $ventes
             ],
-            'resultat' => 0
+            'resultat' => $ventes - $totalCharges
         ];
-
-        $compteResultat['charges']['total_charges'] = $compteResultat['charges']['achats'];
-        $compteResultat['produits']['total_produits'] = $compteResultat['produits']['ventes'];
-        $compteResultat['resultat'] = $compteResultat['produits']['total_produits'] - $compteResultat['charges']['total_charges'];
 
         $filtres = [
             'du' => $du,

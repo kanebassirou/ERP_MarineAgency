@@ -114,7 +114,7 @@
             </div>
         </li>
 
-        
+
         <a href="{{ route('check.index') }}" class="nav-link text-dark {{ request()->routeIs('chequier.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
             <i class="bi bi-receipt me-2"></i> Chequier
         </a>
@@ -250,6 +250,9 @@
                 <div class="nav flex-column ms-3 mt-1">
                     <a href="{{ route('comptabilite.index') }}" class="nav-link text-dark py-1 {{ request()->routeIs('comptabilite.index') ? 'text-primary fw-semibold' : '' }}">
                         <i class="bi bi-journal-text me-2"></i>Tableau de bord
+                    </a>
+                    <a href="{{ route('comptes-comptables.index') }}" class="nav-link text-dark py-1 {{ request()->routeIs('comptes-comptables.*') ? 'text-primary fw-semibold' : '' }}">
+                        <i class="bi bi-list-ol me-2"></i>Comptes Comptables
                     </a>
                     <a href="{{ route('comptabilite.grand-livre') }}" class="nav-link text-dark py-1 {{ request()->routeIs('comptabilite.grand-livre') ? 'text-primary fw-semibold' : '' }}">
                         <i class="bi bi-book me-2"></i>Grand livre

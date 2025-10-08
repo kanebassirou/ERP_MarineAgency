@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\NoteFrais;
-use App\Models\Depense; 
-use App\Models\TypeDepense; 
+use App\Models\Depense;
+use App\Models\TypeDepense;
 use App\Models\User;
 use App\Models\NotificationNoteFrais;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +24,7 @@ class NoteFraisController extends Controller
 
         // CORRECTION: Utilisation de User au lieu d'Employee
         $employes = User::where('statut', true)->get();
-        
+
         $typesDepenses = TypeDepense::where('actif', true)->paginate(10);
 
         // Statistiques pour les types de dépenses
@@ -34,12 +34,12 @@ class NoteFraisController extends Controller
         $avecPlafond = TypeDepense::whereNotNull('plafond_montant')->count();
 
         return view('notes-frais.index', compact(
-            'notesFrais', 
-            'employes', 
+            'notesFrais',
+            'employes',
             'typesDepenses',
             'total',
-            'actifs', 
-            'avecTva', 
+            'actifs',
+            'avecTva',
             'avecPlafond',
         ));
     }
@@ -62,9 +62,9 @@ class NoteFraisController extends Controller
         try {
             // Créer la note de frais avec description composée
             $description = $this->creerDescriptionNote($validated);
-            
+
             $statut = $request->action === 'submit' ? 'soumise' : 'brouillon';
-            
+
             $noteFrais = NoteFrais::create([
                 'numero' => $this->genererNumero(),
                 'employe_id' => $validated['employe_id'],
@@ -88,8 +88,8 @@ class NoteFraisController extends Controller
 
             DB::commit();
 
-            $message = $request->action === 'submit' 
-                ? 'Note de frais créée et soumise avec succès!' 
+            $message = $request->action === 'submit'
+                ? 'Note de frais créée et soumise avec succès!'
                 : 'Note de frais sauvegardée en brouillon.';
 
             return redirect()->route('notes-frais.index')->with('success', $message);
@@ -97,13 +97,13 @@ class NoteFraisController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             \Log::error('Erreur création note de frais: ' . $e->getMessage());
-            
+
             return back()
                 ->withInput()
                 ->with('show_modal', true)
                 ->withErrors(['error' => 'Erreur lors de la création: ' . $e->getMessage()]);
         }
-    }   
+    }
 
   public function show($id)
 {
@@ -121,7 +121,7 @@ class NoteFraisController extends Controller
         }
 
         $noteFrais->load(['employe', 'depenses.typeDepense']);
-        
+
         // CORRECTION: Utilisation de User au lieu d'Employee
         $employes = User::where('statut', true)->get();
         $typesDepenses = TypeDepense::where('actif', true)->get();
@@ -146,7 +146,7 @@ class NoteFraisController extends Controller
             // Mettre à jour la note de frais
             $description = $this->creerDescriptionNote($validated);
             $statut = $request->action === 'submit' ? 'soumise' : 'brouillon';
-            
+
             $updateData = [
                 'employe_id' => $validated['employe_id'],
                 'date' => $validated['date'],
@@ -174,8 +174,8 @@ class NoteFraisController extends Controller
 
             DB::commit();
 
-            $message = $request->action === 'submit' 
-                ? 'Note de frais mise à jour et soumise avec succès!' 
+            $message = $request->action === 'submit'
+                ? 'Note de frais mise à jour et soumise avec succès!'
                 : 'Note de frais mise à jour.';
 
             return redirect()->route('notes-frais.show', $noteFrais)->with('success', $message);
@@ -183,7 +183,7 @@ class NoteFraisController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             \Log::error('Erreur mise à jour note de frais: ' . $e->getMessage());
-            
+
             return back()
                 ->withInput()
                 ->withErrors(['error' => 'Erreur lors de la mise à jour: ' . $e->getMessage()]);
@@ -207,9 +207,9 @@ class NoteFraisController extends Controller
             $this->creerNotificationAdmin($noteFrais, 'soumission');
 
             DB::commit();
-            
+
             return back()->with('success', 'Note de frais soumise pour validation.');
-            
+
         } catch (\Exception $e) {
             DB::rollback();
             return back()->withErrors(['error' => 'Erreur lors de la soumission: ' . $e->getMessage()]);
@@ -225,6 +225,8 @@ class NoteFraisController extends Controller
                 return back()->withErrors("Seules les notes soumises peuvent être validées. Statut actuel : {$note->statut}");
             }
 
+            DB::beginTransaction();
+
             $note->update([
                 'statut' => 'validee',
                 'validateur_id' => auth()->id(),
@@ -232,8 +234,16 @@ class NoteFraisController extends Controller
                 'commentaire_validation' => request('commentaire')
             ]);
 
-            return back()->with('success', 'Note de frais validée avec succès.');
+            // Enregistrer l'écriture comptable
+            $accountingService = app(\App\Services\AccountingService::class);
+            $accountingService->enregistrerNoteDeFrais($note);
+
+            DB::commit();
+
+            return back()->with('success', 'Note de frais validée avec succès et enregistrée en comptabilité.');
         } catch (\Exception $e) {
+            DB::rollback();
+            \Log::error('Erreur validation note de frais: ' . $e->getMessage());
             return back()->withErrors("Erreur lors de la validation : " . $e->getMessage());
         }
     }
@@ -263,9 +273,9 @@ class NoteFraisController extends Controller
             $this->creerNotificationEmploye($noteFrais, 'refus');
 
             DB::commit();
-            
+
             return back()->with('success', 'Note de frais refusée.');
-            
+
         } catch (\Exception $e) {
             DB::rollback();
             return back()->withErrors(['error' => 'Erreur lors du refus: ' . $e->getMessage()]);
@@ -285,15 +295,20 @@ class NoteFraisController extends Controller
                 'date_remboursement' => now(),
             ]);
 
+            // Enregistrer le remboursement en comptabilité
+            $accountingService = app(\App\Services\AccountingService::class);
+            $accountingService->enregistrerRemboursementNoteFrais($noteFrais);
+
             // Créer la notification pour l'employé
             $this->creerNotificationEmploye($noteFrais, 'remboursement');
 
             DB::commit();
-            
-            return back()->with('success', 'Note de frais marquée comme remboursée.');
-            
+
+            return back()->with('success', 'Note de frais remboursée et enregistrée en comptabilité.');
+
         } catch (\Exception $e) {
             DB::rollback();
+            \Log::error('Erreur remboursement note de frais: ' . $e->getMessage());
             return back()->withErrors(['error' => 'Erreur lors du remboursement: ' . $e->getMessage()]);
         }
     }
@@ -336,7 +351,7 @@ class NoteFraisController extends Controller
             $typeDepense = TypeDepense::find($depense['type_depense_id']);
             $descriptions[] = $typeDepense->nom . ': ' . $depense['description'];
         }
-        
+
         return implode(' | ', $descriptions);
     }
 
@@ -360,7 +375,7 @@ class NoteFraisController extends Controller
         $newCount = max(1, $currentCount - 1);
 
         $input = $request->except(['_token', 'action']);
-        
+
         if (isset($input['depenses'][$currentCount])) {
             unset($input['depenses'][$currentCount]);
         }
@@ -376,11 +391,11 @@ class NoteFraisController extends Controller
     private function creerDepense(NoteFrais $noteFrais, array $depenseData, Request $request, int $index)
     {
         $typeDepense = TypeDepense::find($depenseData['type_depense_id']);
-        
+
         // Utiliser le plafond du type de dépense comme montant HT
         $montantHT = $typeDepense->plafond_montant ?? (float) $depenseData['montant_ht'];
         $tauxTva = (float) ($typeDepense->taux_tva_defaut ?? 0);
-        
+
         $montantTVA = ($montantHT * $tauxTva / 100);
         $montantTTC = $montantHT + $montantTVA;
 
@@ -417,7 +432,7 @@ class NoteFraisController extends Controller
         ];
 
         $depenseCount = (int) $request->input('depense_count', 1);
-        
+
         for ($i = 1; $i <= $depenseCount; $i++) {
             $rules["depenses.$i.type_depense_id"] = 'required|exists:types_depenses,id';
             $rules["depenses.$i.date_depense"] = 'required|date';
@@ -449,14 +464,14 @@ class NoteFraisController extends Controller
         $lastNote = NoteFrais::where('numero', 'like', "NF{$year}%")
             ->orderBy('numero', 'desc')
             ->first();
-        
+
         if ($lastNote) {
             $lastNumber = (int) substr($lastNote->numero, -4);
             $newNumber = $lastNumber + 1;
         } else {
             $newNumber = 1;
         }
-        
+
         return "NF{$year}" . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
     }
 

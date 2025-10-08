@@ -166,11 +166,20 @@
               </div>
 
               <div class="tab-pane fade" id="sc-marchandises">
+                @if(session('success'))
+                  <div class="alert alert-success py-2 mb-3">{{ session('success') }}</div>
+                @endif
+                @if(session('error'))
+                  <div class="alert alert-danger py-2 mb-3">{{ session('error') }}</div>
+                @endif
                 <div class="row g-3">
                   <div class="col-12 col-xl-6">
                     <div class="card h-100">
                       <div class="card-header d-flex justify-content-between align-items-center">
                         <h6 class="mb-0">Marchandises livrées (entrées)</h6>
+                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addMarchandiseModal" data-type="entree">
+                          <i class="bi bi-plus"></i>
+                        </button>
                       </div>
                       <div class="table-responsive">
                         <table class="table table-sm table-hover mb-0">
@@ -205,6 +214,9 @@
                     <div class="card h-100">
                       <div class="card-header d-flex justify-content-between align-items-center">
                         <h6 class="mb-0">Marchandises expédiées (sorties)</h6>
+                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addMarchandiseModal" data-type="sortie">
+                          <i class="bi bi-plus"></i>
+                        </button>
                       </div>
                       <div class="table-responsive">
                         <table class="table table-sm table-hover mb-0">
@@ -237,6 +249,58 @@
                   </div>
                 </div>
               </div>
+              <!-- Modal ajout marchandise -->
+              <div class="modal fade" id="addMarchandiseModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                  <form method="POST" action="{{ route('ship-chandler.items.store') }}" class="modal-content">
+                    @csrf
+                    <div class="modal-header">
+                      <h5 class="modal-title">Ajouter une marchandise</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      <div class="mb-3">
+                        <label class="form-label">Type</label>
+                        <select name="type" id="mcType" class="form-select" required>
+                          <option value="entree">Entrée</option>
+                          <option value="sortie">Sortie</option>
+                        </select>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Bon cible (ID ou Numéro)</label>
+                        <input list="bonsSuggestions" type="text" class="form-control" name="bon_ref" id="mcBonRef" required placeholder="Ex: 12 ou SCE202510001">
+                        <datalist id="bonsSuggestions">
+                          @foreach(($bonsEntreesValides ?? collect()) as $b)
+                            <option value="{{ $b->numero_bon }}">Entrée #{{ $b->id }}</option>
+                          @endforeach
+                          @foreach(($bonsSortiesValides ?? collect()) as $b)
+                            <option value="{{ $b->numero_bon }}">Sortie #{{ $b->id }}</option>
+                          @endforeach
+                        </datalist>
+                        <small class="text-muted">Saisir ID ou numéro (respect casse inutile). Les derniers bons valides/clôturés sont proposés.</small>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Désignation</label>
+                        <input type="text" class="form-control" name="designation" required>
+                      </div>
+                      <div class="row g-2">
+                        <div class="col">
+                          <label class="form-label">Unité</label>
+                          <input type="text" class="form-control" name="unite" placeholder="ex: kg">
+                        </div>
+                        <div class="col">
+                          <label class="form-label">Quantité</label>
+                          <input type="number" class="form-control" name="quantite" min="1" value="1" required>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                      <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -264,6 +328,19 @@
       const tab = new bootstrap.Tab(trigger);
       tab.show();
     }
+  }
+</script>
+<script>
+  const addModal = document.getElementById('addMarchandiseModal');
+  if (addModal) {
+    addModal.addEventListener('show.bs.modal', function (event) {
+      const button = event.relatedTarget;
+      if (button && button.getAttribute('data-type')) {
+        const type = button.getAttribute('data-type');
+        const select = addModal.querySelector('#mcType');
+        if (select) select.value = type;
+      }
+    });
   }
 </script>
 </html>

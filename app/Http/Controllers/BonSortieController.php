@@ -70,8 +70,10 @@ class BonSortieController extends Controller
     public function show(BonSortie $bons_de_sortie)
     {
         // Paramètre correspond au nom de ressource; utiliser type-hint + param name mapping si nécessaire
-        $bon = $bons_de_sortie;
-        return view('bons-sortie.show', compact('bon'));
+            $bon = $bons_de_sortie;
+            $items = $bon->items()->orderByDesc('created_at')->paginate(15);
+            $totalQuantite = $bon->items()->sum('quantite');
+            return view('bons-sortie.show', compact('bon','items','totalQuantite'));
     }
 
     public function edit(BonSortie $bons_de_sortie)

@@ -411,6 +411,10 @@ Route::prefix('achats')->name('achats.')->group(function() {
 
     // Ship Chandler - Bons d’entrée
     Route::resource('ship-chandler', ShipChandlerEntryController::class)->only(['index','create','store','show','edit','update','destroy']);
+    Route::post('ship-chandler/items', [ShipChandlerEntryController::class, 'storeItem'])->name('ship-chandler.items.store');
+    Route::put('ship-chandler/items/{type}/{id}', [ShipChandlerEntryController::class, 'updateItem'])->name('shipchandler.items.update');
+    Route::delete('ship-chandler/items/{type}/{id}', [ShipChandlerEntryController::class, 'destroyItem'])->name('shipchandler.items.destroy');
+    Route::get('ship-chandler/items-export/{type}/{bonId}', [ShipChandlerEntryController::class, 'exportItems'])->name('shipchandler.items.export');
 
     // Bons de sortie (magasin vers une destination)
     Route::resource('bons-de-sortie', \App\Http\Controllers\BonSortieController::class)->only(['index','create','store','show','edit','update','destroy']);

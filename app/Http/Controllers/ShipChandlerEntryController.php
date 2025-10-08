@@ -31,7 +31,11 @@ class ShipChandlerEntryController extends Controller
             })
             ->orderByDesc('created_at')
             ->paginate(20);
-        return view('ship-chandler.index', compact('entries', 'bonsSortie', 'entryItems', 'sortieItems'));
+        $bonsEntreesValides = ShipChandlerEntry::whereIn('statut', ['valide','cloture'])
+            ->latest()->limit(30)->get(['id','numero_bon']);
+        $bonsSortiesValides = BonSortie::whereIn('statut', ['valide','cloture'])
+            ->latest()->limit(30)->get(['id','numero_bon']);
+        return view('ship-chandler.index', compact('entries', 'bonsSortie', 'entryItems', 'sortieItems', 'bonsEntreesValides', 'bonsSortiesValides'));
     }
 
     public function create()
@@ -105,7 +109,16 @@ class ShipChandlerEntryController extends Controller
 
     public function show(ShipChandlerEntry $ship_chandler)
     {
-        return view('ship-chandler.show', ['entry' => $ship_chandler]);
+        // Pagination des items liés
+        $items = ShipChandlerItem::where('ship_chandler_entry_id', $ship_chandler->id)
+            ->orderByDesc('created_at')
+            ->paginate(15);
+        $totalQuantite = ShipChandlerItem::where('ship_chandler_entry_id', $ship_chandler->id)->sum('quantite');
+        return view('ship-chandler.show', [
+            'entry' => $ship_chandler,
+            'items' => $items,
+            'totalQuantite' => $totalQuantite,
+        ]);
     }
 
     public function edit(ShipChandlerEntry $ship_chandler)
@@ -164,5 +177,145 @@ class ShipChandlerEntryController extends Controller
     {
         $ship_chandler->delete();
         return redirect()->route('ship-chandler.index')->with('success', 'Bon d’entrée supprimé.');
+    }
+
+    /**
+     * Ajout rapide d'une marchandise (entrée ou sortie) depuis l'onglet Marchandises.
+     * Requiert: type=item_type (entree|sortie), bon_id, designation, quantite, unite (optionnel)
+     */
+    public function storeItem(Request $request)
+    {
+        $data = $request->validate([
+            'type' => 'required|in:entree,sortie',
+            'bon_ref' => 'required|string|max:50', // peut être ID numérique ou numero_bon
+            'designation' => 'required|string|max:255',
+            'unite' => 'nullable|string|max:50',
+            'quantite' => 'required|integer|min:1',
+        ]);
+
+        $fragment = '#sc-marchandises';
+
+        // Normalisation de la référence (trim + uppercase sans espaces internes superflus)
+        $ref = strtoupper(trim($data['bon_ref']));
+        $data['bon_ref'] = $ref;
+
+        if ($data['type'] === 'entree') {
+            $entryQuery = ShipChandlerEntry::whereIn('statut', ['valide','cloture']);
+            $entry = ctype_digit($ref)
+                ? $entryQuery->find($ref)
+                : $entryQuery->whereRaw('UPPER(numero_bon) = ?', [$ref])->first();
+            if (!$entry) {
+                return redirect()->to(route('ship-chandler.index') . $fragment)
+                    ->with('error', "Bon d'entrée introuvable (ID ou numéro) ou statut non autorisé");
+            }
+            ShipChandlerItem::create([
+                'ship_chandler_entry_id' => $entry->id,
+                'designation' => $data['designation'],
+                'unite' => $data['unite'] ?? null,
+                'quantite' => $data['quantite'],
+            ]);
+        } else {
+            $sortieQuery = BonSortie::whereIn('statut', ['valide','cloture']);
+            $bon = ctype_digit($ref)
+                ? $sortieQuery->find($ref)
+                : $sortieQuery->whereRaw('UPPER(numero_bon) = ?', [$ref])->first();
+            if (!$bon) {
+                return redirect()->to(route('ship-chandler.index') . $fragment)
+                    ->with('error', 'Bon de sortie introuvable (ID ou numéro) ou statut non autorisé');
+            }
+            BonSortieItem::create([
+                'bon_sortie_id' => $bon->id,
+                'designation' => $data['designation'],
+                'unite' => $data['unite'] ?? null,
+                'quantite' => $data['quantite'],
+            ]);
+        }
+
+        return redirect()->to(route('ship-chandler.index') . $fragment)
+            ->with('success', 'Marchandise ajoutée.');
+    }
+
+    /**
+     * Mise à jour d'un item (entrée ou sortie)
+     */
+    public function updateItem(Request $request, string $type, int $id)
+    {
+        $validated = $request->validate([
+            'designation' => 'required|string|max:255',
+            'unite' => 'nullable|string|max:50',
+            'quantite' => 'required|integer|min:1',
+        ]);
+        $fragment = '#sc-items';
+        if ($type === 'entree') {
+            $item = ShipChandlerItem::findOrFail($id);
+            $item->update($validated);
+            $redirect = route('ship-chandler.show', $item->ship_chandler_entry_id) . $fragment;
+        } else {
+            $item = BonSortieItem::findOrFail($id);
+            $item->update($validated);
+            $redirect = route('bons-de-sortie.show', $item->bon_sortie_id) . '#sc-items-sortie';
+        }
+        return redirect($redirect)->with('success', 'Marchandise mise à jour.');
+    }
+
+    /**
+     * Suppression d'un item.
+     */
+    public function destroyItem(string $type, int $id)
+    {
+        if ($type === 'entree') {
+            $item = ShipChandlerItem::findOrFail($id);
+            $entryId = $item->ship_chandler_entry_id;
+            $item->delete();
+            return redirect(route('ship-chandler.show', $entryId) . '#sc-items')
+                ->with('success', 'Marchandise supprimée.');
+        }
+        $item = BonSortieItem::findOrFail($id);
+        $bonId = $item->bon_sortie_id;
+        $item->delete();
+        return redirect(route('bons-de-sortie.show', $bonId) . '#sc-items-sortie')
+            ->with('success', 'Marchandise supprimée.');
+    }
+
+    /**
+     * Export CSV des items pour un bon (entrée ou sortie)
+     */
+    public function exportItems(string $type, int $bonId)
+    {
+        if ($type === 'entree') {
+            $entry = ShipChandlerEntry::findOrFail($bonId);
+            $items = ShipChandlerItem::where('ship_chandler_entry_id', $entry->id)->orderBy('id')->get();
+            $filename = 'items_entree_' . $entry->numero_bon . '.csv';
+        } else {
+            $bon = BonSortie::findOrFail($bonId);
+            $items = BonSortieItem::where('bon_sortie_id', $bon->id)->orderBy('id')->get();
+            $filename = 'items_sortie_' . $bon->numero_bon . '.csv';
+        }
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0'
+        ];
+
+        $callback = function () use ($items) {
+            $output = fopen('php://output', 'w');
+            // BOM UTF-8
+            fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fputcsv($output, ['Designation', 'Unite', 'Quantite', 'Date ajout'], ';');
+            foreach ($items as $it) {
+                fputcsv($output, [
+                    $it->designation,
+                    $it->unite ?? '',
+                    $it->quantite,
+                    optional($it->created_at)->format('d/m/Y H:i'),
+                ], ';');
+            }
+            fclose($output);
+        };
+
+        return response()->streamDownload($callback, $filename, $headers);
     }
 }

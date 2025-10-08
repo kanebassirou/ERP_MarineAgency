@@ -35,6 +35,8 @@ use App\Http\Controllers\DailyStatusController;
 use App\Http\Controllers\CourrierEntrantController;
 use App\Http\Controllers\AdministrateurController;
 use App\Http\Controllers\DocumentsOfficielsController;
+use App\Http\Controllers\CourrierSortantController;
+
 
 
 use App\Http\Controllers\FactureAvoirController;
@@ -760,6 +762,18 @@ Route::post('/permissions/update/{id}', [PermissionController::class, 'update'])
 Route::delete('/permissions/delete/{id}', [PermissionController::class, 'destroy'])->name('permission.destroy');
 
 
+// Routes pour les courriers sortants
+Route::prefix('courriers-sortants')->name('courriers-sortants.')->group(function () {
+    Route::get('/', [CourrierSortantController::class, 'index'])->name('index');
+    Route::get('/create', [CourrierSortantController::class, 'create'])->name('create');
+    Route::post('/', [CourrierSortantController::class, 'store'])->name('store');
+    Route::get('/{courriers_sortant}', [CourrierSortantController::class, 'show'])->name('show');
+    Route::get('/{courriers_sortant}/edit', [CourrierSortantController::class, 'edit'])->name('edit');
+    Route::put('/{courriers_sortant}', [CourrierSortantController::class, 'update'])->name('update');
+    Route::delete('/{courriers_sortant}', [CourrierSortantController::class, 'destroy'])->name('destroy');
+    Route::get('/{courriers_sortant}/pdf', [CourrierSortantController::class, 'generatePdf'])->name('pdf');
+    Route::get('/{courriers_sortant}/preview', [CourrierSortantController::class, 'preview'])->name('preview');
+});
 
 require __DIR__ . '/auth.php';
 

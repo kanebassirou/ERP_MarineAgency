@@ -82,6 +82,12 @@
                             @endif
                         </a>
                     </li>
+                    <li class="nav-item">
+                <a href="{{ route('courriers-sortants.index') }}"
+                   class="nav-link text-dark {{ request()->routeIs('courriers-sortants.*') ? 'active' : '' }}">
+                    <i class="bi bi-envelope-paper me-2"></i> Courriers sortants
+                </a>
+            </li>
                      <li class="nav-item">
                         <a href="{{ route('documents-officiels.index') }}"
                            class="nav-link text-dark {{ request()->routeIs('documents-officiels.*') ? 'active text-primary fw-semibold' : '' }}">

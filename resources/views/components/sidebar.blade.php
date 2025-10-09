@@ -82,6 +82,21 @@
                             @endif
                         </a>
                     </li>
+                    <li class="nav-item">
+                   <a href="{{ route('courriers-sortants.index') }}"
+                   class="nav-link text-dark {{ request()->routeIs('courriers-sortants.*') ? 'active' : '' }}">
+                    <i class="bi bi-envelope-paper me-2"></i> Courriers sortants
+                  </a>
+                 </li>
+                 <li class="nav-item">
+               <a href="{{ route('courriers-normaux.index') }}"
+                 class="nav-link text-dark {{ request()->routeIs('courriers-normaux.*') ? 'active' : '' }}">
+                 <i class="bi bi-envelope-heart me-2"></i> Courriers normaux
+                          @if(isset($courriersNormauxCount) && $courriersNormauxCount > 0)
+                   <span class="badge bg-info ms-auto">{{ $courriersNormauxCount }}</span>
+                 @endif
+               </a>
+              </li>
                      <li class="nav-item">
                         <a href="{{ route('documents-officiels.index') }}"
                            class="nav-link text-dark {{ request()->routeIs('documents-officiels.*') ? 'active text-primary fw-semibold' : '' }}">

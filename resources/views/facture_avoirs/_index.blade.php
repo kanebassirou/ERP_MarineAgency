@@ -71,13 +71,13 @@
                                         <i class="fas fa-plus-circle mr-1"></i> Nouveau Avoir
                                     </a>
                                     <div class="dropdown">
-                                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                        {{-- <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
                                             <i class="fas fa-download mr-1"></i> Exporter
-                                        </button>
-                                        <div class="dropdown-menu">
+                                        </button> --}}
+                                        {{-- <div class="dropdown-menu">
                                             <a class="dropdown-item" href="#"><i class="far fa-file-excel text-success mr-2"></i> Excel</a>
                                             <a class="dropdown-item" href="#"><i class="far fa-file-pdf text-danger mr-2"></i> PDF</a>
-                                        </div>
+                                        </div> --}}
                                     </div>
                                 </div>
                             </div>

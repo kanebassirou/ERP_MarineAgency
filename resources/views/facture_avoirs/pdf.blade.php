@@ -43,13 +43,6 @@
             display: flex;
             align-items: center;
         }
-        .logo-anchor {
-            width: 50px;
-            height: 50px;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50" x="50" text-anchor="middle" dy="0.35em" fill="%23fff" font-size="30">⚓</text></svg>');
-            background-size: contain;
-            margin-right: 10px;
-        }
         .company-title {
             font-weight: bold;
             font-size: 14px;
@@ -294,7 +287,7 @@
     <div class="header-section">
         <div class="header-top">
             <div class="logo-company">
-                <div class="logo-anchor"></div>
+                <img src="{{ asset('images/logoMarineAgence.jpg') }}" alt="Logo Marine Intelligency" style="width: 150px; height: 50px; object-fit: contain; margin-right: 10px;">
                 <div class="company-title">Marine<br>Intelligency<br>& Trade</div>
             </div>
             <div class="invoice-title-section">

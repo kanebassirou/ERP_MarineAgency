@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use App\Models\FactureAvoir;
 use App\Models\Facture;
+use App\Exports\FactureAvoirsExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -92,5 +93,45 @@ class FactureAvoirController extends Controller
 
         // Exemple simple de retour de vue pour le moment
         return view("facture_avoirs.pdf", compact("avoir"));
+    }
+
+    /**
+     * Exporter les factures avoir vers Excel
+     */
+    public function exportExcel(Request $request)
+    {
+        try {
+            // Récupérer les factures avoir avec filtres si nécessaire
+            $query = FactureAvoir::with(['facture', 'user'])->orderBy('created_at', 'desc');
+
+            // Appliquer les filtres de recherche si présents
+            if ($request->has('search') && !empty($request->search)) {
+                $search = $request->search;
+                $query->where(function($q) use ($search) {
+                    $q->where('numero_avoir', 'LIKE', "%{$search}%")
+                      ->orWhere('motif', 'LIKE', "%{$search}%")
+                      ->orWhere('description', 'LIKE', "%{$search}%")
+                      ->orWhereHas('facture', function($subq) use ($search) {
+                          $subq->where('numero_facture', 'LIKE', "%{$search}%")
+                               ->orWhere('client', 'LIKE', "%{$search}%");
+                      });
+                });
+            }
+
+            $avoirs = $query->get();
+
+            // Créer l'export
+            $export = new FactureAvoirsExport($avoirs);
+            $filePath = $export->export();
+
+            // Nom du fichier avec date
+            $filename = 'factures_avoirs_' . date('Y-m-d_H-i-s') . '.xlsx';
+
+            // Retourner le fichier en téléchargement
+            return response()->download($filePath, $filename)->deleteFileAfterSend(true);
+
+        } catch (\Exception $e) {
+            return back()->with('error', 'Erreur lors de l\'export : ' . $e->getMessage());
+        }
     }
 }

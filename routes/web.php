@@ -438,6 +438,7 @@ Route::prefix('achats')->name('achats.')->group(function() {
 
     // Routes pour les factures et avoirs
     Route::get('/facture-avoirs', [FactureAvoirController::class, 'index'])->name('facture_avoirs.index');
+    Route::get('/facture-avoirs/export/excel', [FactureAvoirController::class, 'exportExcel'])->name('facture_avoirs.export.excel');
     Route::get('/facture-avoirs/create', [FactureAvoirController::class, 'create'])->name('facture_avoirs.create');
     Route::post('/facture-avoirs', [FactureAvoirController::class, 'store'])->name('facture_avoirs.store');
     Route::get('/facture-avoirs/{avoir}', [FactureAvoirController::class, 'show'])->name('facture_avoirs.show');

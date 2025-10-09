@@ -18,21 +18,21 @@
                 <i class="fas fa-plus-circle fa-sm text-white-50 mr-2"></i>
                 Nouveau Avoir
             </a>
+
+            <!-- Bouton Export Excel direct -->
+            <a href="{{ route('facture_avoirs.export.excel', request()->query()) }}"
+               class="btn btn-success btn-lg shadow-sm mr-2"
+               title="Exporter tous les avoirs vers Excel">
+                <i class="fas fa-file-excel fa-sm text-white-50 mr-2"></i>
+                Export Excel
+            </a>
+
             <div class="dropdown">
-                <button class="btn btn-outline-secondary btn-lg dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown">
-                    <i class="fas fa-download fa-sm text-gray-400 mr-2"></i>
-                    Exporter
-                </button>
-                <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in">
-                    <a class="dropdown-item" href="#">
-                        <i class="far fa-file-excel text-success mr-2"></i>
-                        Export Excel
-                    </a>
-                    <a class="dropdown-item" href="#">
-                        <i class="far fa-file-pdf text-danger mr-2"></i>
-                        Export PDF
-                    </a>
-                </div>
+                {{-- <button class="btn btn-outline-secondary btn-lg dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown">
+                    <i class="fas fa-ellipsis-h fa-sm text-gray-400 mr-2"></i>
+                    Plus
+                </button> --}}
+
             </div>
         </div>
     </div>
@@ -546,6 +546,38 @@ $(document).ready(function() {
         if ($(this).attr('href') && !$(this).attr('target')) {
             $(this).addClass('disabled').html('<i class="fas fa-spinner fa-spin mr-1"></i>');
         }
+    });
+
+    // Améliorer l'expérience utilisateur pour l'export
+    $('a[href*="export/excel"]').on('click', function(e) {
+        const $btn = $(this);
+        const originalText = $btn.html();
+
+        // Montrer le loading
+        $btn.html('<i class="fas fa-spinner fa-spin mr-2"></i>Préparation...');
+        $btn.addClass('disabled');
+
+        // Restaurer le bouton après 3 secondes
+        setTimeout(function() {
+            $btn.html(originalText);
+            $btn.removeClass('disabled');
+
+            // Afficher une notification de succès
+            if (typeof toastr !== 'undefined') {
+                toastr.success('Export Excel généré avec succès !', 'Téléchargement');
+            } else {
+                // Fallback si toastr n'est pas disponible
+                const notification = $('<div class="alert alert-success alert-dismissible fade show position-fixed" style="top: 20px; right: 20px; z-index: 9999;">' +
+                    '<i class="fas fa-check-circle mr-2"></i>Export Excel généré avec succès !' +
+                    '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+                    '</div>');
+                $('body').append(notification);
+
+                setTimeout(function() {
+                    notification.remove();
+                }, 4000);
+            }
+        }, 3000);
     });
 });
 </script>

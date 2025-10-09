@@ -142,15 +142,20 @@ class FactureController extends Controller
                 $facture->save();
             }
 
+            // Enregistrer en comptabilité
+            $accountingService = app(\App\Services\AccountingService::class);
+            $accountingService->enregistrerFacture($facture);
+
             DB::commit();
 
             return redirect()->route('factures.index')
-                ->with('success', 'Facture créée avec succès.');
+                ->with('success', 'Facture créée avec succès et enregistrée en comptabilité.');
 
         } catch (\Exception $e) {
             DB::rollBack();
+            \Log::error('Erreur création facture: ' . $e->getMessage());
             return redirect()->back()
-                ->withErrors(['error' => 'Erreur lors de la création de la facture.'])
+                ->withErrors(['error' => 'Erreur lors de la création de la facture: ' . $e->getMessage()])
                 ->withInput();
         }
     }
@@ -401,6 +406,8 @@ public function update(Request $request, Facture $facture)
         ]);
 
         try {
+            DB::beginTransaction();
+
             $success = $facture->recordPayment(
                 $request->montant,
                 $request->methode_paiement,
@@ -408,15 +415,28 @@ public function update(Request $request, Facture $facture)
                 auth()->id()
             );
 
-            $message = "Paiement de " . number_format($request->montant, 2) . " € enregistré avec succès.";
+            // Enregistrer le paiement en comptabilité
+            $accountingService = app(\App\Services\AccountingService::class);
+            $accountingService->enregistrerPaiementFacture(
+                $facture,
+                $request->montant,
+                $request->methode_paiement
+            );
+
+            DB::commit();
+
+            $message = "Paiement de " . number_format($request->montant, 2) . " FCFA enregistré avec succès en comptabilité.";
 
             return redirect()->back()
                 ->with('success', $message);
 
         } catch (\InvalidArgumentException $e) {
+            DB::rollBack();
             return redirect()->back()
                 ->withErrors(['error' => $e->getMessage()]);
         } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::error('Erreur paiement facture: ' . $e->getMessage());
             return redirect()->back()
                 ->withErrors(['error' => 'Erreur lors de l\'enregistrement du paiement : ' . $e->getMessage()]);
         }

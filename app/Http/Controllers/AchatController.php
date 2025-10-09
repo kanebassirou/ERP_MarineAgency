@@ -71,36 +71,55 @@ class AchatController extends Controller
             'services_achat_ids.*' => 'required|exists:services_achat,id',
         ]);
 
-        // Créer l'achat
-        $achat = Achat::create([
-            'fournisseur_id' => $validatedData['fournisseur_id'],
-            'statut' => $validatedData['statut'],
-            'date_validite' => $validatedData['date_validite'],
-        ]);
+        try {
+            \DB::beginTransaction();
 
-        // Attacher les services
-        foreach ($request->services_achat_ids as $serviceId) {
-            $service = ServiceAchat::find($serviceId);
-
-            $quantite = $service->quantite;
-            $prixUnitaire = $service->prix_unitaire;
-
-            $totalHT = $quantite * $prixUnitaire;
-            $tva = $totalHT * ($service->tva / 100);
-            $totalTTC = $totalHT + $tva;
-
-            $achat->servicesAchat()->attach($serviceId, [
-                'quantite' => $quantite,
-                'prix_unitaire' => $prixUnitaire,
-                'total_ht' => $totalHT,
-                'tva' => $tva,
-                'total_ttc' => $totalTTC,
+            // Créer l'achat
+            $achat = Achat::create([
+                'fournisseur_id' => $validatedData['fournisseur_id'],
+                'statut' => $validatedData['statut'],
+                'date_validite' => $validatedData['date_validite'],
             ]);
-        }
 
-        return redirect()
-            ->route('achats.module')
-            ->with('success', 'Achat créé avec succès. Numéro: ' . $achat->numero);
+            // Attacher les services
+            foreach ($request->services_achat_ids as $serviceId) {
+                $service = ServiceAchat::find($serviceId);
+
+                $quantite = $service->quantite;
+                $prixUnitaire = $service->prix_unitaire;
+
+                $totalHT = $quantite * $prixUnitaire;
+                $tva = $totalHT * ($service->tva / 100);
+                $totalTTC = $totalHT + $tva;
+
+                $achat->servicesAchat()->attach($serviceId, [
+                    'quantite' => $quantite,
+                    'prix_unitaire' => $prixUnitaire,
+                    'total_ht' => $totalHT,
+                    'tva' => $tva,
+                    'total_ttc' => $totalTTC,
+                ]);
+            }
+
+            // Si l'achat est validé directement, enregistrer en comptabilité
+            if ($validatedData['statut'] === 'Validé') {
+                $accountingService = app(\App\Services\AccountingService::class);
+                $accountingService->enregistrerAchat($achat);
+            }
+
+            \DB::commit();
+
+            return redirect()
+                ->route('achats.module')
+                ->with('success', 'Achat créé avec succès et enregistré en comptabilité. Numéro: ' . $achat->numero);
+
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            \Log::error('Erreur création achat: ' . $e->getMessage());
+            return redirect()->back()
+                ->withErrors(['error' => 'Erreur lors de la création: ' . $e->getMessage()])
+                ->withInput();
+        }
     }
 
     public function show(Achat $achat)
@@ -184,12 +203,28 @@ class AchatController extends Controller
                 ->with('error', 'Cet achat ne peut pas être validé.');
         }
 
-        // Mettre à jour le statut
-        $achat->update(['statut' => 'Validé']);
+        try {
+            \DB::beginTransaction();
 
-        return redirect()
-            ->route('achats.show', $achat)
-            ->with('success', 'Achat ' . $achat->numero . ' validé avec succès.');
+            // Mettre à jour le statut
+            $achat->update(['statut' => 'Validé']);
+
+            // Enregistrer en comptabilité
+            $accountingService = app(\App\Services\AccountingService::class);
+            $accountingService->enregistrerAchat($achat);
+
+            \DB::commit();
+
+            return redirect()
+                ->route('achats.show', $achat)
+                ->with('success', 'Achat ' . $achat->numero . ' validé avec succès et enregistré en comptabilité.');
+
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            \Log::error('Erreur validation achat: ' . $e->getMessage());
+            return redirect()->back()
+                ->withErrors(['error' => 'Erreur lors de la validation: ' . $e->getMessage()]);
+        }
     }
 
     /**

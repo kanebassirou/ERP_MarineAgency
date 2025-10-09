@@ -243,6 +243,9 @@
                     <a href="{{ route('comptabilite.index') }}" class="nav-link text-dark py-1 {{ request()->routeIs('comptabilite.index') ? 'text-primary fw-semibold' : '' }}">
                         <i class="bi bi-journal-text me-2"></i>Tableau de bord
                     </a>
+                    <a href="{{ route('comptes-comptables.index') }}" class="nav-link text-dark py-1 {{ request()->routeIs('comptes-comptables.*') ? 'text-primary fw-semibold' : '' }}">
+                        <i class="bi bi-list-ol me-2"></i>Comptes Comptables
+                    </a>
                     <a href="{{ route('comptabilite.grand-livre') }}" class="nav-link text-dark py-1 {{ request()->routeIs('comptabilite.grand-livre') ? 'text-primary fw-semibold' : '' }}">
                         <i class="bi bi-book me-2"></i>Grand livre
                     </a>

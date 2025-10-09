@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             ObservationSeeder::class,      // Then create observations for ships
             DailyStatusReportSeeder::class, // Finally create status reports with details
             // FournisseurSeeder::class,
+            TemplateSeeder::class,
             // AchatSeeder::class,
 
             // ComptabiliteSeeder::class,

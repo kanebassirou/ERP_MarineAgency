@@ -177,10 +177,10 @@ public function generatePdf(CourrierSortant $courriersSortant)
 {
     // Nettoyer le reference_number pour enlever les caractères interdits dans les noms de fichiers
     $safeName = str_replace(['/', '\\', ':', '*', '?', '"', '<', '>', '|', ' '], '-', $courriersSortant->reference_number);
-    
+
     $pdf = Pdf::loadView('courriers-sortants.pdf', compact('courriersSortant'))
               ->setPaper('a4', 'portrait');
-    
+
     return $pdf->download('courrier-' . $safeName . '.pdf');
 }
 

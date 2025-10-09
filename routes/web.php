@@ -34,11 +34,10 @@ use App\Http\Controllers\HoraireController;
 use App\Http\Controllers\ObservationController;
 use App\Http\Controllers\DailyStatusController;
 use App\Http\Controllers\CourrierEntrantController;
+use App\Http\Controllers\CourrierNormalController;
 use App\Http\Controllers\AdministrateurController;
 use App\Http\Controllers\DocumentsOfficielsController;
 use App\Http\Controllers\CourrierSortantController;
-use App\Http\Controllers\CourrierNormalController;
-use App\Http\Controllers\TemplateAdminController;
 
 
 
@@ -479,6 +478,12 @@ Route::prefix('achats')->name('achats.')->group(function() {
 
     // Routes CRUD pour les courriers entrants
     Route::resource('courriers-entrants', CourrierEntrantController::class);
+
+    // Routes pour les courriers normaux (sortants)
+    Route::resource('courriers-normaux', CourrierNormalController::class);
+    Route::post('courriers-normaux/{courriersNormaux}/send', [CourrierNormalController::class, 'send'])->name('courriers-normaux.send');
+    Route::get('courriers-normaux/{courriersNormaux}/preview', [CourrierNormalController::class, 'preview'])->name('courriers-normaux.preview');
+    Route::get('courriers-normaux/{courriersNormaux}/pdf', [CourrierNormalController::class, 'generatePdf'])->name('courriers-normaux.pdf');
      Route::get('administrateur', [AdministrateurController::class, 'index'])
         ->name('administrateur.index');
 
@@ -792,19 +797,6 @@ Route::prefix('courriers-sortants')->name('courriers-sortants.')->group(function
 
 
 
-    // Courriers Normaux
-    Route::prefix('courriers-normaux')->name('courriers-normaux.')->group(function () {
-        Route::get('/', [CourrierNormalController::class, 'index'])->name('index');
-        Route::get('/categorie/select', [CourrierNormalController::class, 'selectCategorie'])->name('select-categorie');
-        Route::get('/categorie/{categoryId}/templates', [CourrierNormalController::class, 'selectTemplate'])->name('select-template');
-        Route::get('/create', [CourrierNormalController::class, 'create'])->name('create');
-        Route::post('/', [CourrierNormalController::class, 'store'])->name('store');
-        Route::get('/{courriersNormaux}', [CourrierNormalController::class, 'show'])->name('show');
-        Route::get('/{courriersNormaux}/edit', [CourrierNormalController::class, 'edit'])->name('edit');
-        Route::put('/{courriersNormaux}', [CourrierNormalController::class, 'update'])->name('update');
-        Route::delete('/{courriersNormaux}', [CourrierNormalController::class, 'destroy'])->name('destroy');
-        Route::get('/{courriersNormaux}/download', [CourrierNormalController::class, 'download'])->name('download');
-    });
 
 
     // Dans routes/web.php - Ajouter dans le groupe middleware admin
@@ -812,23 +804,23 @@ Route::prefix('courriers-sortants')->name('courriers-sortants.')->group(function
 
     // Gestion des Catégories de Templates
     Route::prefix('templates/categories')->name('templates.categories.')->group(function () {
-        Route::get('/', [TemplateAdminController::class, 'categoriesIndex'])->name('index');
-        Route::get('/create', [TemplateAdminController::class, 'categoriesCreate'])->name('create');
-        Route::post('/', [TemplateAdminController::class, 'categoriesStore'])->name('store');
-        Route::get('/{category}/edit', [TemplateAdminController::class, 'categoriesEdit'])->name('edit');
-        Route::put('/{category}', [TemplateAdminController::class, 'categoriesUpdate'])->name('update');
-        Route::delete('/{category}', [TemplateAdminController::class, 'categoriesDestroy'])->name('destroy');
+        // Route::get('/', [TemplateAdminController::class, 'categoriesIndex'])->name('index');
+        // Route::get('/create', [TemplateAdminController::class, 'categoriesCreate'])->name('create');
+        // Route::post('/', [TemplateAdminController::class, 'categoriesStore'])->name('store');
+        // Route::get('/{category}/edit', [TemplateAdminController::class, 'categoriesEdit'])->name('edit');
+        // Route::put('/{category}', [TemplateAdminController::class, 'categoriesUpdate'])->name('update');
+        // Route::delete('/{category}', [TemplateAdminController::class, 'categoriesDestroy'])->name('destroy');
     });
 
     // Gestion des Templates
     Route::prefix('templates')->name('templates.templates.')->group(function () {
-        Route::get('/', [TemplateAdminController::class, 'templatesIndex'])->name('index');
-        Route::get('/create', [TemplateAdminController::class, 'templatesCreate'])->name('create');
-        Route::post('/', [TemplateAdminController::class, 'templatesStore'])->name('store');
-        Route::get('/{template}/edit', [TemplateAdminController::class, 'templatesEdit'])->name('edit');
-        Route::put('/{template}', [TemplateAdminController::class, 'templatesUpdate'])->name('update');
-        Route::delete('/{template}', [TemplateAdminController::class, 'templatesDestroy'])->name('destroy');
-        Route::post('/{template}/duplicate', [TemplateAdminController::class, 'templatesDuplicate'])->name('duplicate');
+        // Route::get('/', [TemplateAdminController::class, 'templatesIndex'])->name('index');
+        // Route::get('/create', [TemplateAdminController::class, 'templatesCreate'])->name('create');
+        // Route::post('/', [TemplateAdminController::class, 'templatesStore'])->name('store');
+        // Route::get('/{template}/edit', [TemplateAdminController::class, 'templatesEdit'])->name('edit');
+        // Route::put('/{template}', [TemplateAdminController::class, 'templatesUpdate'])->name('update');
+        // Route::delete('/{template}', [TemplateAdminController::class, 'templatesDestroy'])->name('destroy');
+        // Route::post('/{template}/duplicate', [TemplateAdminController::class, 'templatesDuplicate'])->name('duplicate');
     });
 
 require __DIR__ . '/auth.php';

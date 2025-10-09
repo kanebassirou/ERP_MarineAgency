@@ -20,6 +20,7 @@ class CourrierSortant extends Model
         'to_name',
         'to_vessel',
         'to_title',
+        'recipient_email',
         'subject',
         'body',
         'place',
@@ -30,10 +31,15 @@ class CourrierSortant extends Model
         'signed_on_behalf_of',
         'status',
         'pdf_path',
+        'attachments',
+        'template_type',
+        'template_data',
     ];
 
     protected $casts = [
         'letter_date' => 'date',
+        'attachments' => 'array',
+        'template_data' => 'array',
     ];
 
     /**
@@ -43,18 +49,18 @@ class CourrierSortant extends Model
     {
         $year = date('y');
         $prefix = 'CAE-LOP';
-        
+
         // Récupérer le dernier numéro de l'année
         $lastCourrier = self::whereYear('created_at', date('Y'))
             ->orderBy('id', 'desc')
             ->first();
-        
+
         if ($lastCourrier && preg_match('/(\d+)-' . $year . '/', $lastCourrier->reference_number, $matches)) {
             $nextNumber = intval($matches[1]) + 1;
         } else {
             $nextNumber = 1;
         }
-        
+
         return sprintf('%s/%03d-%s/MIT', $prefix, $nextNumber, $year);
     }
 

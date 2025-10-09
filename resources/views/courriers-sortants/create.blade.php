@@ -9,7 +9,7 @@
         border-radius: 15px 15px 0 0;
         box-shadow: 0 4px 6px rgba(0,0,0,0.1);
     }
-    
+
     .form-card {
         border: none;
         border-radius: 15px;
@@ -17,42 +17,42 @@
         overflow: hidden;
         transition: all 0.3s ease;
     }
-    
+
     .form-card:hover {
         box-shadow: 0 15px 40px rgba(0,0,0,0.15);
     }
-    
+
     .section-divider {
         border: none;
         height: 2px;
         background: linear-gradient(to right, transparent, #667eea, transparent);
         margin: 2rem 0;
     }
-    
+
     .form-label {
         font-weight: 600;
         color: #495057;
         margin-bottom: 0.5rem;
         font-size: 0.95rem;
     }
-    
+
     .form-control, .form-select {
         border: 2px solid #e9ecef;
         border-radius: 10px;
         padding: 0.75rem 1rem;
         transition: all 0.3s ease;
     }
-    
+
     .form-control:focus, .form-select:focus {
         border-color: #667eea;
         box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
     }
-    
+
     .required-star {
         color: #e74c3c;
         font-weight: bold;
     }
-    
+
     .section-header {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         color: white;
@@ -63,31 +63,31 @@
         align-items: center;
         box-shadow: 0 4px 6px rgba(0,0,0,0.1);
     }
-    
+
     .section-header i {
         font-size: 1.5rem;
         margin-right: 1rem;
     }
-    
+
     .sticky-sidebar {
         position: sticky;
         top: 20px;
     }
-    
+
     .action-card {
         border: none;
         border-radius: 15px;
         box-shadow: 0 5px 15px rgba(0,0,0,0.08);
         overflow: hidden;
     }
-    
+
     .action-card-header {
         background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
         color: white;
         padding: 1.25rem;
         font-weight: 600;
     }
-    
+
     .btn-primary {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         border: none;
@@ -96,12 +96,12 @@
         font-weight: 600;
         transition: all 0.3s ease;
     }
-    
+
     .btn-primary:hover {
         transform: translateY(-2px);
         box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
     }
-    
+
     .btn-outline-secondary {
         border: 2px solid #6c757d;
         border-radius: 10px;
@@ -109,33 +109,33 @@
         font-weight: 600;
         transition: all 0.3s ease;
     }
-    
+
     .btn-outline-secondary:hover {
         transform: translateY(-2px);
     }
-    
+
     .alert-info {
         background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
         border: 2px solid #667eea;
         border-radius: 10px;
     }
-    
+
     .breadcrumb {
         background: transparent;
         padding: 0.75rem 0;
     }
-    
+
     .breadcrumb-item a {
         color: #667eea;
         text-decoration: none;
         font-weight: 500;
     }
-    
+
     .breadcrumb-item.active {
         color: #6c757d;
         font-weight: 600;
     }
-    
+
     textarea.form-control {
         min-height: 200px;
     }
@@ -167,7 +167,7 @@
 
     <form action="{{ route('courriers-sortants.store') }}" method="POST" id="courrierForm">
         @csrf
-        
+
         <div class="row">
             <!-- Colonne principale -->
             <div class="col-lg-8">
@@ -177,16 +177,16 @@
                         <i class="bi bi-info-circle-fill"></i>
                         <h5 class="mb-0">Informations générales</h5>
                     </div>
-                    
+
                     <div class="card-body p-4">
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label">
                                     De (From) <span class="required-star">*</span>
                                 </label>
-                                <input type="text" 
-                                       name="from" 
-                                       class="form-control @error('from') is-invalid @enderror" 
+                                <input type="text"
+                                       name="from"
+                                       class="form-control @error('from') is-invalid @enderror"
                                        value="{{ old('from', 'Marine Intelligency & Trade S.A.S.') }}"
                                        placeholder="Nom de l'expéditeur"
                                        required>
@@ -194,14 +194,14 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            
+
                             <div class="col-md-6">
                                 <label class="form-label">
                                     Au nom des destinataires <span class="required-star">*</span>
                                 </label>
-                                <input type="text" 
-                                       name="on_behalf_of_receivers" 
-                                       class="form-control @error('on_behalf_of_receivers') is-invalid @enderror" 
+                                <input type="text"
+                                       name="on_behalf_of_receivers"
+                                       class="form-control @error('on_behalf_of_receivers') is-invalid @enderror"
                                        value="{{ old('on_behalf_of_receivers', 'CIMFASSO S.A.') }}"
                                        placeholder="On behalf of Receivers"
                                        required>
@@ -209,14 +209,14 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            
+
                             <div class="col-md-6">
                                 <label class="form-label">
                                     Lieu <span class="required-star">*</span>
                                 </label>
-                                <input type="text" 
-                                       name="place" 
-                                       class="form-control @error('place') is-invalid @enderror" 
+                                <input type="text"
+                                       name="place"
+                                       class="form-control @error('place') is-invalid @enderror"
                                        value="{{ old('place', 'Lomé Port, berth') }}"
                                        placeholder="Lieu d'émission"
                                        required>
@@ -224,14 +224,14 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            
+
                             <div class="col-md-6">
                                 <label class="form-label">
                                     Date du courrier <span class="required-star">*</span>
                                 </label>
-                                <input type="date" 
-                                       name="letter_date" 
-                                       class="form-control @error('letter_date') is-invalid @enderror" 
+                                <input type="date"
+                                       name="letter_date"
+                                       class="form-control @error('letter_date') is-invalid @enderror"
                                        value="{{ old('letter_date', date('Y-m-d')) }}"
                                        required>
                                 @error('letter_date')
@@ -248,14 +248,14 @@
                         <i class="bi bi-person-circle"></i>
                         <h5 class="mb-0">Informations du destinataire</h5>
                     </div>
-                    
+
                     <div class="card-body p-4">
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label">
                                     Appellation <span class="required-star">*</span>
                                 </label>
-                                <select name="salutation" 
+                                <select name="salutation"
                                         class="form-select @error('salutation') is-invalid @enderror"
                                         id="salutationSelect"
                                         required>
@@ -270,20 +270,20 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            
+
                             <div class="col-md-6" id="customSalutationDiv" style="display: none;">
                                 <label class="form-label">Appellation personnalisée</label>
-                                <input type="text" 
-                                       id="customSalutation" 
+                                <input type="text"
+                                       id="customSalutation"
                                        class="form-control"
                                        placeholder="Entrez votre appellation">
                             </div>
-                            
+
                             <div class="col-md-6">
                                 <label class="form-label">
                                     Titre <span class="required-star">*</span>
                                 </label>
-                                <select name="to_title" 
+                                <select name="to_title"
                                         class="form-select @error('to_title') is-invalid @enderror"
                                         required>
                                     <option value="Master" selected>Master</option>
@@ -298,14 +298,14 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            
+
                             <div class="col-md-6">
                                 <label class="form-label">
                                     Nom du destinataire <span class="required-star">*</span>
                                 </label>
-                                <input type="text" 
-                                       name="to_name" 
-                                       class="form-control @error('to_name') is-invalid @enderror" 
+                                <input type="text"
+                                       name="to_name"
+                                       class="form-control @error('to_name') is-invalid @enderror"
                                        value="{{ old('to_name') }}"
                                        placeholder="Ex: Owners / Operators"
                                        required>
@@ -313,14 +313,14 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            
+
                             <div class="col-12">
                                 <label class="form-label">
                                     Nom du navire
                                 </label>
-                                <input type="text" 
-                                       name="to_vessel" 
-                                       class="form-control @error('to_vessel') is-invalid @enderror" 
+                                <input type="text"
+                                       name="to_vessel"
+                                       class="form-control @error('to_vessel') is-invalid @enderror"
                                        value="{{ old('to_vessel') }}"
                                        placeholder="Ex: M/V ARUNA BERK">
                                 <small class="text-muted">
@@ -340,15 +340,15 @@
                         <i class="bi bi-file-text-fill"></i>
                         <h5 class="mb-0">Contenu du courrier</h5>
                     </div>
-                    
+
                     <div class="card-body p-4">
                         <div class="mb-4">
                             <label class="form-label">
                                 Sujet <span class="required-star">*</span>
                             </label>
-                            <input type="text" 
-                                   name="subject" 
-                                   class="form-control @error('subject') is-invalid @enderror" 
+                            <input type="text"
+                                   name="subject"
+                                   class="form-control @error('subject') is-invalid @enderror"
                                    value="{{ old('subject') }}"
                                    placeholder="Ex: Crane breakdowns causing operational delays and financial loss"
                                    required>
@@ -361,8 +361,8 @@
                             <label class="form-label">
                                 Corps du message <span class="required-star">*</span>
                             </label>
-                            <textarea name="body" 
-                                      class="form-control @error('body') is-invalid @enderror" 
+                            <textarea name="body"
+                                      class="form-control @error('body') is-invalid @enderror"
                                       rows="15"
                                       placeholder="Rédigez le contenu de votre courrier ici..."
                                       required>{{ old('body') }}</textarea>
@@ -382,16 +382,16 @@
                         <i class="bi bi-pen-fill"></i>
                         <h5 class="mb-0">Signature</h5>
                     </div>
-                    
+
                     <div class="card-body p-4">
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label">
                                     Signé par <span class="required-star">*</span>
                                 </label>
-                                <input type="text" 
-                                       name="signed_by" 
-                                       class="form-control @error('signed_by') is-invalid @enderror" 
+                                <input type="text"
+                                       name="signed_by"
+                                       class="form-control @error('signed_by') is-invalid @enderror"
                                        value="{{ old('signed_by', 'Capt. Tchaa PADASSE, Ph.D.') }}"
                                        placeholder="Nom du signataire"
                                        required>
@@ -399,14 +399,14 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            
+
                             <div class="col-md-6">
                                 <label class="form-label">
                                     Titre du signataire <span class="required-star">*</span>
                                 </label>
-                                <input type="text" 
-                                       name="signed_title" 
-                                       class="form-control @error('signed_title') is-invalid @enderror" 
+                                <input type="text"
+                                       name="signed_title"
+                                       class="form-control @error('signed_title') is-invalid @enderror"
                                        value="{{ old('signed_title', 'Marine Intelligency & Trade S.A.S.') }}"
                                        placeholder="Titre ou fonction"
                                        required>
@@ -414,14 +414,14 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            
+
                             <div class="col-12">
                                 <label class="form-label">
                                     Au nom de (optionnel)
                                 </label>
-                                <input type="text" 
-                                       name="signed_on_behalf_of" 
-                                       class="form-control @error('signed_on_behalf_of') is-invalid @enderror" 
+                                <input type="text"
+                                       name="signed_on_behalf_of"
+                                       class="form-control @error('signed_on_behalf_of') is-invalid @enderror"
                                        value="{{ old('signed_on_behalf_of', 'CIMCO S.A. & CIMFASO S.A.') }}"
                                        placeholder="Ex: CIMCO S.A. & CIMFASO S.A.">
                                 <small class="text-muted">
@@ -449,8 +449,8 @@
                                 <label class="form-label">
                                     Statut du courrier <span class="required-star">*</span>
                                 </label>
-                                <select name="status" 
-                                        class="form-select @error('status') is-invalid @enderror" 
+                                <select name="status"
+                                        class="form-select @error('status') is-invalid @enderror"
                                         required>
                                     <option value="draft" selected>
                                         📝 Brouillon (en cours de rédaction)
@@ -478,7 +478,7 @@
                                     <i class="bi bi-save-fill me-2"></i>
                                     Enregistrer le courrier
                                 </button>
-                                <a href="{{ route('courriers-sortants.index') }}" 
+                                <a href="{{ route('courriers-sortants.index') }}"
                                    class="btn btn-outline-secondary btn-lg">
                                     <i class="bi bi-x-circle me-2"></i>
                                     Annuler
@@ -522,7 +522,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const salutationSelect = document.getElementById('salutationSelect');
     const customDiv = document.getElementById('customSalutationDiv');
     const customInput = document.getElementById('customSalutation');
-    
+
     salutationSelect.addEventListener('change', function() {
         if (this.value === 'custom') {
             customDiv.style.display = 'block';
@@ -534,20 +534,20 @@ document.addEventListener('DOMContentLoaded', function() {
             customInput.value = '';
         }
     });
-    
+
     customInput.addEventListener('input', function() {
         if (this.value.trim()) {
             salutationSelect.value = this.value;
         }
     });
-    
+
     // Animation au scroll
     const cards = document.querySelectorAll('.form-card');
     const observerOptions = {
         threshold: 0.1,
         rootMargin: '0px 0px -50px 0px'
     };
-    
+
     const observer = new IntersectionObserver(function(entries) {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -562,7 +562,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }, observerOptions);
-    
+
     cards.forEach(card => observer.observe(card));
 });
 </script>

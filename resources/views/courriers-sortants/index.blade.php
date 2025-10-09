@@ -31,7 +31,7 @@
             <form method="GET" action="{{ route('courriers-sortants.index') }}" class="row g-3">
                 <div class="col-md-4">
                     <label class="form-label">Rechercher</label>
-                    <input type="text" name="search" class="form-control" 
+                    <input type="text" name="search" class="form-control"
                            placeholder="Référence, destinataire, navire, sujet..."
                            value="{{ request('search') }}">
                 </div>
@@ -142,7 +142,7 @@
                                     </td>
                                     <td>{{ $courrier->to_vessel ?? '-' }}</td>
                                     <td>
-                                        <div class="text-truncate" style="max-width: 300px;" 
+                                        <div class="text-truncate" style="max-width: 300px;"
                                              title="{{ $courrier->subject }}">
                                             {{ $courrier->subject }}
                                         </div>
@@ -158,28 +158,28 @@
                                     </td>
                                     <td>
                                         <div class="btn-group" role="group">
-                                            <a href="{{ route('courriers-sortants.show', $courrier) }}" 
+                                            <a href="{{ route('courriers-sortants.show', $courrier) }}"
                                                class="btn btn-sm btn-outline-primary"
                                                title="Voir">
                                                 <i class="bi bi-eye"></i>
                                             </a>
-                                            <a href="{{ route('courriers-sortants.preview', $courrier) }}" 
+                                            <a href="{{ route('courriers-sortants.preview', $courrier) }}"
                                                class="btn btn-sm btn-outline-info"
                                                title="Prévisualiser"
                                                target="_blank">
                                                 <i class="bi bi-file-earmark-text"></i>
                                             </a>
-                                            <a href="{{ route('courriers-sortants.pdf', $courrier) }}" 
+                                            <a href="{{ route('courriers-sortants.pdf', $courrier) }}"
                                                class="btn btn-sm btn-outline-danger"
                                                title="Télécharger PDF">
                                                 <i class="bi bi-file-pdf"></i>
                                             </a>
-                                            <a href="{{ route('courriers-sortants.edit', $courrier) }}" 
+                                            <a href="{{ route('courriers-sortants.edit', $courrier) }}"
                                                class="btn btn-sm btn-outline-secondary"
                                                title="Modifier">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
-                                            <button type="button" 
+                                            <button type="button"
                                                     class="btn btn-sm btn-outline-danger"
                                                     title="Supprimer"
                                                     onclick="confirmDelete('{{ $courrier->id }}')">
@@ -187,9 +187,9 @@
                                             </button>
                                         </div>
 
-                                        <form id="delete-form-{{ $courrier->id }}" 
-                                              action="{{ route('courriers-sortants.destroy', $courrier) }}" 
-                                              method="POST" 
+                                        <form id="delete-form-{{ $courrier->id }}"
+                                              action="{{ route('courriers-sortants.destroy', $courrier) }}"
+                                              method="POST"
                                               class="d-none">
                                             @csrf
                                             @method('DELETE')

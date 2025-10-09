@@ -317,30 +317,30 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="rso-text">
                 RECOGNISED SECURITY ORGANISM (RSO)<br>
                 EXPERTISE - CONTROL - INSPECTION-<br>
                 TEST & CALIBRATION – MARINE PROJECT LOGISTIC SUPPORT
             </div>
         </div>
-        
+
         <!-- TITLE -->
         <div class="main-title">LETTER OF PROTEST</div>
         <div class="reference-number">Réf. n° {{ $courriersSortant->reference_number }}</div>
-        
+
         <!-- FROM -->
         <div class="from-block">
             <div>From:</div>
             <div class="from-name">{{ $courriersSortant->from }}</div>
             <div class="behalf-line">On behalf of Receivers: <span class="behalf-company">{{ $courriersSortant->on_behalf_of_receivers }}</span></div>
         </div>
-        
+
         <!-- PLACE AND DATE -->
         <div class="place-date">
             <strong>Place and date:</strong> {{ $courriersSortant->place }}, {{ $courriersSortant->letter_date->format('d F Y') }}
         </div>
-        
+
         <!-- TO -->
         <div class="to-block">
             <div><strong>To:</strong></div>
@@ -351,28 +351,28 @@
             @endif
             <div>{{ $courriersSortant->to_name }}</div>
         </div>
-        
+
         <!-- SUBJECT -->
         <div class="subject-line">
             <span class="subject-label">Subject:</span> <span class="subject-content">{{ $courriersSortant->subject }}</span>
         </div>
-        
+
         <!-- SALUTATION -->
         <div class="salutation">
             <strong>{{ $courriersSortant->salutation }},</strong>
         </div>
-        
+
         <!-- BODY -->
         <div class="letter-body">
             {!! nl2br(e($courriersSortant->body)) !!}
         </div>
-        
+
         <!-- CLOSING -->
         <div class="closing-text">
             <p>Kindly acknowledge receipt of this Letter of Protest by countersigning and returning one copy to us.</p>
             <p>Yours faithfully,</p>
         </div>
-        
+
         <!-- SIGNATURE -->
         <div class="signature-block">
             <div class="name">{{ $courriersSortant->signed_by }}</div>
@@ -381,7 +381,7 @@
                 <div class="behalf">On behalf of {{ $courriersSortant->signed_on_behalf_of }}</div>
             @endif
         </div>
-        
+
         <!-- ACKNOWLEDGMENT -->
         <div class="acknowledgment-section">
             <div class="ack-title">Acknowledge by {{ $courriersSortant->to_title }}</div>
@@ -391,13 +391,13 @@
             <div class="ack-field">Signature / Stamp: _____</div>
         </div>
     </div>
-    
+
     <!-- FOOTER -->
     <div class="footer-section">
         <div class="footer-tagline">
             Marine Intelligency & Trade, l'intelligence maritime au service du portuaire
         </div>
-        
+
         <table class="footer-table">
             <tr>
                 <td class="header-cell">Référence</td>
@@ -412,7 +412,7 @@
                 <td>-</td>
             </tr>
         </table>
-        
+
         <div class="footer-logos">
             <div class="footer-logo-item">
                 <img src="{{ asset('images/logIm.jpeg') }}" alt="FIEM">

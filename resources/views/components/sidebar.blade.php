@@ -55,9 +55,9 @@
 
         <li class="nav-item">
             <a class="nav-link d-flex justify-content-between align-items-center text-dark
-        {{ request()->routeIs('admnistrateur.*') || request()->routeIs('courriers-entrants.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}"
+        {{ request()->routeIs('admnistrateur.*') || request()->routeIs('courriers-entrants.*') || request()->routeIs('courriers-normaux.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}"
                data-bs-toggle="collapse" href="#adminMenu" role="button"
-               aria-expanded="{{ request()->routeIs('admnistrateur.*') || request()->routeIs('courriers-entrants.*') ? 'true' : 'false' }}"
+               aria-expanded="{{ request()->routeIs('admnistrateur.*') || request()->routeIs('courriers-entrants.*') || request()->routeIs('courriers-normaux.*') ? 'true' : 'false' }}"
                aria-controls="adminMenu">
                 <span>
                     <i class="bi bi-shield-check me-2"></i> Administration
@@ -65,7 +65,7 @@
                 <i class="bi bi-chevron-down small"></i>
             </a>
 
-            <div class="collapse {{ request()->routeIs('admnistrateur.*') || request()->routeIs('courriers-entrants.*') ? 'show' : '' }}" id="adminMenu">
+            <div class="collapse {{ request()->routeIs('admnistrateur.*') || request()->routeIs('courriers-entrants.*') || request()->routeIs('courriers-normaux.*') ? 'show' : '' }}" id="adminMenu">
                 <ul class="nav flex-column ms-4">
                     <li class="nav-item">
                         <a href="{{ route('administrateur.index') }}"

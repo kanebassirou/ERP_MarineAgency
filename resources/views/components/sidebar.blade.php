@@ -245,6 +245,13 @@
             <i class="bi bi-arrow-left-right me-2"></i> Transferts
         </a>
 
+        <!-- Rapports -->
+        <div class="nav-item">
+            <a href="{{ route('rapports.activites') }}" class="nav-link text-dark {{ request()->routeIs('rapports.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}">
+                <i class="bi bi-activity me-2"></i> Rapports d'activités
+            </a>
+        </div>
+
         <!-- Comptabilité avec sous-menu -->
         <div class="nav-item">
             <a href="#comptabiliteCollapse" class="nav-link text-dark d-flex justify-content-between align-items-center {{ request()->routeIs('comptabilite.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}" data-bs-toggle="collapse" aria-expanded="{{ request()->routeIs('comptabilite.*') ? 'true' : 'false' }}">

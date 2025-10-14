@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdvancesController;
@@ -12,6 +12,7 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\RoleController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
+use App\Http\Controllers\UserAccountController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DevisController;
 use App\Http\Controllers\FournisseurController;
@@ -46,6 +47,7 @@ use App\Http\Controllers\RapportActivitesController;
 use App\Http\Controllers\CourrierEntrantController;
 use App\Http\Controllers\CourrierSortantController;
 use App\Http\Controllers\CourrierNormalController;
+use App\Http\Controllers\PointageController;
 
 
 
@@ -109,7 +111,7 @@ Route::post('/test-achat-store', function (Illuminate\Http\Request $request) {
             'date_demande' => 'required|date',
         ]);
 
-        // Créer l'achat
+        // CrÃ©er l'achat
         $achat = \App\Models\Achat::create([
             'numero' => 'DP' . str_pad(\App\Models\Achat::count() + 1, 3, '0', STR_PAD_LEFT),
             'fournisseur_id' => $request->fournisseur_id,
@@ -122,7 +124,7 @@ Route::post('/test-achat-store', function (Illuminate\Http\Request $request) {
 
         return response()->json([
             'success' => true,
-            'message' => 'Achat créé avec succès',
+            'message' => 'Achat crÃ©Ã© avec succÃ¨s',
             'achat' => $achat
         ]);
     } catch (\Exception $e) {
@@ -148,8 +150,19 @@ Route::get('/billetterie', function () {
 
 
 
-Route::middleware('auth')->group(function () {
-    // Comptabilité
+Route::middleware('auth')->group(function ()
+
+ {
+    // Pointages (prÃ©sences)
+    Route::prefix('pointages')->name('pointages.')->group(function () {
+        Route::get('/', [PointageController::class, 'index'])->name('index');
+        Route::post('/pointer-arrivee', [PointageController::class, 'pointerArrivee'])->name('pointer-arrivee');
+        Route::post('/pointer-depart', [PointageController::class, 'pointerDepart'])->name('pointer-depart');
+        Route::post('/pointer-toggle', [PointageController::class, 'pointerToggle'])->name('pointer-toggle');
+        Route::get('/export', [PointageController::class, 'export'])->name('export');
+    });
+
+    // ComptabilitÃ©
     Route::get('/comptabilite', [AccountingController::class, 'index'])->name('comptabilite.index');
     Route::get('/comptabilite/grand-livre', [App\Http\Controllers\EtatsComptablesController::class, 'grandLivre'])->name('comptabilite.grand-livre');
     Route::get('/comptabilite/balance', [App\Http\Controllers\EtatsComptablesController::class, 'balance'])->name('comptabilite.balance');
@@ -178,13 +191,13 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-// Routes pour les employés
+// Routes pour les employÃ©s
 Route::middleware(['auth'])->group(function () {
     Route::resource('employes', EmployeeController::class);
     Route::patch('/employes/{employe}/toggle-status', [EmployeeController::class, 'toggleStatus'])->name('employes.toggle-status');
 });
 
-// Routes pour les types de dépenses
+// Routes pour les types de dÃ©penses
 Route::middleware(['auth'])->group(function () {
     Route::resource('types-depenses', TypeDepenseController::class);
     Route::patch('/types-depenses/{typeDepense}/toggle-status', [TypeDepenseController::class, 'toggleStatus'])->name('types-depenses.toggle-status');
@@ -208,7 +221,7 @@ Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
          Route::get('depenses/{depense}/justificatif/voir', [NoteFraisController::class, 'voirJustificatif'])
         ->name('depenses.voir-justificatif');
 
-        // Actions spéciales
+        // Actions spÃ©ciales
         Route::post('/{noteFrais}/soumettre', [NoteFraisController::class, 'soumettre'])->name('soumettre');
         Route::post('/{noteFrais}/valider', [NoteFraisController::class, 'valider'])->name('valider');
         Route::post('/{noteFrais}/refuser', [NoteFraisController::class, 'refuser'])->name('refuser');
@@ -273,7 +286,7 @@ Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
         Route::get('/{courriersSortant}/preview', [CourrierSortantController::class, 'preview'])->name('preview');
     });
 
-    // Courriers normaux (génériques avec templates)
+    // Courriers normaux (gÃ©nÃ©riques avec templates)
     Route::prefix('courriers-normaux')->name('courriers-normaux.')->group(function () {
         Route::get('/', [CourrierNormalController::class, 'index'])->name('index');
         Route::get('/create', [CourrierNormalController::class, 'create'])->name('create');
@@ -302,7 +315,7 @@ Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
 
 
     // Routes pour les fournisseurs
-    // Import/Export/Template avant les routes dynamiques du resource pour éviter les conflits
+    // Import/Export/Template avant les routes dynamiques du resource pour Ã©viter les conflits
     Route::post('/fournisseurs/import', [FournisseurController::class, 'import'])->name('fournisseurs.import');
     Route::get('/fournisseurs/template', [FournisseurController::class, 'template'])->name('fournisseurs.template');
     Route::get('/fournisseurs/export', [FournisseurController::class, 'export'])->name('fournisseurs.export');
@@ -342,12 +355,12 @@ Route::get('types-depenses/{id}/edit', [TypeDepenseController::class, 'edit']);
         Route::put('/{achat}', [AchatController::class, 'update'])->name('update');
         Route::delete('/{achat}', [AchatController::class, 'destroy'])->name('destroy');
         Route::get('/{achat}/voir-facture', [AchatController::class, 'voirFacture'])->name('voir-facture');
-        // Routes d'actions spécifiques
+        // Routes d'actions spÃ©cifiques
         Route::post('/{achat}/valider', [AchatController::class, 'validerAchat'])->name('valider');
 
         Route::patch('/{achat}/cancel', [AchatController::class, 'cancel'])->name('cancel');
 
-        // Route AJAX pour récupérer les services par fournisseur
+        // Route AJAX pour rÃ©cupÃ©rer les services par fournisseur
         Route::get('/ajax/services-by-fournisseur', [AchatController::class, 'getServicesByFournisseur'])
             ->name('services-by-fournisseur');
 
@@ -368,7 +381,7 @@ Route::prefix('factures-achats')->name('factures-achats.')->group(function () {
     Route::get('/{factureAchat}/print', [FactureAchatController::class, 'print'])->name('print');
 });
 
-// Route pour créer une facture à partir d'un achat
+// Route pour crÃ©er une facture Ã  partir d'un achat
 Route::post('/achats/{achat}/creer-facture', [FactureAchatController::class, 'createFromAchat'])->name('achats.creer-facture');
 
     // Routes pour le module Achats
@@ -377,7 +390,7 @@ Route::prefix('achats')->name('achats.')->group(function() {
 
     // Route principale du module avec onglets
     Route::get('/', [AchatController::class, 'module'])->name('module');
-
+    Route::get('/dashboard', [AchatController::class, 'dashboard'])->name('dashboard');
     // Routes CRUD classiques
     Route::get('/liste', [AchatController::class, 'index'])->name('index');
     Route::get('/create', [AchatController::class, 'create'])->name('create');
@@ -387,12 +400,12 @@ Route::prefix('achats')->name('achats.')->group(function() {
     Route::put('/{achat}', [AchatController::class, 'update'])->name('update');
     Route::delete('/{achat}', [AchatController::class, 'destroy'])->name('destroy');
 
-    // Routes d'actions spécifiques
+    // Routes d'actions spÃ©cifiques
   Route::post('/{achat}/valider', [AchatController::class, 'validerAchat'])->name('valider');
 
     Route::patch('/{achat}/cancel', [AchatController::class, 'cancel'])->name('cancel');
 
-    // Route AJAX pour récupérer les services par fournisseur
+    // Route AJAX pour rÃ©cupÃ©rer les services par fournisseur
     Route::get('/ajax/services-by-fournisseur', [AchatController::class, 'getServicesByFournisseur'])
          ->name('services-by-fournisseur');
 
@@ -415,7 +428,7 @@ Route::prefix('achats')->name('achats.')->group(function() {
     Route::post('/factures/{facture}/envoyer-email', [FactureController::class, 'envoyerEmail'])->name('factures.envoyer-email');
     Route::get('/factures/type/{type}', [FactureController::class, 'parType'])->name('factures.par-type');
 
-    // Routes pour le workflow avancé de facturation
+    // Routes pour le workflow avancÃ© de facturation
     Route::post('/factures/{facture}/enregistrer-paiement', [FactureController::class, 'enregistrerPaiement'])->name('factures.enregistrer-paiement');
     Route::get('/factures/{facture}/historique', [FactureController::class, 'historique'])->name('factures.historique');
     Route::get('/factures/{facture}/statuts-possibles', [FactureController::class, 'getStatutsPossibles'])->name('factures.statuts-possibles');
@@ -463,7 +476,7 @@ Route::prefix('achats')->name('achats.')->group(function() {
     Route::resource('mouvements', MouvementController::class)->only(['index', 'show', 'store', 'destroy']);
     Route::get('/stocks/{stock}/historique-json', [MouvementController::class, 'getHistoriqueStock'])->name('stocks.historique-json');
 
-    // Ship Chandler - Bons d’entrée
+    // Ship Chandler - Bons dâ€™entrÃ©e
     Route::resource('ship-chandler', ShipChandlerEntryController::class)->only(['index','create','store','show','edit','update','destroy']);
     Route::post('ship-chandler/items', [ShipChandlerEntryController::class, 'storeItem'])->name('ship-chandler.items.store');
     Route::put('ship-chandler/items/{type}/{id}', [ShipChandlerEntryController::class, 'updateItem'])->name('shipchandler.items.update');
@@ -487,7 +500,7 @@ Route::prefix('achats')->name('achats.')->group(function() {
     Route::put('/services/{service}', [App\Http\Controllers\ServiceController::class, 'update'])->name('services.update');
     Route::delete('/services/{service}', [App\Http\Controllers\ServiceController::class, 'destroy'])->name('services.destroy');
 
-    // API simple pour récupérer les services (AJAX)
+    // API simple pour rÃ©cupÃ©rer les services (AJAX)
     Route::get('/api/services', [App\Http\Controllers\ServiceController::class, 'apiIndex'])->name('api.services');
 
     // Routes pour les factures et avoirs
@@ -504,10 +517,10 @@ Route::prefix('achats')->name('achats.')->group(function() {
     // Routes pour les rapports de vente
     Route::get('/rapports-vente/json', [App\Http\Controllers\RapportVenteController::class, 'exportJson'])->name('rapports.vente.json');
 
-    // Routes pour les pourboires (entité indépendante liée aux factures)
+    // Routes pour les pourboires (entitÃ© indÃ©pendante liÃ©e aux factures)
     Route::resource('pourboires', PourboireController::class)->only(['index','create','store','show','destroy']);
 
-// Routes pour les courriers entrants - À ajouter dans web.php
+// Routes pour les courriers entrants - Ã€ ajouter dans web.php
     // Routes pour les transferts (Envoies, Retraits, Apports)
     Route::prefix('transferts')->name('transferts.')->group(function () {
         Route::get('/', [TransfertController::class, 'index'])->name('index');
@@ -527,15 +540,15 @@ Route::prefix('achats')->name('achats.')->group(function() {
         ->name('administrateur.index');
 
 
-    // Routes supplémentaires pour les courriers entrants
+    // Routes supplÃ©mentaires pour les courriers entrants
     Route::prefix('courriers-entrants')->name('courriers-entrants.')->group(function () {
 
-        // Télécharger une pièce jointe
+        // TÃ©lÃ©charger une piÃ¨ce jointe
         Route::get('/{courriersEntrant}/piece-jointe/{index}/telecharger',
             [CourrierEntrantController::class, 'telechargerPieceJointe'])
             ->name('piece-jointe.telecharger');
 
-        // Supprimer une pièce jointe
+        // Supprimer une piÃ¨ce jointe
         Route::delete('/{courriersEntrant}/piece-jointe/{index}',
             [CourrierEntrantController::class, 'supprimerPieceJointe'])
             ->name('piece-jointe.supprimer');
@@ -557,17 +570,17 @@ Route::prefix('documents-officiels')->group(function () {
     Route::get('/create', [DocumentsOfficielsController::class, 'create'])->name('documents-officiels.create');
     Route::post('/', [DocumentsOfficielsController::class, 'store'])->name('documents-officiels.store');
 
-    // Actions en lot (DOIVENT être avant les routes avec paramètres)
+    // Actions en lot (DOIVENT Ãªtre avant les routes avec paramÃ¨tres)
     Route::post('/bulk-download', [DocumentsOfficielsController::class, 'bulkDownload'])->name('documents-officiels.bulk-download');
     Route::delete('/bulk-destroy', [DocumentsOfficielsController::class, 'bulkDestroy'])->name('documents-officiels.bulk-destroy');
 
-    // Routes avec paramètres (APRÈS les routes en lot)
+    // Routes avec paramÃ¨tres (APRÃˆS les routes en lot)
     Route::get('/{documentsOfficiel}', [DocumentsOfficielsController::class, 'show'])->name('documents-officiels.show');
     Route::get('/{documentsOfficiel}/edit', [DocumentsOfficielsController::class, 'edit'])->name('documents-officiels.edit');
     Route::put('/{documentsOfficiel}', [DocumentsOfficielsController::class, 'update'])->name('documents-officiels.update');
     Route::delete('/{documentsOfficiel}', [DocumentsOfficielsController::class, 'destroy'])->name('documents-officiels.destroy');
 
-    // Actions spéciales
+    // Actions spÃ©ciales
     Route::post('/{documentsOfficiel}/finalize', [DocumentsOfficielsController::class, 'finalize'])->name('documents-officiels.finalize');
     Route::get('/{documentsOfficiel}/download', [DocumentsOfficielsController::class, 'download'])->name('documents-officiels.download');
     Route::get('/{documentsOfficiel}/preview', [DocumentsOfficielsController::class, 'preview'])->name('documents-officiels.preview');
@@ -596,7 +609,7 @@ Route::prefix('navires')->name('navires.')->group(function () {
     Route::patch('/horaires/{horaire}/status', [HoraireController::class, 'updateStatus'])->name('horaires.update_status');
     Route::delete('/horaires/bulk', [HoraireController::class, 'bulkDelete'])->name('horaires.bulk_delete');
 
-    // Routes pour les observations et remarques opérationnelles (CRUD complet)
+    // Routes pour les observations et remarques opÃ©rationnelles (CRUD complet)
     Route::resource('observations', ObservationController::class);
 
     // Additional AJAX routes for observations
@@ -615,10 +628,10 @@ Route::prefix('navires')->name('navires.')->group(function () {
 
 
 
-// Routes pour l'agenda des tâches
+// Routes pour l'agenda des tÃ¢ches
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    // Routes agenda avec préfixe
+    // Routes agenda avec prÃ©fixe
     Route::prefix('agenda')->name('agenda.')->group(function () {
         Route::get('/', [AgendaController::class, 'index'])->name('index');
         Route::post('/taches', [AgendaController::class, 'store'])->name('store');
@@ -632,7 +645,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/notifications/{userId}', [AgendaController::class, 'getNotifications'])->name('notifications');
         Route::patch('/notifications/{notification}/lire', [AgendaController::class, 'marquerNotificationLue'])->name('notification.lire');
 
-        // Statistiques temps réel
+        // Statistiques temps rÃ©el
         Route::get('/stats', function() {
             return response()->json([
                 'total' => \App\Models\Tache::count(),
@@ -645,7 +658,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 
-// Routes de test pour les emails (à supprimer en production)
+// Routes de test pour les emails (Ã  supprimer en production)
 Route::middleware(['auth'])->group(function () {
 
     // Test email basique
@@ -658,7 +671,7 @@ Route::middleware(['auth'])->group(function () {
 
             return response()->json([
                 'success' => true,
-                'message' => 'Email de test envoyé à ' . auth()->user()->email
+                'message' => 'Email de test envoyÃ© Ã  ' . auth()->user()->email
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -668,13 +681,13 @@ Route::middleware(['auth'])->group(function () {
         }
     });
 
-    // Test email tâche assignée
+    // Test email tÃ¢che assignÃ©e
     Route::get('/test-email-assignation', [AgendaController::class, 'testEmailAssignation']);
 
-    // Test email tâche terminée
+    // Test email tÃ¢che terminÃ©e
     Route::get('/test-email-terminee', [AgendaController::class, 'testEmailTerminee']);
 
-    // Test complet création + terminaison
+    // Test complet crÃ©ation + terminaison
     Route::get('/test-email-complet', function() {
         try {
             $user = auth()->user();
@@ -682,11 +695,11 @@ Route::middleware(['auth'])->group(function () {
 
             if (!$employe) {
                 return response()->json([
-                    'error' => 'Aucun employé actif avec email trouvé'
+                    'error' => 'Aucun employÃ© actif avec email trouvÃ©'
                 ]);
             }
 
-            // Créer tâche
+            // CrÃ©er tÃ¢che
             $tache = \App\Models\Tache::create([
                 'titre' => 'Test Complet ' . time(),
                 'description' => 'Test complet des emails',
@@ -702,13 +715,13 @@ Route::middleware(['auth'])->group(function () {
             // Email 1: Assignation
             Mail::to($tache->employe->email)->send(new \App\Mail\TacheAssignee($tache));
 
-            // Marquer comme terminée
+            // Marquer comme terminÃ©e
             $tache->update([
                 'statut' => 'terminee',
                 'date_completion' => now()
             ]);
 
-            // Email 2: Terminée
+            // Email 2: TerminÃ©e
             Mail::to($tache->assigneur->email)->send(new \App\Mail\TacheTerminee($tache));
 
             // Nettoyer
@@ -716,7 +729,7 @@ Route::middleware(['auth'])->group(function () {
 
             return response()->json([
                 'success' => true,
-                'message' => "Test complet réussi. Emails envoyés à {$employe->email} et {$user->email}"
+                'message' => "Test complet rÃ©ussi. Emails envoyÃ©s Ã  {$employe->email} et {$user->email}"
             ]);
 
         } catch (\Exception $e) {
@@ -748,9 +761,9 @@ Route::prefix('rh-paie')->group(function () {
 });
 
 Route::prefix('rh-paie')->group(function () {
-    Route::get('/congé', [LeavesController::class, 'indexAdmin'])->name('leave.admin.index');
-    Route::put('/congé/confirm/{id}', [LeavesController::class, 'confirmAdmin'])->name('leave.admin.confirm');
-    Route::put('/congé/reject/{id}', [LeavesController::class, 'rejectAdmin'])->name('leave.admin.reject');
+    Route::get('/congÃ©', [LeavesController::class, 'indexAdmin'])->name('leave.admin.index');
+    Route::put('/congÃ©/confirm/{id}', [LeavesController::class, 'confirmAdmin'])->name('leave.admin.confirm');
+    Route::put('/congÃ©/reject/{id}', [LeavesController::class, 'rejectAdmin'])->name('leave.admin.reject');
 });
 
 Route::prefix('rh-paie')->group(function () {
@@ -790,13 +803,13 @@ Route::prefix('demande')->group(function () {
     Route::delete('/avance-sur-salaire/{advance}', [AdvancesController::class, 'destroy'])->name('advance.destroy');
 });
 
-Route::prefix('congé')->group(function () {
-    Route::get('/congé', [LeavesController::class, 'index'])->name('leave.index');
-    Route::get('/demande-de-congé', [LeavesController::class, 'create'])->name('leave.create');
-    Route::post('/demande-de-congé', [LeavesController::class, 'store'])->name('leave.store');
-    Route::get('/demande-de-congé/{leave}/edit', [LeavesController::class, 'edit'])->name('leave.edit');
-    Route::put('/demande-de-congé/{leave}', [LeavesController::class, 'update'])->name('leave.update');
-    Route::delete('/demande-de-congé/{leave}', [LeavesController::class, 'destroy'])->name('leave.destroy');
+Route::prefix('congÃ©')->group(function () {
+    Route::get('/congÃ©', [LeavesController::class, 'index'])->name('leave.index');
+    Route::get('/demande-de-congÃ©', [LeavesController::class, 'create'])->name('leave.create');
+    Route::post('/demande-de-congÃ©', [LeavesController::class, 'store'])->name('leave.store');
+    Route::get('/demande-de-congÃ©/{leave}/edit', [LeavesController::class, 'edit'])->name('leave.edit');
+    Route::put('/demande-de-congÃ©/{leave}', [LeavesController::class, 'update'])->name('leave.update');
+    Route::delete('/demande-de-congÃ©/{leave}', [LeavesController::class, 'destroy'])->name('leave.destroy');
 });
 
 Route::prefix('account')->group(function () {
@@ -836,4 +849,17 @@ require __DIR__ . '/auth.php';
 
 require __DIR__ . '/auth.php';
 
+
+
+
+
+
+
+
+// Routes pour la gestion du compte utilisateur
+Route::middleware('auth')->group(function () {
+    Route::get('/user/account', [App\Http\Controllers\UserAccountController::class, 'index'])->name('user.account');
+    Route::post('/user/link-employee', [App\Http\Controllers\UserAccountController::class, 'linkEmployee'])->name('user.link-employee');
+    Route::post('/user/unlink-employee', [App\Http\Controllers\UserAccountController::class, 'unlinkEmployee'])->name('user.unlink-employee');
+});
 

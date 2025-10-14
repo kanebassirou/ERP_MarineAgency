@@ -245,6 +245,11 @@
             <i class="bi bi-arrow-left-right me-2"></i> Transferts
         </a>
 
+        <a href="{{ route('pointages.index') }}" class="nav-link text-dark {{ request()->routeIs('pointages.*') ? 'active bg-light border-start custom-border-color  border-3' : '' }}">
+            <i class="bi bi-clock-history me-2"></i> Pointages
+        </a>
+
+
         <!-- Rapports -->
         <div class="nav-item">
             <a href="{{ route('rapports.activites') }}" class="nav-link text-dark {{ request()->routeIs('rapports.*') ? 'active bg-light border-start custom-border-color border-3' : '' }}">

@@ -184,33 +184,6 @@
                         <h1 class="fw-bold">Gestion des Stocks</h1>
                         <p class="text-muted">Gérez vos magasins, Stocks et mouvements</p>
                     </div>
-                    <div class="d-flex align-items-center gap-3">
-                        <!-- Liste déroulante des emplacements -->
-                        <div class="dropdown">
-                            <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="emplacementDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-map-marker-alt"></i> Magasin principal
-                            </button>
-                            <ul class="dropdown-menu" aria-labelledby="emplacementDropdown">
-                                <li><a class="dropdown-item active" href="#" data-emplacement="magasin-principal">
-                                    <i class="fas fa-building"></i> Magasin principal
-                                </a></li>
-                                <li><a class="dropdown-item" href="#" data-emplacement="magasin">
-                                    <i class="fas fa-store"></i> Magasin
-                                </a></li>
-                                <li><a class="dropdown-item" href="#" data-emplacement="annexe">
-                                    <i class="fas fa-warehouse"></i> Annexe
-                                </a></li>
-                                <li><a class="dropdown-item" href="#" data-emplacement="magasin-casse">
-                                    <i class="fas fa-tools"></i> Magasin Cassé
-                                </a></li>
-                            </ul>
-                        </div>
-
-                        <!-- Bouton Nouveau produit -->
-                        <a href="{{ route('stocks.create') }}" class="btn btn-dark">
-                            <i class="fas fa-plus"></i> Nouveau produit
-                        </a>
-                    </div>
                 </div>
 
                 <!-- Onglets -->
